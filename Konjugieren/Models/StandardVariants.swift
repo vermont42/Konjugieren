@@ -179,24 +179,34 @@ enum StandardVariants {
     var takesEpentheticE = false
     /// The alternative participle after any ge- (sandt: gesandt), or nil.
     var participle: String?
+    /// Whether the alternative Präteritum's stem also gives a Konjunktiv II, with the same kind
+    /// of ending: melkte beside mölke, and hauen's hiebe beside haute. Not for senden and
+    /// wenden, whose Konjunktiv II Duden gives as sendete and wendete only.
+    var hasKonjunktivII = false
     /// Whether derivatives share the doublet. Not for hauen, since abhauen (scram) has only
     /// haute ab.
     var derivativesShare = true
   }
 
+  // E3 of the Phase 1 audit, and glimmen, saugen, and weben from the Phase 2 audit
+  // (plans/pedagogy_phase2_doublet_audit.md), which also added the Konjunktiv II rows.
   private static let doublets: [Doublet] = [
-    Doublet(base: "gären", präteritumStem: "gär"),
-    Doublet(base: "hauen", präteritumStem: "hieb", präteritumIsWeak: false, derivativesShare: false),
-    Doublet(base: "melken", präteritumStem: "melk", participle: "melkt"),
+    Doublet(base: "gären", präteritumStem: "gär", participle: "gärt", hasKonjunktivII: true),
+    Doublet(base: "glimmen", präteritumStem: "glimm", participle: "glimmt", hasKonjunktivII: true),
+    Doublet(base: "hauen", präteritumStem: "hieb", präteritumIsWeak: false, hasKonjunktivII: true, derivativesShare: false),
+    Doublet(base: "melken", präteritumStem: "melk", participle: "melkt", hasKonjunktivII: true),
     Doublet(base: "salzen", participle: "salzt"),
+    Doublet(base: "saugen", präteritumStem: "saug", participle: "saugt"),
     Doublet(base: "senden", präteritumStem: "sand", participle: "sandt"),
-    Doublet(base: "sieden", präteritumStem: "sied", takesEpentheticE: true, participle: "siedet"),
+    Doublet(base: "sieden", präteritumStem: "sied", takesEpentheticE: true, participle: "siedet", hasKonjunktivII: true),
+    Doublet(base: "weben", präteritumStem: "web", participle: "webt", hasKonjunktivII: true),
     Doublet(base: "wenden", präteritumStem: "wand", participle: "wandt"),
     Doublet(base: "winken", participle: "wunken")
   ]
 
   private static let weakEndings = ["te", "test", "te", "ten", "tet", "ten"]
   private static let strongEndings = ["", "st", "", "en", "t", "en"]
+  private static let strongKonjunktivIIEndings = ["e", "est", "e", "en", "et", "en"]
 
   private static func doubletVariants(of conjugation: String, reading: Reading, conjugationgroup: Conjugationgroup, region: Region) -> [String] {
     let infinitiv = reading.infinitiv
@@ -213,11 +223,17 @@ enum StandardVariants {
     }
 
     switch conjugationgroup {
-    case .präteritumIndikativ(let personNumber):
-      guard let stem = doublet.präteritumStem, let index = PersonNumber.allCases.firstIndex(of: personNumber) else {
+    case .präteritumIndikativ(let personNumber), .präteritumKonjunktivII(let personNumber):
+      let isKonjunktivII = conjugationgroup == .präteritumKonjunktivII(personNumber)
+      guard
+        let stem = doublet.präteritumStem,
+        !isKonjunktivII || doublet.hasKonjunktivII,
+        let index = PersonNumber.allCases.firstIndex(of: personNumber)
+      else {
         return []
       }
-      let ending = doublet.präteritumIsWeak ? (doublet.takesEpentheticE ? "e" : "") + weakEndings[index] : strongEndings[index]
+      let strong = isKonjunktivII ? strongKonjunktivIIEndings : strongEndings
+      let ending = doublet.präteritumIsWeak ? (doublet.takesEpentheticE ? "e" : "") + weakEndings[index] : strong[index]
       // Joined (absandte) and split (sandte ab), which are one for a verb with no separable run.
       let joined = head + stem + ending
       return [joined, Conjugator.withSeparablePrefix(reading: reading, form: joined)].map { $0.inRegion(region) }

@@ -112,7 +112,7 @@ Konjugieren/
 │   ├── SearchReport.swift      # SearchTracker (one search, first letter to its end, and the surface that opened the field for it) and SearchReport (the banded finishSearch parameters)
 │   ├── SearchScope.swift       # Setting enum: infinitive-only vs. infinitive-and-translation search
 │   ├── SortOrder.swift         # Enum for verb list sorting (alphabetical/frequency); [Verb].sorted(by:), whose alphabetical order is Verb.precedesAlphabetically's German one, used by the family pages, the collections, and the related-verb list
-│   ├── StandardVariants.swift  # Duden's other standard conjugations of a cell (komme, sammle, kämst, stünde, sandte, erkennt an), accepted by the quiz but not shown on the verb page; rows of plans/pedagogy_phase1_variant_audit.md
+│   ├── StandardVariants.swift  # Duden's other standard conjugations of a cell (komme, sammle, kämst, stünde, sandte, erkennt an), accepted by the quiz but not shown on the verb page; rows of plans/pedagogy_phase1_variant_audit.md and plans/pedagogy_phase2_doublet_audit.md
 │   ├── Sound.swift             # Sound effect definitions (guns, chimes, applause)
 │   ├── TabSelection.swift      # TabView selection enum for programmatic tab switching
 │   ├── ThirdPersonPronounGender.swift  # Setting enum: er/sie/es preference
@@ -461,7 +461,7 @@ plans/                         # What Claude wrote to get another session to do 
 ├── pedagogy_fixes.md                       # Code review (2026-11-27) of what pedagogy_implementation.md built, and the plan to fix what it found, in one file: findings labelled L (what the learner is taught), C, P (privacy), G, S, and T, each with its file, evidence, and how it was verified; 15 decisions, each with Josh's answer of the same day; and 14 phases plus a closing, every phase waiting for Josh before git
 ├── pedagogy_implementation.md              # Multi-session plan, in 24 phases plus a closing, for building the quiz suggestions Josh accepted in docs/pedagogy_research.md; indexes the report's suggestions as T1.1 to T6.9 and M1 to M5, and each session marks its phase done and notes how it differed
 ├── pedagogy_phase1_variant_audit.md        # Audit from Phase 1 of pedagogy_implementation.md (2026-11-13): the optional standard conjugations, checked against Duden, with rows for Josh to rule on before any becomes an accepted quiz answer. StandardVariants.swift holds the accepted rows
-├── pedagogy_phase2_doublet_audit.md        # Audit from Phase 2 of pedagogy_fixes.md (2026-11-28): weben, saugen, and glimmen's weak conjugations and the weak doublets' Konjunktiv II, read in Duden, with rows for Josh to rule on
+├── pedagogy_phase2_doublet_audit.md        # Audit from Phase 2 of pedagogy_fixes.md (2026-11-28): weben, saugen, and glimmen's weak conjugations and the weak doublets' Konjunktiv II, read in Duden; ruled and built in StandardVariants.swift
 ├── prefix_coverage.md                      # Plan for closing the prefix-coverage gap in the Families tab, which opened when the import tranches outgrew a hand-curated prefix list; executed 2026-07-19 in 08a5e93
 ├── regenerate_verbs_pdf.md                 # Self-contained prompt for a fresh session regenerating konjugieren-verbs.pdf; the generator playbook is docs/pdf.md
 ├── region_national_framing.md              # Plan (2026-07-26) for reframing the Region setting around national standards and giving the north a bare flag

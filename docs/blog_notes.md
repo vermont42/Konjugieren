@@ -13266,3 +13266,22 @@ Of the new expectations, 21 failed against the old logic and one passed: könnst
 which is there to guard the case where the mixed line is true. The full suite passed with 1,069
 tests. On the iPhone, in both languages, each new line appeared as written and each repair
 earned half points.
+
+## The Doublets, Ruled (2026-11-28)
+
+Phase 2 had stopped short on purpose. The Duden list for weben, saugen, glimmen, and the weak
+doublets' Konjunktiv II waited for Josh, as did the three new diagnosis lines. Josh then asked the
+session to finish the phase on its own judgment. So the audit's recommendations became the
+rulings: thirteen of its fourteen rows accepted. The one rejected row is saugen's weak
+Konjunktiv II, because Duden lists only söge. The lines shipped as drafted.
+
+Building them took one new field. `StandardVariants.Doublet` already gave an alternative
+Präteritum and participle. Now `hasKonjunktivII` gives a Konjunktiv II from the same alternative
+stem with the same kind of ending: melkte, gärte, glimmte, siedete, webte, and, for hauen, the
+strong hiebe. senden and wenden stay without one, since Duden gives their Konjunktiv II as
+sendete and wendete only. Derivatives share the doublets, verweben and the five -saugen verbs
+among them. hauen keeps its old exception, because abhauen ("scram") never takes hieb.
+
+One expectation passed before the change: aufsaugen already accepted "saugte auf", because the
+corpus has that verb as weak while saugen itself was strong only. That is the same split Duden
+describes, approached from the other side. The full suite passed with 1,072 tests.

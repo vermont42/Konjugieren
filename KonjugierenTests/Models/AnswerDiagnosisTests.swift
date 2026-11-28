@@ -106,6 +106,10 @@ struct AnswerDiagnosisTests {
     // find beside finde for a strong verb.
     ("finden", .präteritumIndikativ(.secondSingular), "fandst"),
     ("finden", .imperativ(.secondSingular), "find"),
+    // Duden's weak conjugations, accepted, so no longer "a weak verb's conjugation".
+    ("weben", .präteritumIndikativ(.firstSingular), "webte"),
+    ("saugen", .präteritumIndikativ(.firstSingular), "saugte"),
+    ("glimmen", .präteritumIndikativ(.thirdSingular), "glimmte"),
     ("kommen", .präsensIndikativ(.secondSingular), "definitelywrong"),
     ("kommen", .präsensIndikativ(.secondSingular), "")
   ])

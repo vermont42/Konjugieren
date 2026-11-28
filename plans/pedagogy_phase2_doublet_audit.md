@@ -65,4 +65,16 @@ page means changing weben's encoding and re-running the classify-and-verify regr
 
 ## Rulings
 
-Awaiting Josh.
+**2026-11-28.** Josh asked the session to finish the phase using its own judgment, so the
+recommendations stand as rulings. Every row is accepted except S3. All are built in
+`Konjugieren/Models/StandardVariants.swift` and pinned in `StandardVariantsTests`
+(`w1ToG3WeakBesideStrong`, `k1ToK5KonjunktivIIOfDoublets`, `s3AndHauensDerivativesAreRejected`).
+
+- **Quiz acceptance only.** The verb page keeps the conjugator's wob and gewoben. The weben
+  defect above is left for a later session.
+- **Derivatives share the doublets**, as E3's do: verweben, verglimmen, vergären, abmelken, and
+  the five -saugen verbs. Duden gives their weak and strong conjugations side by side, as for
+  the base verbs. hauen's Konjunktiv II hiebe stays hauen's alone, as its hieb did in E3.
+- **The Konjunktiv II takes the alternative Präteritum's stem and kind of ending.** That is
+  melkte, gärte, glimmte, siedete, and webte, with hauen's strong hiebe. A doublet gets one only
+  when Duden lists it, so senden, wenden, and saugen have none.

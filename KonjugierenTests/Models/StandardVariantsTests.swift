@@ -184,6 +184,39 @@ struct StandardVariantsTests {
     #expect(try accepts("hauen", .präteritumIndikativ(.secondSingular), "hiebst"))
   }
 
+  // The Phase 2 audit (plans/pedagogy_phase2_doublet_audit.md, 2026-11-28): Duden's weak
+  // conjugations of three verbs the corpus has as strong only.
+  @Test func w1ToG3WeakBesideStrong() throws {
+    #expect(try accepts("weben", .präteritumIndikativ(.firstSingular), "webte"))
+    #expect(try accepts("weben", .präteritumIndikativ(.secondSingular), "webtest"))
+    #expect(try accepts("weben", .perfektpartizip, "gewebt"))
+    #expect(try accepts("weben", .perfektIndikativ(.thirdSingular), "hat gewebt"))
+    #expect(try accepts("weben", .präteritumKonjunktivII(.firstSingular), "webte"))
+    #expect(try accepts("verweben", .perfektpartizip, "verwebt"))
+    #expect(try accepts("saugen", .präteritumIndikativ(.firstSingular), "saugte"))
+    #expect(try accepts("saugen", .perfektpartizip, "gesaugt"))
+    #expect(try accepts("aufsaugen", .präteritumIndikativ(.thirdSingular), "saugte auf"))
+    #expect(try accepts("glimmen", .präteritumIndikativ(.thirdSingular), "glimmte"))
+    #expect(try accepts("glimmen", .präteritumKonjunktivII(.thirdSingular), "glimmte"))
+    #expect(try accepts("glimmen", .perfektpartizip, "geglimmt"))
+  }
+
+  // And the weak doublets' Konjunktiv II, which the Phase 1 audit's E3 row left open.
+  @Test func k1ToK5KonjunktivIIOfDoublets() throws {
+    #expect(try accepts("melken", .präteritumKonjunktivII(.firstSingular), "melkte"))
+    #expect(try accepts("gären", .präteritumKonjunktivII(.thirdSingular), "gärte"))
+    #expect(try accepts("gären", .perfektpartizip, "gegärt"))
+    #expect(try accepts("sieden", .präteritumKonjunktivII(.secondSingular), "siedetest"))
+    #expect(try accepts("hauen", .präteritumKonjunktivII(.firstSingular), "hiebe"))
+    #expect(try accepts("hauen", .präteritumKonjunktivII(.firstPlural), "hieben"))
+  }
+
+  // Duden gives saugen's Konjunktiv II as söge only, and abhauen has no hieb.
+  @Test func s3AndHauensDerivativesAreRejected() throws {
+    #expect(!(try accepts("saugen", .präteritumKonjunktivII(.firstSingular), "saugte")))
+    #expect(!(try accepts("abhauen", .präteritumKonjunktivII(.firstSingular), "hiebe ab")))
+  }
+
   @Test func e3PresentStaysAsItIs() throws {
     #expect(!(try accepts("winken", .präsensIndikativ(.thirdSingular), "wunkt")))
     #expect(!(try accepts("abhauen", .präteritumIndikativ(.firstSingular), "hieb ab")))

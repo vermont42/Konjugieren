@@ -25,7 +25,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | Phase | Status | Date | Commit | Findings | Decisions, all answered 2026-11-27 |
 |---:|---|---|---|---|---|
 | 1 | Done | 2026-11-28 | `a46579b` | L4 (but its ending rules), L20, L21, S4 | None |
-| 2 | Partly done: the doublets and Josh's review of three lines remain | 2026-11-28 | `a46579b` | L8, L4 (the ending rules) | D4, D8. Josh still rules on the Duden list ([`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md)), which is not built, and reviews three new lines |
+| 2 | Awaiting Josh | 2026-11-28 | `a46579b` (all but the doublets) | L8, L4 (the ending rules) | D4, D8. The Duden list ([`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md)) and the three lines were settled by the session at Josh's request |
 | 3 | Not started | | | L2, L3, L5, C6 | D2, D3, D5 |
 | 4 | Not started | | | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro) | D6, D7 |
 | 5 | Not started | | | L1 | D1. Josh still reviews the list of verbs |
@@ -261,8 +261,7 @@ slip, and an insertion counts as inside the capitals only when it falls between 
 for wEIẞ is now no slip either, since the conjugator marks the ß.
 
 **The ending rules fixed on `main` (2026-11-28, Phase 2)**, as [D4](#d4) (b): arbeitst and its
-kin get `AnswerDiagnosis.epentheticE`, and reisst gets `.sibilantSecondSingular`. The lines
-await Josh's review. `QuizItem.isSlip` now refuses any answer a diagnosis names.
+kin get `AnswerDiagnosis.epentheticE`, and reisst gets `.sibilantSecondSingular`. `QuizItem.isSlip` now refuses any answer a diagnosis names.
 
 <a id="l5"></a>
 ### L5. An answer credits a key conjugation it never showed (Run, Medium)
@@ -353,11 +352,12 @@ that `otherCell()` names it, which is certain. Say "its stem changes too" only w
 cell's stem changes. Prefer a group whose persons include the asked one. The doublets and the
 ending-only line need rulings: see [D8](#d8).
 
-**Fixed on `main` (2026-11-28, Phase 2), except the doublets**, which await Josh's ruling on
-[`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md). As suggested, with one
+**Fixed on `main` (2026-11-28, Phase 2).** The doublets were ruled from
+[`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md), whose recommendations
+Josh let stand, so webte, saugte, and glimmte are now accepted. As suggested, with one
 consequence the finding did not name: fahrt for er fährt, also ihr's Präsens, is now "That is the
 conjugation for ihr." rather than the weak-verb line. kennte for kannte is named the Konjunktiv II
-too. hauen and backen get the new `participleEndsInEn` line, awaiting Josh's review.
+too. hauen and backen get the new `participleEndsInEn` line.
 
 <a id="l9"></a>
 ### L9. A round can ask the same question twice (Run, Medium)
@@ -1263,6 +1263,11 @@ list to rule on, as Phase 1 of the pedagogy plan did. Nothing about these verbs 
 he rules. hauen and backen: a new line, such as "hauen's participle ends in -en: gehauen.",
 which Josh reviews in both languages.
 
+**Settled (2026-11-28).** Josh asked the Phase 2 session to finish using its own judgment. The
+audit's recommendations stand: every row of
+[`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md) is accepted except saugen's
+weak Konjunktiv II. The hauen line ships as drafted, without ": gehauen".
+
 <a id="d9"></a>
 **D9. What does a round do when its scope has fewer than ten distinct questions?** ([L9](#l9))
 
@@ -1549,15 +1554,22 @@ are graded as Josh ruled.
 
 **How it differed:**
 
-- **Partly done: the doublets are not built.** The Duden list is
+- **Two sittings.** The first was committed in `a46579b` with the doublets unbuilt. Josh then
+  asked the session to finish using its own judgment, so the audit's recommendations became the
+  rulings and the three lines ship as drafted.
+- **The doublets.** The Duden list is
   [`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md), 14 rows. Duden's umlaut
   URLs return 404 and its digraph ones load (`gaeren`), which may be why the Phase 1 audit found no
   page for some verbs. weben, saugen, and glimmen have no Konjugation page, so their rows rest on
   the Rechtschreibung page's Beispiele line. Duden gives weben's weak conjugations unlabeled and
   wob as Swiss or elevated, so the verb page's wob is itself the defect, for a later session.
-  Once Josh rules, the accepted rows go into `StandardVariants`, and webte, saugte, and glimmte
-  get pinned tests. Until then they still draw the weak-verb line.
-- **Three lines for Josh, English and German.** Drafted without the right answer in them, since
+  Every row but S3 is built in `StandardVariants`. `Doublet` gained `hasKonjunktivII`, which
+  gives a Konjunktiv II from the alternative Präteritum's stem with the same kind of ending, the
+  strong one for hauen (hiebe). Derivatives share, apart from hauen's. Of the new acceptances,
+  16 of 17 failed on the old code, as did the three diagnosis expectations that webte, saugte,
+  and glimmte get no line. aufsaugen's "saugte auf" already passed, since the corpus has
+  aufsaugen as weak. The full run then passed with 1,072 tests in 108 suites.
+- **Three new lines, English and German**, shipped as drafted. Drafted without the right answer in them, since
   each also serves as the second-attempt prompt. That is why the hauen line drops D8's ": gehauen".
   - `Diagnosis.participleEndsInEn`: "With hauen, the participle ends in -en." / "Bei hauen endet
     das Partizip auf -en."

@@ -92,6 +92,7 @@
 				Models/PersonNumber.swift,
 				Models/Prefix.swift,
 				Models/Reading.swift,
+				Models/Umlaut.swift,
 				Models/Verb.swift,
 				Models/VerbParser.swift,
 				Utils/FatalError.swift,

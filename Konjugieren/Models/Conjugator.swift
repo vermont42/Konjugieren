@@ -1,6 +1,17 @@
 // Copyright © 2026 Josh Adams. All rights reserved.
 
 enum Conjugator {
+  /// A rule of the endings that the quiz's diagnosis switches off to build what a learner who
+  /// does not know it would write. Every other caller leaves both on.
+  enum EndingRule {
+    /// arbeitest, gearbeitet, atmet: an e before a consonant ending, after the stems that
+    /// `needsEpentheticE` names.
+    case epentheticE
+
+    /// du reist, du heißt: du's -st is only -t after a stem in s, ß, x, or z.
+    case sibilantSecondSingular
+  }
+
   static func conjugateUnsafely(infinitiv: String, conjugationgroup: Conjugationgroup) -> String {
     let result = conjugate(infinitiv: infinitiv, conjugationgroup: conjugationgroup)
     switch result {
@@ -55,16 +66,18 @@ enum Conjugator {
   /// Conjugates a reading that need not be one in the corpus. The quiz's diagnosis of a wrong
   /// answer conjugates a strong verb's reading as if it were weak, to recognize gehte as what
   /// a learner who treats gehen as weak would write. Callers with a real verb use the
-  /// infinitive-keyed overload above, which validates it.
+  /// infinitive-keyed overload above, which validates it. `omitting` builds the conjugation
+  /// without one rule of the endings, which only the diagnosis wants: arbeitst, reisst.
   static func conjugate(
     reading: Reading,
     conjugationgroup: Conjugationgroup,
     auxiliary: Auxiliary? = nil,
-    clause: Clause = .subordinate
+    clause: Clause = .subordinate,
+    omitting omittedRule: EndingRule? = nil
   ) -> Result<String, ConjugatorError> {
     switch conjugationgroup {
     case .präsensIndikativ, .präsensKonjunktivI, .präteritumIndikativ, .präteritumKonjunktivII:
-      return conjugateSimpleTense(reading: reading, conjugationgroup: conjugationgroup).map { conjugation in
+      return conjugateSimpleTense(reading: reading, conjugationgroup: conjugationgroup, omitting: omittedRule).map { conjugation in
         switch clause {
         case .main:
           return withSeparablePrefix(reading: reading, form: conjugation)
@@ -79,7 +92,7 @@ enum Conjugator {
         return .success(newStamm)
       }
       let rawEnding = conjugationgroup.ending(family: reading.family)
-      let adjustedEnding = adjustPerfektpartizipEnding(stamm: newStamm, ending: rawEnding, family: reading.family)
+      let adjustedEnding = adjustPerfektpartizipEnding(stamm: newStamm, ending: rawEnding, family: reading.family, omitting: omittedRule)
       switch reading.family {
       case .strong, .mixed, .weak:
         return .success(perfektpartizipWithGeAndPrefix(reading: reading, stamm: newStamm, ending: adjustedEnding))
@@ -91,19 +104,19 @@ enum Conjugator {
       return .success(reading.stamm + (hasSyllabicStamm(reading: reading) ? "nd" : "end"))
 
     case .imperativ(let personNumber):
-      return conjugateImperativ(reading: reading, personNumber: personNumber)
+      return conjugateImperativ(reading: reading, personNumber: personNumber, omitting: omittedRule)
 
     case .perfektIndikativ(let personNumber):
-      return conjugateCompoundTense(reading: reading, auxiliaryInfinitiv: (auxiliary ?? reading.auxiliary).verb, auxiliaryGroup: .präsensIndikativ(personNumber))
+      return conjugateCompoundTense(reading: reading, auxiliaryInfinitiv: (auxiliary ?? reading.auxiliary).verb, auxiliaryGroup: .präsensIndikativ(personNumber), omitting: omittedRule)
 
     case .perfektKonjunktivI(let personNumber):
-      return conjugateCompoundTense(reading: reading, auxiliaryInfinitiv: (auxiliary ?? reading.auxiliary).verb, auxiliaryGroup: .präsensKonjunktivI(personNumber))
+      return conjugateCompoundTense(reading: reading, auxiliaryInfinitiv: (auxiliary ?? reading.auxiliary).verb, auxiliaryGroup: .präsensKonjunktivI(personNumber), omitting: omittedRule)
 
     case .plusquamperfektIndikativ(let personNumber):
-      return conjugateCompoundTense(reading: reading, auxiliaryInfinitiv: (auxiliary ?? reading.auxiliary).verb, auxiliaryGroup: .präteritumIndikativ(personNumber))
+      return conjugateCompoundTense(reading: reading, auxiliaryInfinitiv: (auxiliary ?? reading.auxiliary).verb, auxiliaryGroup: .präteritumIndikativ(personNumber), omitting: omittedRule)
 
     case .plusquamperfektKonjunktivII(let personNumber):
-      return conjugateCompoundTense(reading: reading, auxiliaryInfinitiv: (auxiliary ?? reading.auxiliary).verb, auxiliaryGroup: .präteritumKonjunktivII(personNumber))
+      return conjugateCompoundTense(reading: reading, auxiliaryInfinitiv: (auxiliary ?? reading.auxiliary).verb, auxiliaryGroup: .präteritumKonjunktivII(personNumber), omitting: omittedRule)
 
     case .futurIndikativ(let personNumber):
       return conjugateCompoundTense(reading: reading, auxiliaryInfinitiv: "werden", auxiliaryGroup: .präsensIndikativ(personNumber), useInfinitivAsSecondPart: true)
@@ -116,7 +129,7 @@ enum Conjugator {
     }
   }
 
-  private static func conjugateSimpleTense(reading: Reading, conjugationgroup: Conjugationgroup) -> Result<String, ConjugatorError> {
+  private static func conjugateSimpleTense(reading: Reading, conjugationgroup: Conjugationgroup, omitting omittedRule: EndingRule?) -> Result<String, ConjugatorError> {
     let (newStamm, isFullOverride) = applyAblaut(stamm: reading.stamm, reading: reading, conjugationgroup: conjugationgroup)
     if isFullOverride {
       return .success(newStamm)
@@ -127,7 +140,8 @@ enum Conjugator {
       ending: rawEnding,
       reading: reading,
       conjugationgroup: conjugationgroup,
-      stammIsAblauted: newStamm != reading.stamm
+      stammIsAblauted: newStamm != reading.stamm,
+      omitting: omittedRule
     )
     return .success(newStamm + adjustedEnding)
   }
@@ -136,7 +150,8 @@ enum Conjugator {
     reading: Reading,
     auxiliaryInfinitiv: String,
     auxiliaryGroup: Conjugationgroup,
-    useInfinitivAsSecondPart: Bool = false
+    useInfinitivAsSecondPart: Bool = false,
+    omitting omittedRule: EndingRule? = nil
   ) -> Result<String, ConjugatorError> {
     let auxiliaryResult = conjugate(infinitiv: auxiliaryInfinitiv, conjugationgroup: auxiliaryGroup)
 
@@ -147,7 +162,7 @@ enum Conjugator {
       // The participle must come from the same reading as the auxiliary, since a verb
       // whose readings differ in family also differs in participle: hängen is gehangen
       // intransitive but gehängt transitive.
-      secondPartResult = conjugate(reading: reading, conjugationgroup: .perfektpartizip)
+      secondPartResult = conjugate(reading: reading, conjugationgroup: .perfektpartizip, omitting: omittedRule)
     }
 
     switch (auxiliaryResult, secondPartResult) {
@@ -158,7 +173,7 @@ enum Conjugator {
     }
   }
 
-  private static func conjugateImperativ(reading: Reading, personNumber: PersonNumber) -> Result<String, ConjugatorError> {
+  private static func conjugateImperativ(reading: Reading, personNumber: PersonNumber, omitting omittedRule: EndingRule?) -> Result<String, ConjugatorError> {
     let stamm = reading.stamm
 
     switch personNumber {
@@ -172,7 +187,7 @@ enum Conjugator {
 
       // A strong verb that changes its stem here keeps the bare imperative (gilt, sieh,
       // nimm) while an unchanged stem takes the epenthetic -e: arbeite, atme, finde.
-      let needsE = imperativStamm == stamm && needsEpentheticE(stamm: imperativStamm)
+      let needsE = imperativStamm == stamm && needsEpentheticE(stamm: imperativStamm, omitting: omittedRule)
       let form = needsE ? imperativStamm + "e" : imperativStamm
       return .success(withSeparablePrefix(reading: reading, form: form))
 
@@ -181,7 +196,7 @@ enum Conjugator {
       if isFullOverride {
         return .success(withSeparablePrefix(reading: reading, form: newStamm))
       }
-      let ending = needsEpentheticE(stamm: newStamm) ? "et" : "t"
+      let ending = needsEpentheticE(stamm: newStamm, omitting: omittedRule) ? "et" : "t"
       return .success(withSeparablePrefix(reading: reading, form: newStamm + ending))
 
     case .firstPlural, .thirdPlural:
@@ -308,11 +323,11 @@ enum Conjugator {
     return String(ending.dropFirst())
   }
 
-  private static func adjustPerfektpartizipEnding(stamm: String, ending: String, family: Family) -> String {
+  private static func adjustPerfektpartizipEnding(stamm: String, ending: String, family: Family, omitting omittedRule: EndingRule?) -> String {
     if let absorbed = absorbingLeadingE(stamm: stamm, ending: ending) {
       return absorbed
     }
-    guard ending == "t", needsEpentheticE(stamm: stamm) else {
+    guard ending == "t", needsEpentheticE(stamm: stamm, omitting: omittedRule) else {
       return ending
     }
     switch family {
@@ -326,6 +341,10 @@ enum Conjugator {
   }
 
   private static let vowels: Set<Character> = ["a", "e", "i", "o", "u", "ä", "ö", "ü"]
+
+  private static func needsEpentheticE(stamm: String, omitting omittedRule: EndingRule?) -> Bool {
+    omittedRule != .epentheticE && needsEpentheticE(stamm: stamm)
+  }
 
   private static func needsEpentheticE(stamm: String) -> Bool {
     let characters = Array(stamm.lowercased())
@@ -374,7 +393,8 @@ enum Conjugator {
     ending: String,
     reading: Reading,
     conjugationgroup: Conjugationgroup,
-    stammIsAblauted: Bool
+    stammIsAblauted: Bool,
+    omitting omittedRule: EndingRule?
   ) -> String {
     if let absorbed = absorbingLeadingE(stamm: stamm, ending: ending) {
       return absorbed
@@ -386,7 +406,7 @@ enum Conjugator {
 
     let lastChar = stamm.last.map { String($0).lowercased() } ?? ""
 
-    if ending == "st" && ["s", "ß", "x", "z"].contains(lastChar) {
+    if ending == "st", ["s", "ß", "x", "z"].contains(lastChar), omittedRule != .sibilantSecondSingular {
       return "t"
     }
 
@@ -397,7 +417,7 @@ enum Conjugator {
       return ""
     }
 
-    guard needsEpentheticE(stamm: stamm) else {
+    guard needsEpentheticE(stamm: stamm, omitting: omittedRule) else {
       return ending
     }
 

@@ -24,8 +24,8 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 
 | Phase | Status | Date | Commit | Findings | Decisions, all answered 2026-11-27 |
 |---:|---|---|---|---|---|
-| 1 | Not started | | | L4 (but its ending rules), L20, L21, S4 | None |
-| 2 | Not started | | | L8, L4 (the ending rules) | D4, D8. Josh still rules on the Duden list and reviews three new lines |
+| 1 | Awaiting Josh | 2026-11-28 | | L4 (but its ending rules), L20, L21, S4 | None |
+| 2 | Awaiting Josh | 2026-11-28 | | L8, L4 (the ending rules) | D4, D8. Josh still rules on the Duden list ([`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md)), which is not built, and reviews three new lines |
 | 3 | Not started | | | L2, L3, L5, C6 | D2, D3, D5 |
 | 4 | Not started | | | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro) | D6, D7 |
 | 5 | Not started | | | L1 | D1. Josh still reviews the list of verbs |
@@ -255,6 +255,15 @@ answer in the record.
    minimum on the conjugation's own spelling.
 3. The ending rules need a ruling. See [D4](#d4).
 
+**Fixed on `main` (2026-11-28, Phase 1), except the ending rules, which are Phase 2's.** As
+suggested, with one widening: the capital rule also covers the missing-umlaut path, so kame is no
+slip, and an insertion counts as inside the capitals only when it falls between two of them. weis
+for wEIẞ is now no slip either, since the conjugator marks the ß.
+
+**The ending rules fixed on `main` (2026-11-28, Phase 2)**, as [D4](#d4) (b): arbeitst and its
+kin get `AnswerDiagnosis.epentheticE`, and reisst gets `.sibilantSecondSingular`. The lines
+await Josh's review. `QuizItem.isSlip` now refuses any answer a diagnosis names.
+
 <a id="l5"></a>
 ### L5. An answer credits a key conjugation it never showed (Run, Medium)
 
@@ -343,6 +352,12 @@ match, says so. It is checked before `otherCell()`.
 that `otherCell()` names it, which is certain. Say "its stem changes too" only where the asked
 cell's stem changes. Prefer a group whose persons include the asked one. The doublets and the
 ending-only line need rulings: see [D8](#d8).
+
+**Fixed on `main` (2026-11-28, Phase 2), except the doublets**, which await Josh's ruling on
+[`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md). As suggested, with one
+consequence the finding did not name: fahrt for er fährt, also ihr's Präsens, is now "That is the
+conjugation for ihr." rather than the weak-verb line. kennte for kannte is named the Konjunktiv II
+too. hauen and backen get the new `participleEndsInEn` line, awaiting Josh's review.
 
 <a id="l9"></a>
 ### L9. A round can ask the same question twice (Run, Medium)
@@ -538,6 +553,10 @@ for ss in Germany.
 **Fix.** Before aligning, rewrite a digraph or ss in the given answer that sits where the target
 has ä, ö, ü, or ß.
 
+**Fixed on `main` (2026-11-28, Phase 1)**, in the alignment rather than by rewriting the answer:
+a digraph or ss in the answer matches its umlaut or ß at no cost, and ß matches a Swiss ss, so
+the correction still shows the letters the learner typed.
+
 <a id="l21"></a>
 ### L21. The frame's own word, typed into the blank, is wrong (Run, Low)
 
@@ -549,6 +568,9 @@ from the frame is not stripped either: "komm!" is a slip and "geh!" is wrong out
 
 **Fix.** In `answer(filling:)`, drop a blank's last word when it equals the word that follows the
 blank. Strip a trailing "!" or "." in `AnswerSpelling.normalized`.
+
+**Fixed on `main` (2026-11-28, Phase 1)**, as suggested, and also a blank's first word when it
+equals the word before the blank (Sie um, typed into the blank after Sie).
 
 ## Correctness
 
@@ -922,6 +944,9 @@ on every wrong final answer (`Quiz.swift:289`, `:310`).
 
 **Fix.** One type that names the maps, one function for a cell's lenient spellings, and the
 diagnosis passed along once computed.
+
+**Fixed on `main` (2026-11-28, Phase 1)**, as suggested: `Umlaut`, `AnswerSpelling.cellSpellings`,
+and one `diagnosis(of:)` per wrong answer in `Quiz.submitAnswer`.
 
 <a id="s5"></a>
 ### S5. "Would this level ask it", "is it due", "is it mastered", each answered more than once (Read, Low)
@@ -1456,6 +1481,44 @@ a Sie Imperativ's blank and "komm!" are right. `AnswerSlipTests`, `AnswerDiagnos
 
 **How it differed:**
 
+- **The shape of the one function.** `AnswerSpelling.cellSpellings(of:conjugationgroup:clauses:auxiliary:withVariants:)`
+  returns a cell's spellings in mixed case, before digraphs. `AnswerSpelling.gradedSpellings(of:)`
+  adds the digraphs and lowercases. Mixed case is kept because the slip check reads the
+  capitals, so `QuizItem` gained `standardSpellings` (mixed case), its init takes that in place of
+  `acceptableAnswers`, and `acceptableAnswers` is derived from it. The cell check is
+  `Verb.conjugations(matching:spelling: .graded)`; search keeps the `.conjugator` default.
+  `AnswerDiagnoser.cell(of:)` now includes `StandardVariants` as well.
+- **The capital rule reaches further than the plan said.** It also governs the missing-umlaut
+  path, so kame for kÄme is no slip, while ubernehme still is. An insertion counts as inside the
+  capitals only when it falls between two of them, so verstandx for verstAND stays a slip.
+- **Two changed expectations in `AnswerSlipTests`.** fahrst for du fährst and weis for ich weiß
+  moved from `aSlipEarnsAnotherAttempt` to `notASlip`. fahrst still earns its second try, through
+  the weak-conjugation diagnosis, which comes first; the learner sees no change. weis now goes
+  straight to the correction, because the conjugator writes wissen's stem wEIẞ, ß included. That
+  follows the rule as written. **Josh may overrule it**, for instance by forgiving s or ss for a
+  marked ß as spelling.
+- **[L20](#l20) in the alignment, not by rewriting the answer.** `AnswerDifference.between` gives
+  a digraph or ss in the answer, against its umlaut or ß, a cost of nothing, and a ß against a
+  Swiss ss the same. The correction keeps showing what the learner typed. `difference(from:)`
+  picks its target by the same cost (`AnswerDifference.distance`).
+- **[L21](#l21) both ways.** A blank's first word that repeats the frame word before it is
+  dropped too. Trailing punctuation is stripped by a new `AnswerSpelling.spaced`, which
+  `normalized` and `difference(from:)` share, so the pronoun-offset arithmetic in `difference`
+  stays aligned.
+- **`Umlaut.swift` joined `ConjugationMapTool`'s membership list** in `project.pbxproj`, since
+  `Verb`'s fold reads it. The first build failed without it.
+- **Tests.** 43 new expectations failed on the old code. The full run passed with 1,068 tests in
+  108 suites, in English (`-testLanguage en`). SwiftLint: 0 violations. `check_docs.py`: 0
+  problems, with README's test count raised from 1,063 to 1,068.
+- **Devices.** Konjugieren iPhone 17, English, `KONJUGIEREN_QUIZ_FIXTURE slips`: fahrst gets "That is
+  a weak verb's conjugation, and fahren is strong. Try once more."; faehrts then marks only the t
+  and s; komst gets "Almost! Try once more."; weis and sung go straight to the correction, which
+  VoiceOver reads as "Letters that differ: a" for sung. The same in German for fahrst and faehrts.
+  Konjugieren iPad Pro 11, English: fahrst and faehrts as on the iPhone. `tap_id.sh` and
+  `tap_label.sh` failed on the iPad with an AXe decoding error, so it was driven by coordinates.
+  The fixture default and the app-level `AppleLanguages` were deleted from both devices afterward,
+  and the iPad was shut down. The frame fixes were checked by tests only.
+
 ## Phase 2: Diagnoses That Are True
 
 **Findings:** [L8](#l8), and [L4](#l4)'s ending rules. **Depends on:** Phase 1.
@@ -1485,6 +1548,61 @@ the new line and none that says the stem changes; "fahre" for er führe is named
 are graded as Josh ruled.
 
 **How it differed:**
+
+- **Partly done: the doublets are not built.** The Duden list is
+  [`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md), 14 rows. Duden's umlaut
+  URLs return 404 and its digraph ones load (`gaeren`), which may be why the Phase 1 audit found no
+  page for some verbs. weben, saugen, and glimmen have no Konjugation page, so their rows rest on
+  the Rechtschreibung page's Beispiele line. Duden gives weben's weak conjugations unlabeled and
+  wob as Swiss or elevated, so the verb page's wob is itself the defect, for a later session.
+  Once Josh rules, the accepted rows go into `StandardVariants`, and webte, saugte, and glimmte
+  get pinned tests. Until then they still draw the weak-verb line.
+- **Three lines for Josh, English and German.** Drafted without the right answer in them, since
+  each also serves as the second-attempt prompt. That is why the hauen line drops D8's ": gehauen".
+  - `Diagnosis.participleEndsInEn`: "With hauen, the participle ends in -en." / "Bei hauen endet
+    das Partizip auf -en."
+  - `Diagnosis.epentheticE`: "With arbeiten, the ending begins with an e." / "Bei arbeiten beginnt
+    die Endung mit e."
+  - `Diagnosis.sibilantSecondSingular`: "With reisen, du adds only -t, since the stem already ends
+    in an s sound." / "Bei reisen hängt die du-Form nur -t an, denn der Stamm endet schon auf einen
+    s-Laut."
+- **The ending rules are constructions in the conjugator, not string surgery.**
+  `Conjugator.conjugate(reading:…omitting:)` takes an optional `Conjugator.EndingRule`
+  (`.epentheticE`, `.sibilantSecondSingular`), threaded through the simple, compound, participle,
+  and Imperativ paths. Its default is nil, so the oracle's output is unchanged. The epenthetic class
+  reaches every cell the rule does: du and er arbeitest, the weak Präteritum and participle, the
+  weak du Imperativ (arbeit), atmet, and the strong ihr fandet. The s-stem class is limited to the
+  Präsens's du, since the strong Präteritum's du has lasest beside last, which would make "du adds
+  only -t" untrue. Neither class uses `StandardVariants`, which are built on right conjugations.
+- **"The stem changes" is read from the conjugator's capitals.** A mixed verb's line says so only
+  when the asked cell's verb word (the participle of a compound) has a capital outside a final
+  EN. hauen's and backen's participle overrides are written gehauEN and gebackEN, so they get the
+  new line. A mixed cell with no capitals gets no line, though none was found. salzen's gesalzEN
+  never reaches the line, since E3 accepts gesalzt.
+- **Stepping aside for a real cell** applies to the weak and the ending checks alike, through
+  one `isOwnCell`. It reaches further than L8 named: fahrt for er fährt, which is also ihr's, now
+  gets "That is the conjugation for ihr." rather than the weak-verb line, which changes one
+  expectation in `AnswerDiagnosisTests`. **Josh may overrule it**, for instance by stepping aside
+  only for a cell of another conjugationgroup, which would keep the weak line for fahrt.
+- **`QuizItem.isSlip` refuses an answer a diagnosis names.** In the quiz a diagnosis was already
+  checked first, so the learner saw the line either way. The guard makes "not a slip" true
+  wherever `isSlip` is read, which Phase 3's record rule will rely on.
+- **The diagnoses fixture** gained hauen's participle, arbeiten's and reisen's du, and können's
+  ich Präteritum (könnte).
+- **Tests.** 22 new expectations in `AnswerDiagnosisTests.aDiagnosableErrorIsNamed`, 3 line
+  checks, 2 undiagnosable variants (fandst, find), the new `anEndingRuleIsADiagnosisNotASlip`,
+  and arbeitst and reisst in `AnswerSlipTests.notASlip`. Against the old logic, run with the new
+  cases present so that it compiled, 21 of the 22 and all four slip assertions failed. The one
+  that passed, könnst for kannst, guards the mixed line where the stem does change. The full run
+  passed with 1,069 tests in 108 suites, in English. SwiftLint: 0 violations. `check_docs.py`: 0
+  problems, with README's count raised to 1,069.
+- **Devices.** Konjugieren iPhone 17, `KONJUGIEREN_QUIZ_FIXTURE diagnoses`, with the four new
+  questions moved to the front for the session and the order restored afterward. In English,
+  gehaut, arbeitst, reisst, and könnte each drew their line and "Try once more.", and each repair
+  earned half points. In German, each drew its German line. Konjugieren iPad Pro 11, English:
+  gehaut drew the hauen line. AXe then dropped letters while typing on the iPad (arbeitest arrived
+  as arbeit), so the iPad was not driven further. The fixture default and `AppleLanguages` were
+  deleted from both devices, and the iPad was shut down.
 
 ## Phase 3: What an Answer Does to the Record
 

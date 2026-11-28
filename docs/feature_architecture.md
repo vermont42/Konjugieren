@@ -14,7 +14,8 @@ The quiz tests users' knowledge of German verb conjugations with timed, scored g
 | `AnswerDifference.swift` | Where a wrong answer differs from the right one, letter by letter, for the held correction |
 | `AnswerSlip.swift` | Whether a wrong answer is a slip that earns one more attempt |
 | `AnswerDiagnosis.swift` | Why a wrong answer is wrong, when the conjugator can say so for certain, and the one line that says it |
-| `AnswerSpelling.swift` | Answer normalization, the leading pronouns a cell allows, and digraph spellings of umlauts |
+| `AnswerSpelling.swift` | Answer normalization, the leading pronouns a cell allows, a cell's spellings as the quiz accepts them (`cellSpellings`), and digraph spellings of umlauts |
+| `Umlaut.swift` | The umlaut and ß maps that grading, the slip check, the correction, and search each fold by |
 | `StandardVariants.swift` | Duden's other standard conjugations of a cell, accepted as right answers |
 | `QuizView.swift` | SwiftUI view for active quiz gameplay |
 | `QuizCorrectionView.swift` | The held correction of a wrong answer |
@@ -242,11 +243,13 @@ set without accounts or a server.
 
 ### Grading
 
-`Quiz.makeQuizItem` fills `QuizItem.acceptableAnswers` with the cell's conjugation in every region
-and both clauses, plus the variants `StandardVariants` gives for each. `QuizItem.accepts` then
-grades an answer:
+`Quiz.makeQuizItem` fills `QuizItem.standardSpellings` from `AnswerSpelling.cellSpellings`: the
+cell's conjugation in every region and both clauses, plus the variants `StandardVariants` gives
+for each, in mixed case. `acceptableAnswers` is those lowercased. `QuizItem.accepts` then grades
+an answer:
 
-- Case and runs of spacing are ignored.
+- Case and runs of spacing are ignored, and so is a trailing "!" or "." copied from the frame
+  (`komm!`).
 - A leading pronoun of the asked person is ignored (`ihr habt ferngeguckt`), never another
   person's. The Imperativ takes none in front, since its wir and Sie conjugations carry theirs.
   Any of er, sie, and es matches the third-person singular.
@@ -292,7 +295,8 @@ ferrying across. The second blank reveals separability for a prefix like um-; Jo
 
 `AnswerFrame.answer(filling:)` joins the blanks and the frame's own words of the answer (the Sie,
 never the pronoun in front), and the quiz grades that string. A pronoun typed into the
-blank anyway is still stripped by grading. Return moves to the next empty blank and submits once
+blank anyway is still stripped by grading. The frame's own word typed into the blank beside it is
+dropped too, so gehen Sie in a Sie Imperativ's blank is gehen Sie, not gehen Sie Sie. Return moves to the next empty blank and submits once
 none is empty (`blankAfterReturn`); the letter keys insert into whichever blank has the cursor.
 The blanks keep their identity from question to question, keyed by blank index rather than by
 position, so the keyboard keeps its focus when a pronoun appears in front of the field. Each field's
@@ -318,7 +322,10 @@ advances at once.
   drops a leading pronoun of the asked person, as grading does, and chooses the nearest of the
   region's spellings, so ankomt is shown ankommt rather than kommt an (the canonical answer wins a
   tie). `AnswerDifference.between` aligns the two letter by letter, ignoring case, with the costs
-  of `VerbSearch.editDistance` (a swap marks both letters). The learner's wrong or extra letters
+  of `VerbSearch.editDistance` (a swap marks both letters). A spelling grading accepts costs
+  nothing and is not marked: a digraph or ss in the learner's answer where the right answer has
+  ä, ö, ü, or ß, and ß where a Swiss right answer has ss. So faehrts for fährst marks only the
+  swapped t and s. The learner's wrong or extra letters
   are struck through on a red tint; the right answer's changed or missing letters are underlined
   on a green tint. The red letters of irregularity stay red, so the two marks never compete.
 - **Links.** The verb's page, opened on the asked reading and scrolled to the missed cell, which
@@ -344,15 +351,27 @@ comment on `Quiz.generateCorrectionsFixture()`.
 A wrong answer that is only a slip gets one more attempt before any correction. `QuizItem.isSlip`
 decides, on the answer with a leading pronoun of the asked person dropped, as grading drops it:
 
-- **Near.** The answer is one edit (`VerbSearch.editDistance`) from an accepted spelling, digraph
-  spellings included, or differs from one only in missing umlauts and ß, however many
-  (`ubernahme` for übernähme). `AnswerSlip.isSlip(_:of:)` is this test.
-- **Four letters or more** in the right answer, so geb for gib is a wrong vowel, not a slip.
-- **Not another cell.** If `Verb.conjugations(matching:)` finds the answer anywhere in the verb's
-  tables, any reading, it is a grammatical error and goes to the correction: kommt for du kommst
-  (er's cell), musstest for müsstest (the Indikativ). This rule also makes fahrt for er fährt a
-  real error, since fahrt is ihr's cell. Such errors are named; see
-  [Naming the Error](#naming-the-error).
+- **Near.** The answer is one edit (insertion, deletion, substitution, or swap, as
+  `VerbSearch.editDistance` counts them) from one of the cell's spellings, digraph spellings
+  included, or differs from one only in missing umlauts and ß, however many (`ubernahme` for
+  übernähme). `AnswerSlip.isSlip(_:of:)` is this test. The spellings are
+  `QuizItem.standardSpellings`, which `AnswerSpelling.cellSpellings` builds: every region, both
+  clauses, and `StandardVariants`, in mixed case.
+- **Not in the changed letters.** No edit may touch the letters the conjugator writes in capitals,
+  which are the ones ablaut changed (sAng, gesUngen, kÄme, wEIẞ). A wrong one is the lesson, not a
+  typo, so sung, gesangen, kame, geschreiben (a swap of I and E), and weis go to the correction,
+  while sanf for sAng is a slip. A missing umlaut is forgiven only where the conjugator did not
+  make it. An insertion touches the capitals only when it falls between two of them. This is
+  Phase 1 of `plans/pedagogy_fixes.md` (2026-11-28).
+- **Four letters or more** in the conjugation as written, never in a digraph spelling, so geb for
+  gib and neh for näh (naeh) are wrong vowels, not slips.
+- **Not another cell.** If `Verb.conjugations(matching:spelling: .graded)` finds the answer
+  anywhere in the verb's tables, any reading, in any spelling grading accepts, it is a grammatical
+  error and goes to the correction: kommt for du kommst (er's cell), faehrt for du fährst (er's,
+  as a digraph), stünden for ich stände (wir's, as Duden's variant), musstest for müsstest (the
+  Indikativ). This rule also makes fahrt for er fährt a real error, since fahrt is ihr's cell.
+  Such errors are named; see [Naming the Error](#naming-the-error). Search keeps the default
+  `.conjugator` spelling, since it names cells of the verb page's own tables.
 
 A slip sets `QuizItem.firstAttempt` and leaves `isCorrect` nil, so `Quiz.isAwaitingSecondAttempt`
 is true. The clock keeps running. The field keeps the first attempt for editing and is refocused,
@@ -376,7 +395,11 @@ comment on `Quiz.generateSlipsFixture()`.
 `QuizItem.diagnosis(of:)` returns an `AnswerDiagnosis` for a wrong answer when
 the answer is exactly what a known error would produce, and nil otherwise. No language model is
 involved: each check builds the wrong conjugations an error would yield, in every region's spelling
-and clause order and with digraphs, and asks whether the answer (pronoun dropped) is one of them.
+and clause order, with Duden's standard variants (`AnswerSpelling.cellSpellings`) and with
+digraphs, and asks whether the answer (pronoun dropped) is one of them. The cell match reads the
+same spellings, so a learner who writes faehrt for du fährst is told it is er's conjugation, as
+one who writes fährt is. `Quiz.submitAnswer` diagnoses a wrong answer once, for the prompt or for
+the correction.
 The checks run in this order and stop at the first that fits, since one answer can fit several:
 
 1. **Another reading, same cell** (`otherReading`): hängte for intransitive hängen's hing.
@@ -390,14 +413,33 @@ The checks run in this order and stop at the first that fits, since one answer c
    (geverstanden), or before a separable prefix (geaufstanden).
 6. **Strong or mixed conjugated as weak** (`weakConjugation`): the cell of the same reading with
    its family set to `.weak`, through `Conjugator.conjugate(reading:…)`, which conjugates a reading
-   that need not be in the corpus. Catches gehte, gesingt, denkte, and fahrst/fahrt for fährst/fährt.
-7. **Another cell of the asked reading** (`otherCell`): another person of the asked
-   conjugationgroup first (kommt for du: "for er and ihr"), then another conjugationgroup, naming
-   its persons only when the asked person is not among them. A finite part alone (steht for
-   aufstehen) is not named.
+   that need not be in the corpus. Catches gehte, gesingt, denkte, and fahrst for fährst. A mixed
+   verb's line says "its stem changes too" only where the conjugator capitalizes a changed stem in
+   the asked cell. hauen and backen change none, and their participle's override capitalizes only
+   its ending (gehauEN), so gehaut and gebackt get `participleEndsInEn` ("With hauen, the
+   participle ends in -en."). A mixed cell with no capitals gets no line. **A weak conjugation
+   that is itself a cell of the asked reading is left to `otherCell`**, which names it for certain
+   (Phase 2 of `plans/pedagogy_fixes.md`, 2026-11-28): könnte, müsste, and dürfte for the
+   Präteritum are the Konjunktiv II, solle for ich soll is the Konjunktiv I, and fahrt for er
+   fährt is ihr's.
+7. **A rule of the endings** (`endingRule`): the asked cell built by
+   `Conjugator.conjugate(reading:…omitting:)` without one `Conjugator.EndingRule`, and without
+   `StandardVariants`. `.epentheticE` gives arbeitst, arbeitt, gearbeitt, the weak du Imperativ
+   arbeit, atmt, and fandt for ihr fandet (`epentheticE`: "With arbeiten, the ending begins with
+   an e."). `.sibilantSecondSingular` gives reisst and heißst, for the Präsens's du only, since
+   the strong Präteritum's du has lasest beside last (`sibilantSecondSingular`). Like the weak
+   check, it steps aside for an answer that is a cell of the reading. These would otherwise be
+   slips, one letter from right, so `QuizItem.isSlip` refuses any answer a diagnosis names (Josh,
+   D4, 2026-11-27).
+8. **Another cell of the asked reading** (`otherCell`): another person of the asked
+   conjugationgroup first (kommt for du: "for er and ihr"), then another conjugationgroup,
+   preferring one that holds the answer in the asked person (fahre for er führe is er's
+   Konjunktiv I before it is ich's Präsens), and naming its persons only when the asked person is
+   not among them. A finite part alone (steht for aufstehen) is not named.
 
 The rules come before the cell match because both can be true and the rule says more: macht is
-also er's Präsens, and fahrt also ihr's. **Every class prompts a repair** (Josh, 2026-11-14):
+also er's Präsens. The weak and ending checks are the exception, since they explain how an answer
+was built, while a cell match says what it is. **Every class prompts a repair** (Josh, 2026-11-14):
 `Quiz.submitAnswer` checks for a diagnosis before a slip, sets `firstAttempt` and
 `firstAttemptDiagnosis`, and the field shows `QuizItem.secondAttemptPrompt`, the line followed by
 "Try once more." in the orange of "almost". The one-attempt limit holds whatever earned the
@@ -1191,7 +1233,7 @@ müssen folds both sides.
 
 | Piece | Role |
 |-------|------|
-| `ConjugationMapTool/` | A macOS command-line target. It compiles 17 of the app's own files (the Conjugator, its model types, the two XML parsers, and `ConjugationMap.swift`), lent to it by a membership exception on the `Konjugieren` folder in `project.pbxproj`, plus `ToolWorld.swift`, a stand-in for `Current` that offers only `fatalError`. |
+| `ConjugationMapTool/` | A macOS command-line target. It compiles 18 of the app's own files (the Conjugator, its model types, the two XML parsers, `ConjugationMap.swift`, and `Umlaut.swift`, which `Verb`'s search fold reads), lent to it by a membership exception on the `Konjugieren` folder in `project.pbxproj`, plus `ToolWorld.swift`, a stand-in for `Current` that offers only `fatalError`. |
 | Generate Conjugation Map | A Run Script phase of the app target, after Resources. It runs the tool and writes `ConjugationMap.lzfse` straight into the app bundle. The app target depends on the tool target, so an iOS build builds the tool for the Mac first. |
 | `ConjugationMap.swift` | The map: its builder, its format, and `ConjugationMap.bundled`, a lazy loader that is safe off the main actor. Compiled into both targets, so the tool writes the file with the code the app reads it with. |
 
@@ -1244,10 +1286,11 @@ its conjugationgroup and its verb's auxiliary (`ConjugationMapTool/CellsJSON.swi
 `Verb.conjugations(matching:)` in `ConjugationMatch.swift` returns every cell of every reading
 whose conjugation equals a text, as `ConjugationMatch` values (reading, conjugationgroup, and
 whether the text is only a finite part). It matches against every region and both clauses,
-ignoring case and spacing, as the quiz grades, but without the quiz's pronoun stripping, digraphs,
-or standard variants, which a cell lookup does not need: "stand auf" and "aufstand" both match
-aufstehen's Präteritum, and "ist gestanden" matches stehen. Search uses it to name a match, and
-the quiz uses it to tell a slip from another cell's conjugation (see [One More Try](#one-more-try)).
+ignoring case and spacing: "stand auf" and "aufstand" both match aufstehen's Präteritum, and "ist
+gestanden" matches stehen. By default it reads only the conjugator's cells, without digraphs or
+standard variants, and search uses it so to name a match. With `spelling: .graded` it reads every
+spelling the quiz accepts, and the quiz uses it so to tell a slip from another cell's conjugation
+(see [One More Try](#one-more-try)) and to name that cell. Neither strips a pronoun.
 The map says which verbs to ask; this function says which cells. The infinitive and the zu-infinitive are
 not cells and never match.
 

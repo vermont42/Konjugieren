@@ -23,8 +23,15 @@ enum AnswerDiagnosis: Equatable {
   case geOnIeren
   /// geaufstanden.
   case geBeforeSeparablePrefix(prefix: String)
-  /// gehte, gesingt, denkte: a strong or mixed verb conjugated as a weak one.
+  /// gehte, gesingt, denkte: a strong or mixed verb conjugated as a weak one. isMixed is true
+  /// only where the asked cell's stem changes, as denken's does in dachte.
   case weakConjugation(infinitiv: String, isMixed: Bool)
+  /// gehaut, gebackt: a mixed verb whose participle alone is strong, and only in its ending.
+  case participleEndsInEn(infinitiv: String)
+  /// arbeitst for arbeitest, gearbeitt for gearbeitet.
+  case epentheticE(infinitiv: String)
+  /// reisst for du reist.
+  case sibilantSecondSingular(infinitiv: String)
   /// hängte for hing: the asked cell of the verb's other reading.
   case otherReading(infinitiv: String, translation: String)
   /// kommt for du kommst: another person of the asked conjugationgroup.
@@ -56,6 +63,12 @@ enum AnswerDiagnosis: Equatable {
       return L.Diagnosis.geBeforeSeparablePrefix(prefix)
     case let .weakConjugation(infinitiv, isMixed):
       return isMixed ? L.Diagnosis.weakConjugationMixed(infinitiv.inUserRegion) : L.Diagnosis.weakConjugationStrong(infinitiv.inUserRegion)
+    case .participleEndsInEn(let infinitiv):
+      return L.Diagnosis.participleEndsInEn(infinitiv.inUserRegion)
+    case .epentheticE(let infinitiv):
+      return L.Diagnosis.epentheticE(infinitiv.inUserRegion)
+    case .sibilantSecondSingular(let infinitiv):
+      return L.Diagnosis.sibilantSecondSingular(infinitiv.inUserRegion)
     case let .otherReading(infinitiv, translation):
       return L.Diagnosis.otherReading(infinitiv.inUserRegion, translation)
     case let .otherPerson(persons, isImperativ):
@@ -97,6 +110,7 @@ extension QuizItem {
       ?? diagnoser.wrongAuxiliary()
       ?? diagnoser.participleGe()
       ?? diagnoser.weakConjugation()
+      ?? diagnoser.endingRule()
       ?? diagnoser.otherCell()
   }
 }
@@ -115,7 +129,7 @@ private struct AnswerDiagnoser {
     self.candidates = candidates
     reading = item.verb.reading(at: item.readingIndex) ?? item.verb.primaryReading
     // A finite part alone (steht for aufstehen) is a missing prefix, which no line names yet.
-    matches = candidates.flatMap { item.verb.conjugations(matching: $0) }.filter { !$0.isFinitePart }
+    matches = candidates.flatMap { item.verb.conjugations(matching: $0, spelling: .graded) }.filter { !$0.isFinitePart }
   }
 
   private var conjugationgroup: Conjugationgroup {
@@ -123,25 +137,34 @@ private struct AnswerDiagnoser {
   }
 
   private func isAnswer(among wrongConjugations: some Sequence<String>) -> Bool {
-    let spellings = wrongConjugations.reduce(into: Set<String>()) { spellings, conjugation in
-      spellings.formUnion(AnswerSpelling.digraphSpellings(of: conjugation.lowercased()))
-    }
-    return !candidates.isDisjoint(with: spellings)
+    !candidates.isDisjoint(with: AnswerSpelling.gradedSpellings(of: wrongConjugations))
   }
 
-  /// The asked cell of `reading`, which may be hypothetical, in every region and clause.
+  /// Whether the answer is another cell of the asked reading. A check that explains an answer
+  /// by how it was built steps aside for one, since `otherCell()` names it for certain: könnte
+  /// for konnte is a weak verb's Präteritum, but it is first the Konjunktiv II.
+  private var isOwnCell: Bool {
+    matches.contains { $0.readingIndex == item.readingIndex }
+  }
+
+  /// The asked cell of `reading`, which may be hypothetical, as the quiz would accept it.
   private func cell(of reading: Reading, auxiliary: ((Region) -> Auxiliary)? = nil) -> [String] {
-    Region.allCases.flatMap { region in
-      Clause.allCases.compactMap { clause in
-        try? Conjugator.conjugate(
-          reading: reading,
-          conjugationgroup: conjugationgroup,
-          auxiliary: auxiliary?(region) ?? reading.regionalAuxiliary(in: region),
-          clause: clause
-        )
-        .get()
-        .inRegion(region)
-      }
+    AnswerSpelling.cellSpellings(of: reading, conjugationgroup: conjugationgroup, auxiliary: auxiliary)
+  }
+
+  /// The word of the asked cell that carries the verb, as the conjugator writes it, capitals
+  /// and all: the participle of a compound conjugation, and otherwise the finite verb.
+  private var verbWord: String? {
+    guard let conjugation = try? Conjugator.conjugate(reading: reading, conjugationgroup: conjugationgroup).get() else {
+      return nil
+    }
+    let words = conjugation.split(separator: " ")
+    switch conjugationgroup {
+    case .perfektIndikativ, .perfektKonjunktivI, .plusquamperfektIndikativ, .plusquamperfektKonjunktivII,
+      .futurIndikativ, .futurKonjunktivI, .futurKonjunktivII:
+      return words.last.map(String.init)
+    case .perfektpartizip, .präsenspartizip, .präsensIndikativ, .präsensKonjunktivI, .präteritumIndikativ, .präteritumKonjunktivII, .imperativ:
+      return words.first.map(String.init)
     }
   }
 
@@ -285,6 +308,10 @@ private struct AnswerDiagnoser {
 
   /// The asked cell as it would be were the reading weak: gehte, gesingt, denkte, and fahrst,
   /// which is fährst without the vowel change that only a strong verb makes.
+  ///
+  /// A mixed verb's line says its stem changes only where the conjugator marks a changed stem
+  /// in the asked cell. hauen and backen change none: their participle's ending is strong, and
+  /// the conjugator capitalizes that ending alone (gehauEN).
   func weakConjugation() -> AnswerDiagnosis? {
     let isMixed: Bool
     switch reading.family {
@@ -295,6 +322,9 @@ private struct AnswerDiagnoser {
     case .weak, .ieren:
       return nil
     }
+    guard !isOwnCell else {
+      return nil
+    }
     let weak = Reading(
       infinitiv: reading.infinitiv,
       translation: reading.translation,
@@ -303,26 +333,63 @@ private struct AnswerDiagnoser {
       prefixes: reading.prefixes,
       auxiliaryIsRegional: reading.auxiliaryIsRegional
     )
-    return isAnswer(among: cell(of: weak)) ? .weakConjugation(infinitiv: item.verb.infinitiv, isMixed: isMixed) : nil
+    guard isAnswer(among: cell(of: weak)) else {
+      return nil
+    }
+    let infinitiv = item.verb.infinitiv
+    guard isMixed else {
+      return .weakConjugation(infinitiv: infinitiv, isMixed: false)
+    }
+    guard let word = verbWord, word.contains(where: \.isUppercase) else {
+      return nil
+    }
+    let isEndingAlone = word.hasSuffix("EN") && !word.dropLast(2).contains(where: \.isUppercase)
+    return isEndingAlone ? .participleEndsInEn(infinitiv: infinitiv) : .weakConjugation(infinitiv: infinitiv, isMixed: true)
+  }
+
+  /// The asked cell built without one rule of the endings: arbeitst, gearbeitt, atmt, and du
+  /// reisst. Only the Präsens's du takes the s-stem's -t alone, since the strong Präteritum's du
+  /// also has lasest beside last.
+  func endingRule() -> AnswerDiagnosis? {
+    guard !isOwnCell else {
+      return nil
+    }
+    let infinitiv = item.verb.infinitiv
+    if isAnswer(among: cell(omitting: .epentheticE)) {
+      return .epentheticE(infinitiv: infinitiv)
+    }
+    if conjugationgroup == .präsensIndikativ(.secondSingular), isAnswer(among: cell(omitting: .sibilantSecondSingular)) {
+      return .sibilantSecondSingular(infinitiv: infinitiv)
+    }
+    return nil
+  }
+
+  /// The asked cell of the asked reading without a rule of the endings, and without Duden's
+  /// variants, which are built on right conjugations, not on wrong ones.
+  private func cell(omitting rule: Conjugator.EndingRule) -> [String] {
+    AnswerSpelling.cellSpellings(of: reading, conjugationgroup: conjugationgroup, withVariants: false, omitting: rule)
   }
 
   /// Another cell of the asked reading. Another person of the asked conjugationgroup is named
   /// first, since it is the nearer error: fahrt for er fährt is ihr's Präsens before it is ihr's
-  /// Imperativ.
+  /// Imperativ. Among other conjugationgroups, one that holds the answer in the asked person is
+  /// nearer than one that holds it in another: fahre for er führe is er's Konjunktiv I before it
+  /// is ich's Präsens.
   func otherCell() -> AnswerDiagnosis? {
     let own = matches.filter { $0.readingIndex == item.readingIndex && $0.conjugationgroup != conjugationgroup }
     let sameGroup = own.filter { $0.conjugationgroup.germanDisplayName == conjugationgroup.germanDisplayName }
     if !sameGroup.isEmpty {
       return .otherPerson(Self.persons(of: sameGroup), isImperativ: conjugationgroup.isImperativ)
     }
-    guard let first = own.first else {
+    let asked = conjugationgroup.personNumber
+    guard let chosen = own.first(where: { $0.conjugationgroup.personNumber == asked && asked != nil }) ?? own.first else {
       return nil
     }
-    var persons = Self.persons(of: own.filter { $0.conjugationgroup.germanDisplayName == first.conjugationgroup.germanDisplayName })
-    if let asked = conjugationgroup.personNumber, persons.contains(asked) {
+    var persons = Self.persons(of: own.filter { $0.conjugationgroup.germanDisplayName == chosen.conjugationgroup.germanDisplayName })
+    if let asked, persons.contains(asked) {
       persons = []
     }
-    return .otherConjugationgroup(first.conjugationgroup, persons: persons)
+    return .otherConjugationgroup(chosen.conjugationgroup, persons: persons)
   }
 
   /// Distinct, in the conjugation table's order.

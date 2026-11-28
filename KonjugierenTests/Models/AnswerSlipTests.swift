@@ -26,17 +26,24 @@ struct AnswerSlipTests {
     ("geb", "gib", false),
     ("fährt", "fährt", false),
     ("fahrst", "fährt", false),
-    ("kommen", "kommst", false)
+    ("kommen", "kommst", false),
+    // The conjugator's capitals are the letters ablaut changed, and a wrong one is the lesson,
+    // not a typo. A wrong letter beside them is still a slip.
+    ("sung", "sAng", false),
+    ("sanf", "sAng", true),
+    ("snag", "sAng", false),
+    ("kame", "kÄme", false),
+    ("geschreiben", "geschrIEben", false),
+    ("verstandx", "verstAND", true),
+    ("bin aufgestandn", "BIN aufgestANDen", true)
   ])
   func slipBetweenSpellings(answer: String, target: String, isSlip: Bool) {
     #expect(AnswerSlip.isSlip(answer, of: target) == isSlip)
   }
 
   @Test(arguments: [
-    ("fahren", Conjugationgroup.präsensIndikativ(.secondSingular), "fahrst"),
-    ("kommen", .präsensIndikativ(.secondSingular), "komst"),
+    ("kommen", Conjugationgroup.präsensIndikativ(.secondSingular), "komst"),
     ("kommen", .präsensIndikativ(.secondSingular), "du komst"),
-    ("wissen", .präsensIndikativ(.firstSingular), "weis"),
     ("singen", .präteritumIndikativ(.firstSingular), "sanf"),
     ("übernehmen", .präsensIndikativ(.firstSingular), "ubernehme"),
     ("aufstehen", .perfektIndikativ(.firstSingular), "bin aufgestandn"),
@@ -50,15 +57,41 @@ struct AnswerSlipTests {
   // another conjugationgroup, too short to call a slip, or not wrong at all.
   @Test(arguments: [
     ("kommen", Conjugationgroup.präsensIndikativ(.secondSingular), "kommt"),
-    // A missing umlaut, yet also ihr fahrt, so it counts as another person rather than a slip.
-    // The diagnosis names it a weak conjugation.
+    // A missing umlaut, yet also ihr fahrt, so it counts as another person rather than a slip,
+    // and the diagnosis names it so.
     ("fahren", .präsensIndikativ(.thirdSingular), "fahrt"),
     ("müssen", .präteritumKonjunktivII(.secondSingular), "musstest"),
     ("singen", .präteritumIndikativ(.firstSingular), "sing"),
     ("geben", .imperativ(.secondSingular), "geb"),
     ("fahren", .präsensIndikativ(.thirdSingular), "fährt"),
     ("übernehmen", .präsensIndikativ(.firstSingular), "uebernehme"),
-    ("kommen", .präsensIndikativ(.secondSingular), "definitelywrong")
+    ("kommen", .präsensIndikativ(.secondSingular), "definitelywrong"),
+    // A wrong stem vowel, or a missing umlaut on one, is the conjugation's lesson. fahrst is
+    // also the weak conjugation, which the diagnosis names. The ß of weiß is part of the stem
+    // the conjugator marks.
+    ("singen", .präteritumIndikativ(.firstSingular), "sung"),
+    ("singen", .perfektpartizip, "gesangen"),
+    ("helfen", .perfektpartizip, "gehelfen"),
+    ("finden", .perfektpartizip, "gefinden"),
+    ("trinken", .präteritumIndikativ(.firstSingular), "trunk"),
+    ("sprechen", .präteritumIndikativ(.firstSingular), "sproch"),
+    ("nehmen", .präteritumIndikativ(.firstSingular), "nohm"),
+    ("schreiben", .perfektpartizip, "geschreiben"),
+    ("bleiben", .perfektpartizip, "gebleiben"),
+    ("kommen", .präteritumKonjunktivII(.firstSingular), "kame"),
+    ("fahren", .präsensIndikativ(.secondSingular), "fahrst"),
+    ("wissen", .präsensIndikativ(.firstSingular), "weis"),
+    // Another cell as grading spells it: with a digraph, or as Duden's other conjugation of it
+    // (stünden beside ständen, kämt beside kämet).
+    ("fahren", .präsensIndikativ(.secondSingular), "faehrt"),
+    ("laufen", .präsensIndikativ(.secondSingular), "laeuft"),
+    ("stehen", .präteritumKonjunktivII(.firstSingular), "stünden"),
+    ("kommen", .präteritumKonjunktivII(.secondSingular), "kämt"),
+    // The minimum is counted on näh, not on its digraph spelling naeh.
+    ("nähen", .imperativ(.secondSingular), "neh"),
+    // One letter from right, but a rule of the endings, which a diagnosis names.
+    ("arbeiten", .präsensIndikativ(.secondSingular), "arbeitst"),
+    ("reisen", .präsensIndikativ(.secondSingular), "reisst")
   ])
   func notASlip(infinitiv: String, conjugationgroup: Conjugationgroup, answer: String) throws {
     #expect(try !item(infinitiv, conjugationgroup).isSlip(answer))

@@ -63,6 +63,24 @@ struct AnswerDifferenceTests {
     #expect(difference.expectedMarks == [true, true, true, true])
   }
 
+  // A digraph, or ss in Germany, is a spelling grading accepts, so the letters are no part of the
+  // error.
+  @Test(arguments: [("faehrts", "fÄhrst", "ts", "st"), ("weisst", "wEIẞ", "t", ""), ("weißt", "weisst", "", ""), ("fäherst", "fÄhrst", "e", "")])
+  func anAcceptedSpellingIsNotADifference(given: String, expected: String, givenMarked: String, expectedMarked: String) {
+    let difference = AnswerDifference.between(given: given, expected: expected)
+
+    #expect(marked(difference.given, difference.givenMarks) == givenMarked)
+    #expect(marked(difference.expected, difference.expectedMarks) == expectedMarked)
+  }
+
+  @Test func aCorrectionMarksOnlyTheErrorBesideADigraph() {
+    let item = Quiz().makeQuizItem(verb: Verb.verbs["fahren"]!, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0)
+    let difference = item.difference(from: "faehrts")
+
+    #expect(marked(difference.given, difference.givenMarks) == "ts")
+    #expect(difference.expectedMarkedLetters == ["s", "t"])
+  }
+
   @Test func aCorrectionShowsTheNearerWordOrder() {
     let item = Quiz().makeQuizItem(verb: Verb.verbs["ankommen"]!, conjugationgroup: .präsensIndikativ(.thirdSingular), readingIndex: 0)
 

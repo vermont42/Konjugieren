@@ -32,14 +32,16 @@ struct AnswerFrame: Equatable {
 
   /// The answer that a set of filled blanks gives, ready for `QuizItem.accepts`: the blanks and
   /// the frame's own words of the answer, in order. A pronoun the frame shows in front of the
-  /// answer is not part of it, so a learner who types it anyway is still right.
+  /// answer is not part of it, so a learner who types it anyway is still right, and so is one
+  /// who types the frame's own word into the blank beside it: gehen Sie, before the frame's Sie.
   func answer(filling blanks: [String]) -> String {
     var blankIndex = 0
     var words: [String] = []
-    for segment in segments {
+    for (index, segment) in segments.enumerated() {
       switch segment {
       case .blank:
-        words.append(blanks.indices.contains(blankIndex) ? blanks[blankIndex] : "")
+        let blank = blanks.indices.contains(blankIndex) ? blanks[blankIndex] : ""
+        words.append(withoutFrameWords(blank, at: index))
         blankIndex += 1
       case .word(let word):
         words.append(word)
@@ -51,6 +53,21 @@ struct AnswerFrame: Equatable {
       .map { $0.trimmingCharacters(in: .whitespaces) }
       .filter { !$0.isEmpty }
       .joined(separator: " ")
+  }
+
+  /// A blank's text without a last word that repeats the frame's word after the blank, or a
+  /// first word that repeats the one before it.
+  private func withoutFrameWords(_ blank: String, at index: Int) -> String {
+    var words = blank.split(whereSeparator: \.isWhitespace).map(String.init)
+    if segments.indices.contains(index + 1), case .word(let next) = segments[index + 1],
+       let last = words.last, AnswerSpelling.normalized(last) == AnswerSpelling.normalized(next) {
+      words.removeLast()
+    }
+    if index > 0, case .word(let previous) = segments[index - 1],
+       let first = words.first, AnswerSpelling.normalized(first) == AnswerSpelling.normalized(previous) {
+      words.removeFirst()
+    }
+    return words.joined(separator: " ")
   }
 
   /// Where Return goes from a blank: the next empty blank after it, wrapping around, or nil when

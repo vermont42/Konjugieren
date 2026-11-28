@@ -13168,3 +13168,101 @@ opening, in both languages, naming the German textbook name and, where it differ
 one. The pattern came from the Futur Indikativ article, which already said "(often called simply
 ~Futur I~)" and needed nothing. The insertion spliced escaped text into the raw `.xcstrings`, so the
 diff is 26 changed lines, one per article per language.
+
+## A Slip Is a Typing Slip (2026-11-28)
+
+Phase 1 of `plans/pedagogy_fixes.md`. The review found that the quiz's "Almost! Try once more."
+was too generous. `QuizItem.isSlip` forgave any answer one edit from a right one, so sung for sang,
+gesangen for gesungen, and kame for käme all earned a second try at half points. For a strong
+verb, that one letter is the whole lesson. A learner who repairs it after "almost" has learned
+that the quiz forgives the vowel, which is the opposite of what the quiz is for.
+
+The tempting fix is a table of vowels, a rule that a/i/u swaps inside a strong stem are not typos.
+It was unnecessary, because the conjugator already knows which letters ablaut changed. It writes
+them in capitals, sAng and gesUngen and kÄme, so that the verb page can draw them in red. The slip
+check now asks the same capitals: an edit that touches one is not a slip. sanf for sAng still is,
+since the g is not marked. The rule needed two refinements to be honest. A missing umlaut is
+forgiven only where ablaut did not make it, so ubernehme still earns a second try and kame does
+not. An extra letter counts as inside the capitals only when it lands between two of them, so
+verstandx for verstAND stays a typo. The same rule turned up one surprise: weis for weiß is no
+longer a slip, because wissen's changed stem is written wEIẞ, ß and all. That follows the rule as
+written, and Josh can overrule it.
+
+The second half was quieter and arguably worse. The check that keeps another cell's conjugation
+from passing as a slip (kommt for du kommst is the wrong person, not a typo) compared only with the
+conjugator's own spellings. Grading, meanwhile, accepts digraphs and Duden's variants. So a learner
+who typed fährt for du fährst was told "That is the conjugation for er," while one who typed faehrt
+heard "Almost!" A learner who writes digraphs, which an earlier phase explicitly invited, never had
+a person error caught. Three loops over every region and clause had grown up separately in
+`makeQuizItem`, `Verb.conjugations(matching:)`, and the diagnoser. They now share one function,
+`AnswerSpelling.cellSpellings`. Search keeps the strict reading, since it names the cells of the
+verb page's own tables.
+
+Two smaller fixes. The correction used to mark the a and e of faehrts as wrong letters against
+fährst, which told the learner that a spelling grading accepts was part of the error. Rather than
+rewrite the learner's answer before aligning it, as the plan suggested, the alignment now matches a
+digraph against its umlaut at no cost. That way the correction still shows exactly what was typed.
+And a Sie Imperativ's frame supplies the Sie, so a learner who typed "gehen Sie" into the blank had
+"gehen Sie Sie" graded wrong. The frame now drops its own word when it is typed beside it, and a
+trailing "!" copied from the frame no longer counts against the answer.
+
+Every new test was run against the old code first, and all 43 of its expectations failed there.
+The four umlaut tables the review counted now read from one `Umlaut` type. Because `Verb`'s search
+fold uses it, the file also had to join `ConjugationMapTool`'s explicit list of borrowed sources.
+The first build caught that.
+
+On the iPhone, in English and German, and on the iPad, fahrst still drew the weak-verb line and a
+second try. faehrts then marked only its swapped t and s, and sung and weis went straight to the
+correction. The full suite passed with 1,068 tests.
+
+## Diagnoses That Are True (2026-11-28)
+
+Phase 2 of the pedagogy fixes was about the quiz's diagnosis lines, the sentence a learner sees
+after a wrong answer, which also serves as the prompt for one more try. The rule since they were
+built has been "a wrong diagnosis is worse than none", and the review found the weak-verb line
+breaking it. könnte for konnte drew "That is a weak verb's conjugation, and können is mixed: its
+stem changes too." That is the commonest modal error there is, and the line never said what the
+learner had actually written: the Konjunktiv II. solle for ich soll drew the same line, though
+sollen's stem never changes. The weak-verb check builds the asked cell as a weak verb would
+conjugate it, and that construction happens to coincide with a real cell for the modals.
+
+The fix is a priority rule rather than a patch. A check that explains how an answer was built
+now steps aside when the answer is itself a cell of the verb, and the cell check names it, which
+is certain. That reached one answer the review had not named. fahrt for er fährt is also ihr's
+Präsens, so it now gets "That is the conjugation for ihr." instead of the weak-verb line. Both
+are true. The new one is the certain one, and Josh can choose otherwise.
+
+hauen and backen drew "its stem changes too" for gehaut and gebackt, though their stems never
+change. Only the participle's ending is strong. The conjugator already knew this: their ablaut
+data writes the participle as gehauEN, with capitals on the ending alone, where a real stem
+change puts its capitals in the stem (dACHte). So the line now reads the capitals, and hauen gets
+a new line of its own: "With hauen, the participle ends in -en." The plan's suggested line ended
+": gehauen". That was dropped, because the line is also the second-attempt prompt, and it would
+have handed the learner the answer.
+
+Two more classes came from Josh's ruling on the ending rules. arbeitst for arbeitest and reisst
+for reist had been called typing slips, one letter from right. They are one letter from right
+because the rule they break is one letter. The first idea was to build the wrong answers by
+string surgery on the right one, finding the e and cutting it out. That gets fiddly at once:
+compound conjugations, ge-, separable prefixes, and Swiss spellings all move the cut. Instead
+the conjugator gained an optional `EndingRule` to leave out. Its default is nil, so the
+classify-and-verify oracle produces exactly what it did. The diagnosis asks it for arbeiten
+without the epenthetic e and compares. One construction then covers du arbeitst, er arbeitt, the
+weak Präteritum, the participle, the bare du Imperativ arbeit, atmt, and ihr fandt. The s-stem
+rule was limited to the Präsens's du, because the strong Präteritum has du lasest beside last,
+and the line "du adds only -t" would be false there.
+
+The last part could not be built at all, by design. The review had recalled from memory that
+Duden gives webte, saugte, and glimmte as standard beside wob, sog, and glomm, and it said
+plainly that it had not checked. This session read the entries, along with the weak doublets'
+Konjunktiv II that the Phase 1 audit had left open. Along the way it found why that audit had
+reported "no Duden page" for some of these verbs: Duden's URLs spell umlauts as digraphs, so
+`gären` is a 404 and `gaeren` loads. The surprise was weben. For the literal sense, Duden gives
+webte and gewebt unlabeled and marks wob and gewoben "schweizerisch, sonst gehoben und
+übertragen". So the verb page's own conjugation is the elevated one. The fourteen rows are in
+`plans/pedagogy_phase2_doublet_audit.md`, and nothing about them is built until Josh rules.
+
+Of the new expectations, 21 failed against the old logic and one passed: könnst for kannst,
+which is there to guard the case where the mixed line is true. The full suite passed with 1,069
+tests. On the iPhone, in both languages, each new line appeared as written and each repair
+earned half points.

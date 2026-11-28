@@ -145,16 +145,10 @@ extension Verb {
           if next == "e" {
             next = characters.next()
           }
-        case "ä":
-          folded.append("a")
-        case "ö":
-          folded.append("o")
-        case "ü":
-          folded.append("u")
         case "ß":
-          folded.append("ss")
+          folded += Umlaut.sharpSSpelling
         default:
-          folded.append(character)
+          folded.append(Umlaut.bareVowels[character] ?? character)
         }
       }
       return folded

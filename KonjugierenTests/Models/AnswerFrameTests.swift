@@ -148,6 +148,27 @@ struct AnswerFrameTests {
     #expect(item.accepts(item.answerFrame.answer(filling: ["ihr kommt an"])))
   }
 
+  /// The frame's own word typed into a blank beside it is forgiven, as a pronoun typed in front
+  /// of a finite cell is.
+  @Test func theFramesOwnWordTypedIntoTheBlankIsStillRight() throws {
+    let gehen = try item("gehen", .imperativ(.thirdPlural))
+    #expect(gehen.answerFrame.answer(filling: ["gehen Sie"]) == "gehen Sie")
+    #expect(gehen.accepts(gehen.answerFrame.answer(filling: ["Gehen sie"])))
+    #expect(gehen.accepts(gehen.answerFrame.answer(filling: ["gehen Sie!"])))
+
+    let stoßen = try item("umstoßen", .imperativ(.thirdPlural))
+    #expect(stoßen.answerFrame.answer(filling: ["stoßen Sie", "um"]) == "stoßen Sie um")
+    #expect(stoßen.answerFrame.answer(filling: ["stoßen", "Sie um"]) == "stoßen Sie um")
+    #expect(stoßen.accepts(stoßen.answerFrame.answer(filling: ["stoßen Sie", "Sie um"])))
+  }
+
+  @Test func punctuationCopiedFromTheFrameIsStillRight() throws {
+    let komm = try item("kommen", .imperativ(.secondSingular))
+    #expect(komm.accepts(komm.answerFrame.answer(filling: ["komm!"])))
+    #expect(try item("gehen", .imperativ(.secondSingular)).accepts("geh!"))
+    #expect(try item("gehen", .perfektIndikativ(.firstSingular)).accepts("ich bin gegangen."))
+  }
+
   @Test func answerTrimsBlanksAndToleratesMissingOnes() {
     let frame = AnswerFrame(segments: [.blank, .word("Sie"), .blank, .punctuation("!")])
     #expect(frame.answer(filling: ["  stoßen ", " um"]) == "stoßen Sie um")

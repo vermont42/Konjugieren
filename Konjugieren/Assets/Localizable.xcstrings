@@ -3722,6 +3722,22 @@
         }
       }
     },
+    "Diagnosis.epentheticE %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei %@ beginnt die Endung mit e."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With %@, the ending begins with an e."
+          }
+        }
+      }
+    },
     "Diagnosis.geBeforeSeparablePrefix %@" : {
       "localizations" : {
         "de" : {
@@ -3866,6 +3882,22 @@
         }
       }
     },
+    "Diagnosis.participleEndsInEn %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei %@ endet das Partizip auf -en."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With %@, the participle ends in -en."
+          }
+        }
+      }
+    },
     "Diagnosis.participleIsOneWord %@" : {
       "localizations" : {
         "de" : {
@@ -3894,6 +3926,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In the %1$@, %2$@ goes at the end."
+          }
+        }
+      }
+    },
+    "Diagnosis.sibilantSecondSingular %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei %@ hängt die du-Form nur -t an, denn der Stamm endet schon auf einen s-Laut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With %@, du adds only -t, since the stem already ends in an s sound."
           }
         }
       }

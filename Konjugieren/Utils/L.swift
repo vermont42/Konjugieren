@@ -1750,6 +1750,10 @@ enum L {
   }
 
   enum Diagnosis {
+    static func epentheticE(_ infinitiv: String) -> String {
+      String(localized: "Diagnosis.epentheticE \(infinitiv)")
+    }
+
     static func geBeforeSeparablePrefix(_ prefix: String) -> String {
       String(localized: "Diagnosis.geBeforeSeparablePrefix \(prefix)")
     }
@@ -1786,12 +1790,20 @@ enum L {
       String(localized: "Diagnosis.otherReading \(infinitiv) \(translation)")
     }
 
+    static func participleEndsInEn(_ infinitiv: String) -> String {
+      String(localized: "Diagnosis.participleEndsInEn \(infinitiv)")
+    }
+
     static func participleIsOneWord(_ prefix: String) -> String {
       String(localized: "Diagnosis.participleIsOneWord \(prefix)")
     }
 
     static func prefixAtEnd(_ conjugationgroup: String, _ prefix: String) -> String {
       String(localized: "Diagnosis.prefixAtEnd \(conjugationgroup) \(prefix)")
+    }
+
+    static func sibilantSecondSingular(_ infinitiv: String) -> String {
+      String(localized: "Diagnosis.sibilantSecondSingular \(infinitiv)")
     }
 
     static func weakConjugationMixed(_ infinitiv: String) -> String {

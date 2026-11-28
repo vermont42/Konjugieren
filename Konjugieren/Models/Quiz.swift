@@ -284,15 +284,13 @@ class Quiz {
 
     // A question gets one more attempt at most, whether a diagnosis or a slip earned it, so a
     // second wrong answer goes to the correction. A diagnosis comes first, since naming the
-    // error says more than "almost": fahrst is a slip, and also fahren conjugated as weak.
-    if !isCorrect, !isSecondAttempt {
-      let diagnosis = questions[currentIndex].diagnosis(of: answer)
-      if diagnosis != nil || questions[currentIndex].isSlip(answer) {
-        questions[currentIndex].firstAttempt = answer
-        questions[currentIndex].firstAttemptDiagnosis = diagnosis
-        awaitSecondAttempt(prompt: questions[currentIndex].secondAttemptPrompt)
-        return
-      }
+    // error says more than "almost".
+    let diagnosis = isCorrect ? nil : questions[currentIndex].diagnosis(of: answer)
+    if !isCorrect, !isSecondAttempt, diagnosis != nil || questions[currentIndex].isSlip(answer) {
+      questions[currentIndex].firstAttempt = answer
+      questions[currentIndex].firstAttemptDiagnosis = diagnosis
+      awaitSecondAttempt(prompt: questions[currentIndex].secondAttemptPrompt)
+      return
     }
 
     questions[currentIndex].userAnswer = answer
@@ -307,7 +305,7 @@ class Quiz {
         QuizCorrection(
           willBeReasked: willBeReasked,
           difference: question.difference(from: answer),
-          diagnosis: question.diagnosis(of: answer),
+          diagnosis: diagnosis,
           errorContext: question.errorContext(userAnswer: answer)
         )
       }
@@ -718,19 +716,7 @@ class Quiz {
     // Duden's other standard conjugations of a cell, such as komme beside komm and stünde
     // beside stände, are right answers too, though the verb page shows only the conjugator's.
     let reading = verb.reading(at: readingIndex) ?? verb.primaryReading
-    let acceptableAnswers = Set(Region.allCases.flatMap { region in
-      clauses.flatMap { clause in
-        let conjugation = RegionalConjugator.conjugateUnsafely(
-          infinitiv: verb.infinitiv,
-          conjugationgroup: conjugationgroup,
-          region: region,
-          readingIndex: readingIndex,
-          clause: clause
-        )
-        let variants = StandardVariants.variants(of: conjugation, reading: reading, conjugationgroup: conjugationgroup, region: region)
-        return ([conjugation] + variants).map { $0.lowercased() }
-      }
-    })
+    let standardSpellings = AnswerSpelling.cellSpellings(of: reading, conjugationgroup: conjugationgroup, clauses: clauses)
     let regionalSpellings = clauses.map { clause in
       RegionalConjugator.conjugateUnsafely(
         infinitiv: verb.infinitiv,
@@ -750,7 +736,7 @@ class Quiz {
       verb: verb,
       conjugationgroup: conjugationgroup,
       correctAnswer: correctAnswer,
-      acceptableAnswers: acceptableAnswers,
+      standardSpellings: standardSpellings,
       regionalSpellings: regionalSpellings,
       readingIndex: readingIndex,
       stepID: stepID,
@@ -971,11 +957,13 @@ class Quiz {
   }
 
   // Answers to type by hand. Each slip below is offered one
-  // more try: fahrst (a missing umlaut), komst (a missing letter), weis (a missing ß), sanf (a
-  // wrong letter), ubernehme (a missing umlaut, which is not a digraph), and bin aufgestandn. Each
-  // of these goes straight to the correction instead: kommt (er's cell, not du's), geb (under
-  // four letters), musstest (the Präteritum Indikativ, not the Konjunktiv II), and fahrt for er
-  // fährt (a missing umlaut, but also ihr fahrt).
+  // more try: komst (a missing letter), sanf (a wrong letter), ubernehme (a missing umlaut,
+  // which is not a digraph), and bin aufgestandn. fahrst is offered one too, as a weak
+  // conjugation, not as a slip, since the umlaut is the lesson. Each of these goes straight to
+  // the correction instead: weis (the ß is part of wissen's changed stem), sung for sang (the
+  // changed vowel), kommt (er's cell, not du's), geb (under four letters), musstest (the
+  // Präteritum Indikativ, not the Konjunktiv II), and fahrt for er fährt (a missing umlaut, but
+  // also ihr fahrt).
   private func generateSlipsFixture() -> [QuizItem] {
     let plan: [(infinitiv: String, group: Conjugationgroup)] = [
       ("fahren", .präsensIndikativ(.secondSingular)),
@@ -997,7 +985,9 @@ class Quiz {
   // (the participle is one word), gegangen (the auxiliary missing), hat gegangen (the wrong
   // auxiliary), macht (no ge-), geverstanden (ge- on an inseparable verb), gestudiert (on an
   // -ieren verb), geaufstanden (ge- before the prefix), gehte (strong made weak), denkte (mixed
-  // made weak), kommt (another person), and ging (another conjugationgroup). Each prompts one
+  // made weak), gehaut (a participle strong only in its ending), arbeitst (no epenthetic e),
+  // reisst (du's -st after an s), könnte (a weak conjugation that is the Konjunktiv II, so named
+  // as that cell), kommt (another person), and ging (another conjugationgroup). Each prompts one
   // more try; a second wrong answer shows the correction with the line again.
   private func generateDiagnosesFixture() -> [QuizItem] {
     let plan: [(infinitiv: String, group: Conjugationgroup, readingIndex: Int)] = [
@@ -1012,6 +1002,10 @@ class Quiz {
       ("aufstehen", .perfektpartizip, 0),
       ("gehen", .präteritumIndikativ(.firstSingular), 0),
       ("denken", .präteritumIndikativ(.firstSingular), 0),
+      ("hauen", .perfektpartizip, 0),
+      ("arbeiten", .präsensIndikativ(.secondSingular), 0),
+      ("reisen", .präsensIndikativ(.secondSingular), 0),
+      ("können", .präteritumIndikativ(.firstSingular), 0),
       ("kommen", .präsensIndikativ(.secondSingular), 0),
       ("gehen", .perfektIndikativ(.firstSingular), 0)
     ]
@@ -1586,8 +1580,12 @@ struct QuizItem: Identifiable {
   /// The single answer shown to the user, in the variety the region setting selects. This is
   /// what reaches results, `QuizErrorHistory`, telemetry, and the VoiceOver readout.
   let correctAnswer: String
-  /// Every standard variety's spelling of this conjugation, lowercased. Answers are graded
-  /// against this set, so no variety is ever marked wrong.
+  /// Every standard spelling of this cell, from `AnswerSpelling.cellSpellings`: each region's,
+  /// each clause's, and Duden's other conjugations, in mixed case as the conjugator writes them.
+  /// The slip check reads their capitals.
+  let standardSpellings: [String]
+  /// `standardSpellings`, lowercased. Answers are graded against this set, so no variety is ever
+  /// marked wrong.
   let acceptableAnswers: Set<String>
   /// The conjugation in the user's region, in each clause's word order, as the conjugator writes
   /// it. An accepted answer that differs from one of these only in spelling, such as uebernehme,
@@ -1650,7 +1648,7 @@ struct QuizItem: Identifiable {
     verb: Verb,
     conjugationgroup: Conjugationgroup,
     correctAnswer: String,
-    acceptableAnswers: Set<String>? = nil,
+    standardSpellings: [String]? = nil,
     regionalSpellings: [String]? = nil,
     readingIndex: Int = 0,
     isReask: Bool = false,
@@ -1670,12 +1668,11 @@ struct QuizItem: Identifiable {
     self.readingIndex = readingIndex
     // The canonical answer is always acceptable, so a caller that knows of no other variety
     // still grades correctly.
-    let acceptableAnswers = acceptableAnswers ?? [correctAnswer.lowercased()]
-    self.acceptableAnswers = acceptableAnswers
+    let standardSpellings = standardSpellings ?? [correctAnswer]
+    self.standardSpellings = standardSpellings
+    acceptableAnswers = Set(standardSpellings.map { $0.lowercased() })
     self.regionalSpellings = regionalSpellings ?? [correctAnswer]
-    acceptedSpellings = acceptableAnswers.reduce(into: []) { spellings, answer in
-      spellings.formUnion(AnswerSpelling.digraphSpellings(of: answer))
-    }
+    acceptedSpellings = AnswerSpelling.gradedSpellings(of: standardSpellings)
   }
 
   /// Whether an answer as typed is right. Case is ignored, and so is spacing, which matters
@@ -1716,7 +1713,7 @@ struct QuizItem: Identifiable {
       verb: verb,
       conjugationgroup: conjugationgroup,
       correctAnswer: correctAnswer,
-      acceptableAnswers: acceptableAnswers,
+      standardSpellings: standardSpellings,
       regionalSpellings: regionalSpellings,
       readingIndex: readingIndex,
       isReask: true,

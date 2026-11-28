@@ -42,17 +42,56 @@ struct AnswerDiagnosisTests {
     ("singen", .perfektpartizip, 0, "gesingt", .weakConjugation(infinitiv: "singen", isMixed: false)),
     ("aufstehen", .präteritumIndikativ(.firstSingular), 0, "stehte auf", .weakConjugation(infinitiv: "aufstehen", isMixed: false)),
     ("fahren", .präsensIndikativ(.secondSingular), 0, "fahrst", .weakConjugation(infinitiv: "fahren", isMixed: false)),
-    // Also ihr fahrt, but the weak conjugation explains the missing umlaut.
-    ("fahren", .präsensIndikativ(.thirdSingular), 0, "fahrt", .weakConjugation(infinitiv: "fahren", isMixed: false)),
     ("denken", .präteritumIndikativ(.firstSingular), 0, "denkte", .weakConjugation(infinitiv: "denken", isMixed: true)),
+    ("können", .präsensIndikativ(.secondSingular), 0, "könnst", .weakConjugation(infinitiv: "können", isMixed: true)),
+    // A weak conjugation that is also a cell of the verb is named as that cell, which is
+    // certain: könnte for konnte is the Konjunktiv II, and fahrt for er fährt is ihr's.
+    ("können", .präteritumIndikativ(.firstSingular), 0, "könnte", .otherConjugationgroup(.präteritumKonjunktivII(.firstSingular), persons: [])),
+    ("müssen", .präteritumIndikativ(.firstSingular), 0, "müsste", .otherConjugationgroup(.präteritumKonjunktivII(.firstSingular), persons: [])),
+    ("dürfen", .präteritumIndikativ(.thirdSingular), 0, "dürfte", .otherConjugationgroup(.präteritumKonjunktivII(.thirdSingular), persons: [])),
+    ("kennen", .präteritumIndikativ(.firstSingular), 0, "kennte", .otherConjugationgroup(.präteritumKonjunktivII(.firstSingular), persons: [])),
+    ("sollen", .präsensIndikativ(.firstSingular), 0, "solle", .otherConjugationgroup(.präsensKonjunktivI(.firstSingular), persons: [])),
+    ("fahren", .präsensIndikativ(.thirdSingular), 0, "fahrt", .otherPerson([.secondPlural], isImperativ: false)),
+    // Only the participle's ending is strong, so no line says the stem changes.
+    ("hauen", .perfektpartizip, 0, "gehaut", .participleEndsInEn(infinitiv: "hauen")),
+    ("hauen", .perfektIndikativ(.thirdSingular), 0, "hat gehaut", .participleEndsInEn(infinitiv: "hauen")),
+    ("backen", .perfektpartizip, 0, "gebackt", .participleEndsInEn(infinitiv: "backen")),
+    // Another conjugationgroup that holds the answer in the asked person is the nearer one.
+    ("fahren", .präteritumKonjunktivII(.thirdSingular), 0, "fahre", .otherConjugationgroup(.präsensKonjunktivI(.thirdSingular), persons: [])),
+    // The ending rules.
+    ("arbeiten", .präsensIndikativ(.secondSingular), 0, "arbeitst", .epentheticE(infinitiv: "arbeiten")),
+    ("arbeiten", .präsensIndikativ(.thirdSingular), 0, "arbeitt", .epentheticE(infinitiv: "arbeiten")),
+    ("arbeiten", .präteritumIndikativ(.firstSingular), 0, "arbeitte", .epentheticE(infinitiv: "arbeiten")),
+    ("arbeiten", .perfektIndikativ(.firstSingular), 0, "habe gearbeitt", .epentheticE(infinitiv: "arbeiten")),
+    ("arbeiten", .imperativ(.secondSingular), 0, "arbeit", .epentheticE(infinitiv: "arbeiten")),
+    ("atmen", .präsensIndikativ(.thirdSingular), 0, "atmt", .epentheticE(infinitiv: "atmen")),
+    ("finden", .präteritumIndikativ(.secondPlural), 0, "fandt", .epentheticE(infinitiv: "finden")),
+    ("reisen", .präsensIndikativ(.secondSingular), 0, "reisst", .sibilantSecondSingular(infinitiv: "reisen")),
+    ("reisen", .präsensIndikativ(.secondSingular), 0, "du reisst", .sibilantSecondSingular(infinitiv: "reisen")),
+    ("heißen", .präsensIndikativ(.secondSingular), 0, "heißst", .sibilantSecondSingular(infinitiv: "heißen")),
+    ("tanzen", .präsensIndikativ(.secondSingular), 0, "tanzst", .sibilantSecondSingular(infinitiv: "tanzen")),
     ("kommen", .präsensIndikativ(.secondSingular), 0, "kommt", .otherPerson([.thirdSingular, .secondPlural], isImperativ: false)),
     ("gehen", .imperativ(.secondSingular), 0, "geht", .otherPerson([.secondPlural], isImperativ: true)),
     ("gehen", .perfektIndikativ(.firstSingular), 0, "ging", .otherConjugationgroup(.präteritumIndikativ(.firstSingular), persons: [])),
     ("gehen", .präsensIndikativ(.secondSingular), 0, "ging", .otherConjugationgroup(.präteritumIndikativ(.firstSingular), persons: [.firstSingular, .thirdSingular])),
-    ("machen", .präteritumIndikativ(.firstSingular), 0, "gemacht", .otherConjugationgroup(.perfektpartizip, persons: []))
+    ("machen", .präteritumIndikativ(.firstSingular), 0, "gemacht", .otherConjugationgroup(.perfektpartizip, persons: [])),
+    // Duden's other conjugations of a cell name it as the conjugator's do.
+    ("stehen", .präteritumKonjunktivII(.firstSingular), 0, "stünden", .otherPerson([.firstPlural, .thirdPlural], isImperativ: false)),
+    ("kommen", .präteritumKonjunktivII(.secondSingular), 0, "kämt", .otherPerson([.secondPlural], isImperativ: false))
   ])
   func aDiagnosableErrorIsNamed(infinitiv: String, conjugationgroup: Conjugationgroup, readingIndex: Int, answer: String, expected: AnswerDiagnosis) throws {
     #expect(try item(infinitiv, conjugationgroup, readingIndex: readingIndex).diagnosis(of: answer) == expected)
+  }
+
+  /// A learner who writes digraphs has another person named as one who writes umlauts does.
+  @Test(arguments: [
+    ("fahren", Conjugationgroup.präsensIndikativ(.secondSingular), "faehrt", "fährt"),
+    ("laufen", .präsensIndikativ(.secondSingular), "laeuft", "läuft")
+  ])
+  func aDigraphSpellingGetsTheSameDiagnosis(infinitiv: String, conjugationgroup: Conjugationgroup, digraphs: String, umlauts: String) throws {
+    let item = try item(infinitiv, conjugationgroup)
+    let diagnosis = try #require(item.diagnosis(of: umlauts))
+    #expect(item.diagnosis(of: digraphs) == diagnosis)
   }
 
   // Right answers, a regional auxiliary that is right in Austria and Switzerland, a slip with
@@ -63,6 +102,10 @@ struct AnswerDiagnosisTests {
     ("stehen", .perfektIndikativ(.firstSingular), "bin gestanden"),
     ("kommen", .präsensIndikativ(.secondSingular), "komst"),
     ("aufstehen", .präsensIndikativ(.firstSingular), "aufstehe"),
+    // Duden's other conjugations, which no ending rule describes: fandst beside fandest, and
+    // find beside finde for a strong verb.
+    ("finden", .präteritumIndikativ(.secondSingular), "fandst"),
+    ("finden", .imperativ(.secondSingular), "find"),
     ("kommen", .präsensIndikativ(.secondSingular), "definitelywrong"),
     ("kommen", .präsensIndikativ(.secondSingular), "")
   ])
@@ -78,6 +121,21 @@ struct AnswerDiagnosisTests {
     #expect(AnswerDiagnosis.otherPerson([.thirdPlural], isImperativ: true).line == "That is the conjugation for Sie.")
     #expect(AnswerDiagnosis.otherConjugationgroup(.präteritumIndikativ(.firstSingular), persons: []).line == "That conjugation belongs to the Präteritum Indikativ.")
     #expect(AnswerDiagnosis.weakConjugation(infinitiv: "singen", isMixed: false).line == "That is a weak verb’s conjugation, and singen is strong.")
+    #expect(AnswerDiagnosis.participleEndsInEn(infinitiv: "hauen").line == "With hauen, the participle ends in -en.")
+    #expect(AnswerDiagnosis.epentheticE(infinitiv: "arbeiten").line == "With arbeiten, the ending begins with an e.")
+    #expect(AnswerDiagnosis.sibilantSecondSingular(infinitiv: "reisen").line == "With reisen, du adds only -t, since the stem already ends in an s sound.")
+  }
+
+  /// An ending rule's error is one letter from right, and is a diagnosis that asks for a
+  /// repair, never "Almost!".
+  @Test(arguments: [
+    ("arbeiten", Conjugationgroup.präsensIndikativ(.secondSingular), "arbeitst"),
+    ("reisen", .präsensIndikativ(.secondSingular), "reisst")
+  ])
+  func anEndingRuleIsADiagnosisNotASlip(infinitiv: String, conjugationgroup: Conjugationgroup, answer: String) throws {
+    let item = try item(infinitiv, conjugationgroup)
+    #expect(item.diagnosis(of: answer) != nil)
+    #expect(!item.isSlip(answer))
   }
 
   @Test func theLinesFollowTheConjugationgroupLanguage() {

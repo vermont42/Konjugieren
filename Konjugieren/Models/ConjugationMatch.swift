@@ -15,14 +15,24 @@ struct ConjugationMatch: Hashable {
 }
 
 extension Verb {
+  /// How `conjugations(matching:)` compares a text with a cell.
+  enum CellSpelling {
+    /// As the conjugator writes the cell, for search, which names cells of the verb page's own
+    /// tables.
+    case conjugator
+
+    /// In every spelling the quiz accepts for it, digraphs and Duden's other standard
+    /// conjugations included, so that the quiz names faehrt as er's, as it names fährt.
+    case graded
+  }
+
   /// Every cell of every reading whose conjugation equals `text`, in the order the verb page
   /// shows them. A text matches any region's spelling in either clause's word order, case and
   /// spacing ignored, so "stand auf" and "aufstand" both match aufstehen's Präteritum, and "ist
   /// gestanden" matches stehen as Austria and Switzerland write it. The infinitive is not a cell
-  /// and never matches. The quiz grades more leniently (`QuizItem.accepts` also takes a leading
-  /// pronoun, digraphs, and Duden's other standard conjugations); this does not, since it names
-  /// cells of the conjugator's own tables.
-  func conjugations(matching text: String) -> [ConjugationMatch] {
+  /// and never matches. `spelling` says whether the quiz's lenient spellings count too; a leading
+  /// pronoun never does, since `QuizItem` strips it before asking.
+  func conjugations(matching text: String, spelling: CellSpelling = .conjugator) -> [ConjugationMatch] {
     let wanted = AnswerSpelling.normalized(text)
     guard !wanted.isEmpty else {
       return []
@@ -31,19 +41,14 @@ extension Verb {
     for (readingIndex, reading) in readings.enumerated() {
       let isSeparable = !reading.prefixes.separableRun.isEmpty
       for conjugationgroup in Conjugationgroup.allCells {
-        let spellings = Set(Region.allCases.flatMap { region in
-          Clause.allCases.compactMap { clause in
-            try? RegionalConjugator.conjugate(
-              infinitiv: infinitiv,
-              conjugationgroup: conjugationgroup,
-              region: region,
-              readingIndex: readingIndex,
-              clause: clause
-            )
-            .get()
-            .lowercased()
-          }
-        })
+        let conjugations = AnswerSpelling.cellSpellings(of: reading, conjugationgroup: conjugationgroup, withVariants: spelling == .graded)
+        let spellings: Set<String>
+        switch spelling {
+        case .conjugator:
+          spellings = Set(conjugations.map { $0.lowercased() })
+        case .graded:
+          spellings = AnswerSpelling.gradedSpellings(of: conjugations)
+        }
         if spellings.contains(wanted) {
           matches.append(ConjugationMatch(readingIndex: readingIndex, conjugationgroup: conjugationgroup, isFinitePart: false))
         } else if isSeparable, conjugationgroup.leavesFinitePart, spellings.contains(where: { $0.hasPrefix(wanted + " ") }) {

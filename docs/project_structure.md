@@ -33,11 +33,11 @@ Konjugieren/
 │   ├── AblautGroupInfo.swift   # Identifiable struct with localized ablaut-group descriptions
 │   ├── AblautGroupParser.swift # XMLParser delegate that parses AblautGroups.xml
 │   ├── AblautGroups.xml        # 76 ablaut pattern definitions
-│   ├── AnswerDiagnosis.swift   # Why a wrong quiz answer is wrong, when the conjugator can say so exactly (another cell or reading, an auxiliary, ge-, prefix order, a strong verb made weak), and the one line that says it; QuizItem.diagnosis(of:)
-│   ├── AnswerDifference.swift  # Where a wrong quiz answer differs from the right one, letter by letter (an alignment like VerbSearch.editDistance's), and QuizItem.difference(from:), which picks the nearest spelling of the cell to show
-│   ├── AnswerFrame.swift       # The shape of a quiz answer: blanks and the words around them (ihr [ ], [ ] Sie [ ] !), or a sentence's words (.context) and its sentenceTokens for wrapping; the answer a set of filled blanks gives, and where Return goes
-│   ├── AnswerSlip.swift        # Whether a wrong quiz answer is a slip that earns one more attempt: one edit or only missing umlauts and ß, four letters or more, and never another cell of the verb
-│   ├── AnswerSpelling.swift    # Quiz answer normalization: case and spacing, the leading pronouns a cell allows (ihr habt …), digraph spellings of umlauts (ue for ü, never ü for ue), and the orthographic key for showing a learner the umlaut spelling
+│   ├── AnswerDiagnosis.swift   # Why a wrong quiz answer is wrong, when the conjugator can say so exactly (another cell or reading, an auxiliary, ge-, prefix order, a strong verb made weak, a participle strong only in its ending, an epenthetic e or an s-stem's du left out), and the one line that says it; QuizItem.diagnosis(of:)
+│   ├── AnswerDifference.swift  # Where a wrong quiz answer differs from the right one, letter by letter (an alignment like VerbSearch.editDistance's, in which a digraph or ss that grading accepts costs nothing), and QuizItem.difference(from:), which picks the nearest spelling of the cell to show
+│   ├── AnswerFrame.swift       # The shape of a quiz answer: blanks and the words around them (ihr [ ], [ ] Sie [ ] !), or a sentence's words (.context) and its sentenceTokens for wrapping; the answer a set of filled blanks gives, without the frame's own word typed into a blank beside it, and where Return goes
+│   ├── AnswerSlip.swift        # Whether a wrong quiz answer is a slip that earns one more attempt: one edit or only missing umlauts and ß, never in the letters the conjugator capitalizes, four letters or more in the conjugation as written, and never another cell of the verb as grading spells it
+│   ├── AnswerSpelling.swift    # Quiz answer normalization: case, spacing, and a trailing ! or ., the leading pronouns a cell allows (ihr habt …), digraph spellings of umlauts (ue for ü, never ü for ue), the orthographic key for showing a learner the umlaut spelling, and cellSpellings, a cell in every spelling the quiz accepts (regions, clauses, StandardVariants), which grading, the slip check, and the diagnosis share
 │   ├── AppIcon.swift           # Alternate app-icon enum (bratwurst/hat/pretzel/bundestag)
 │   ├── AudioFeedback.swift     # Setting enum: enable/disable sound effects
 │   ├── Auxiliary.swift         # haben/sein auxiliary verb enum
@@ -48,11 +48,11 @@ Konjugieren/
 │   ├── ConjugationLabels.swift # Display members of core types that need L or Settings (Family.displayName, PersonNumber.pronoun, Conjugationgroup.displayName(lang:)), kept out of the files ConjugationMapTool compiles
 │   ├── ConjugationMap.swift    # Conjugation → infinitive map (ging → gehen; halte → aufhalten with particle auf): builder, text/LZFSE format, and the bundled loader. Compiled into the app AND ConjugationMapTool
 │   ├── ConjugationIndex.swift  # The bundled conjugation map indexed for search: folded spellings (muß → muss) and length buckets for the guess
-│   ├── ConjugationMatch.swift  # Verb.conjugations(matching:): which cells of a verb equal a text, in any region and either clause; Verb.cells(filledBy:preferring:), the first reading's whole conjugations or finite parts, which MatchedConjugation and MarkedConjugations share
+│   ├── ConjugationMatch.swift  # Verb.conjugations(matching:spelling:): which cells of a verb equal a text, in any region and either clause, as the conjugator writes them (search) or in every spelling grading accepts (the quiz); Verb.cells(filledBy:preferring:), the first reading's whole conjugations or finite parts, which MatchedConjugation and MarkedConjugations share
 │   ├── ConjugationTable.swift  # The verb page's tables in page order (frequency within simple, then compound; docs/conjugationgroup_frequency.md), each table's cells, second names, Info article, and the page section it marks; hasRedLetters, whether the simple tables show a red letter of the verb's own, which RedLettersTip waits for; Conjugationgroup.allCells and .table
 │   ├── Conjugationgroup.swift  # Enum of all conjugationgroups with endings; personNumber, isParticiple, isImperativ, and oneWordFinites(for:), the one list of cells that leave a finite word, from which leavesFinitePart, the conjugation map's builder, and CellsJSON derive theirs
 │   ├── ConjugationgroupLang.swift  # Setting enum: german/english display
-│   ├── Conjugator.swift        # Core conjugation logic for all conjugationgroups; joined (subordinate-clause) conjugations by default, the Wiktionary oracle
+│   ├── Conjugator.swift        # Core conjugation logic for all conjugationgroups; joined (subordinate-clause) conjugations by default, the Wiktionary oracle; EndingRule, which the quiz's diagnosis omits to build arbeitst and reisst
 │   ├── ConjugatorError.swift   # Error enum for conjugation failures
 │   ├── CustomQuiz.swift        # The Quiz tab's custom quiz: chosen tables and a QuizVerbSet (a band, every verb, My Verbs, or a collection), either falling back to the level's; its permanent stored form (groups=…&verbs=…, or infinitives=… for a practice set's list of verbs); QuizScope.custom
 │   ├── DailyChallenge.swift    # The daily challenge: DailyChallenge.Key (a day and a level, seeded by FNV-1a), the five-question draw seeded by the key alone and memoized, DailyChallengeResult (the outcomes, the dots, the agreed share text, the share signal), QuizScope.challenge, and DailyChallengeRequest
@@ -117,6 +117,7 @@ Konjugieren/
 │   ├── TabSelection.swift      # TabView selection enum for programmatic tab switching
 │   ├── ThirdPersonPronounGender.swift  # Setting enum: er/sie/es preference
 │   ├── TutorChatHistory.swift  # Persistence for chat messages with the AI tutor
+│   ├── Umlaut.swift            # The umlaut and ß maps (digraphs, bare vowels, ss) that grading, the slip check, the correction, and search each fold by; also compiled into ConjugationMapTool, for Verb's fold
 │   ├── Reading.swift           # One sense of a verb: gloss, family, auxiliary, prefixes; zuInfinitive (anzufangen), which the conjugation map's builder and search both read
 │   ├── Verb.swift              # Lemma: frequency, icon, and an ordered list of readings; precedesAlphabetically, the one German comparator (abändern before abziehen); SearchKeys, the lowercased and folded infinitive and glosses made with the verb, and fold, the umlaut/digraph/ß folding
 │   ├── VerbDestination.swift   # A verb page to push, with its analytics source and the cells a search marked
@@ -276,10 +277,10 @@ KonjugierenTests/
 ├── CLAUDE.md                   # Lazily loaded Claude Code guidance: Swift Testing conventions for this target
 ├── .swiftlint.yml              # Nested SwiftLint config merged over the root one: allows force_cast and force_try in tests
 ├── Models/
-│   ├── AnswerDiagnosisTests.swift  # Each diagnosis for real verbs, undiagnosable answers getting none, the lines, and the repair sharing the slip's one more attempt
-│   ├── AnswerDifferenceTests.swift # The held correction's marking: a missing umlaut, a missing or extra letter, a swap, case as no difference, the nearer word order, a dropped pronoun
-│   ├── AnswerFrameTests.swift      # The quiz's answer frame: every cell of six verbs takes its right answer through its frame, the frame per kind of cell, readings, Return
-│   ├── AnswerSlipTests.swift       # One more try: what is a slip and what is another cell (kommt for kommst, musstest, fahrt), half points, one attempt at most, the separate count
+│   ├── AnswerDiagnosisTests.swift  # Each diagnosis for real verbs, undiagnosable answers getting none, a digraph or variant spelling diagnosed as its umlaut spelling is, the lines, and the repair sharing the slip's one more attempt
+│   ├── AnswerDifferenceTests.swift # The held correction's marking: a missing umlaut, a missing or extra letter, a swap, case as no difference, a digraph or ss left unmarked, the nearer word order, a dropped pronoun
+│   ├── AnswerFrameTests.swift      # The quiz's answer frame: every cell of six verbs takes its right answer through its frame, the frame per kind of cell, readings, the frame's own word or its ! typed into a blank, Return
+│   ├── AnswerSlipTests.swift       # One more try: what is a slip and what is another cell (kommt for kommst, musstest, fahrt, faehrt, stünden), a changed stem vowel as no slip (sung, gesangen, kame), the minimum on näh, half points, one attempt at most, the separate count
 │   ├── AnswerSpellingTests.swift   # Quiz grading: the report's three simulator cases, leading pronouns by person, digraphs both ways, the spelling shown beside the checkmark by region and clause
 │   ├── BrowseableFamilyTests.swift # The Families pages: every prefixed verb in exactly one section, each section in German order, the ablaut groups listed and described
 │   ├── ConjugationMapTests.swift   # Bundled map equals a fresh build (staleness), finds the verb of ≥99% of example sentences (Scan 2 of the defect plan), anchors, format round-trip
@@ -460,6 +461,7 @@ plans/                         # What Claude wrote to get another session to do 
 ├── pedagogy_fixes.md                       # Code review (2026-11-27) of what pedagogy_implementation.md built, and the plan to fix what it found, in one file: findings labelled L (what the learner is taught), C, P (privacy), G, S, and T, each with its file, evidence, and how it was verified; 15 decisions, each with Josh's answer of the same day; and 14 phases plus a closing, every phase waiting for Josh before git
 ├── pedagogy_implementation.md              # Multi-session plan, in 24 phases plus a closing, for building the quiz suggestions Josh accepted in docs/pedagogy_research.md; indexes the report's suggestions as T1.1 to T6.9 and M1 to M5, and each session marks its phase done and notes how it differed
 ├── pedagogy_phase1_variant_audit.md        # Audit from Phase 1 of pedagogy_implementation.md (2026-11-13): the optional standard conjugations, checked against Duden, with rows for Josh to rule on before any becomes an accepted quiz answer. StandardVariants.swift holds the accepted rows
+├── pedagogy_phase2_doublet_audit.md        # Audit from Phase 2 of pedagogy_fixes.md (2026-11-28): weben, saugen, and glimmen's weak conjugations and the weak doublets' Konjunktiv II, read in Duden, with rows for Josh to rule on
 ├── prefix_coverage.md                      # Plan for closing the prefix-coverage gap in the Families tab, which opened when the import tranches outgrew a hand-curated prefix list; executed 2026-07-19 in 08a5e93
 ├── regenerate_verbs_pdf.md                 # Self-contained prompt for a fresh session regenerating konjugieren-verbs.pdf; the generator playbook is docs/pdf.md
 ├── region_national_framing.md              # Plan (2026-07-26) for reframing the Region setting around national standards and giving the north a bare flag

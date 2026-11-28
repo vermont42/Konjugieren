@@ -14,7 +14,7 @@ Konjugieren
 
 **Konjugieren** is two apps in one. The reference finds a verb from whatever a learner types, including a conjugation like _ging_, and shows every conjugation with its ablaut highlighted, its etymology traced to Proto-Indo-European, and an example sentence from published German. The quiz is a practice hub: graded the way a teacher would grade, aware of why an answer is wrong, backed by a spaced-repetition record of what the learner knows, and offering seven kinds of exercise.
 
-Under the hood, **Konjugieren** features a domain-specific ablaut engine that models the vowel and consonant changes of German strong verbs, a conjugation map generated at build time for reverse lookup, a rule-based diagnosis of wrong answers, a hand-written rich-text parser, protocol-oriented dependency injection, and a comprehensive [Swift Testing](https://developer.apple.com/xcode/swift-testing/) suite with 1063 tests across 14,000+ lines.
+Under the hood, **Konjugieren** features a domain-specific ablaut engine that models the vowel and consonant changes of German strong verbs, a conjugation map generated at build time for reverse lookup, a rule-based diagnosis of wrong answers, a hand-written rich-text parser, protocol-oriented dependency injection, and a comprehensive [Swift Testing](https://developer.apple.com/xcode/swift-testing/) suite with 1069 tests across 14,000+ lines.
 
 **Konjugieren** is available for free download in the iOS App Store™. Tap the button below to install.
 
@@ -80,7 +80,7 @@ The quiz's redesign shows the same division of labor at a larger scale. Claude C
 
 **The answer has a shape.** The text field sits inside the frame of the expected answer, so a separable Imperativ shows `[ ] Sie [ ] !` and the learner never has to guess where the pronoun goes. An umlaut key row rides above the keyboard.
 
-**Naming the error, without a language model.** [`AnswerDiagnosis`](Konjugieren/Models/AnswerDiagnosis.swift) asks whether a wrong answer is exactly what a known error would produce: another reading of the same verb (_hängte_ for intransitive _hängen_'s _hing_), a separable prefix in the wrong place, a missing or wrong auxiliary, a misplaced or missing _ge-_, a strong verb conjugated as weak (_gehte_, _denkte_), or another cell of the right verb. Each check generates the wrong conjugations its error would yield, in every region's spelling, and compares, so the diagnosis is certain or absent, never a guess. A diagnosed error or a one-letter slip earns one more try at half points.
+**Naming the error, without a language model.** [`AnswerDiagnosis`](Konjugieren/Models/AnswerDiagnosis.swift) asks whether a wrong answer is exactly what a known error would produce: another reading of the same verb (_hängte_ for intransitive _hängen_'s _hing_), a separable prefix in the wrong place, a missing or wrong auxiliary, a misplaced or missing _ge-_, a strong verb conjugated as weak (_gehte_, _denkte_), an ending rule left out (_arbeitst_, _reisst_), or another cell of the right verb, which wins when the answer is one (_könnte_ for _konnte_ is the Konjunktiv II). Each check generates the wrong conjugations its error would yield, in every region's spelling, and compares, so the diagnosis is certain or absent, never a guess. A diagnosed error or a one-letter typing slip earns one more try at half points, though never a wrong letter among those ablaut changed (_sung_ for _sang_), since that is the lesson, not a typo.
 
 **A correction that stays.** A wrong answer stops the clock and holds the question on screen: both answers with the differing letters marked, the diagnosis, the verb page and ablaut group a tap away, and a note that the question will return three questions later.
 
@@ -155,7 +155,7 @@ Konjugieren is fully accessible to VoiceOver users, using four distinct accessib
 - **SwiftUI**: declarative UI with custom `ViewModifier`s and layouts, `TabView` navigation, `TimelineView` game loop, and `Canvas` particle effects
 - **Foundation Models**: on-device Apple Intelligence integration with `SystemLanguageModel`, `LanguageModelSession`, `Tool` protocol, and `@Generable` schemas
 - **Core Motion**: 60 Hz gyroscope input for arcade-game tilt controls via `CMMotionManager`
-- **Swift Testing**: modern test framework (`@Test`, `#expect`) with 1063 test functions
+- **Swift Testing**: modern test framework (`@Test`, `#expect`) with 1069 test functions
 - **Game Center**: a leaderboard for each of the four quiz levels and eight achievements, via `GKLeaderboard`, `GKAchievement`, and `GKAccessPoint`
 - **WidgetKit and ActivityKit**: two widgets (Verb des Tages, Conjugation Quiz) across five sizes, with AppIntents for interactive quiz answers and verb cycling, plus Live Activities for quizzes and the game
 - **App Intents, Core Spotlight, and Control Center**: Siri and Shortcuts verb lookup, a Spotlight entry for every verb, and controls that start a quiz or open a random verb
@@ -168,7 +168,7 @@ Konjugieren is fully accessible to VoiceOver users, using four distinct accessib
 
 ### Testing
 
-The test suite spans **14,000+ lines** across seventy files, with **1063 test functions** covering conjugation logic, search and the conjugation map, quiz state management, answer grading and diagnosis, the practice record and its schedule, the draw of each exercise, the authored sentences, rich-text parsing, and time formatting.
+The test suite spans **14,000+ lines** across seventy files, with **1069 test functions** covering conjugation logic, search and the conjugation map, quiz state management, answer grading and diagnosis, the practice record and its schedule, the draw of each exercise, the authored sentences, rich-text parsing, and time formatting.
 
 The conjugation tests use a **mixed-case convention** to verify ablaut highlighting: lowercase letters represent unchanged portions, and UPPERCASE letters mark ablaut-changed regions. For example, `"sAng"` asserts that _singen_'s Präteritum changes "i" to "a" and the UI will highlight that change. This convention makes it immediately visible when a test expectation involves an ablaut transformation.
 

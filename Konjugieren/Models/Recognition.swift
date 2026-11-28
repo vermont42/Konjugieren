@@ -161,7 +161,7 @@ struct RecognitionQuestion: Equatable {
     let typed = AnswerSpelling.normalized(typed)
     let lowered = infinitiv.lowercased()
     return AnswerSpelling.digraphSpellings(of: lowered).contains(typed)
-      || AnswerSpelling.digraphSpellings(of: lowered.replacingOccurrences(of: "ß", with: "ss")).contains(typed)
+      || AnswerSpelling.digraphSpellings(of: lowered.replacingOccurrences(of: "ß", with: Umlaut.sharpSSpelling)).contains(typed)
   }
 
   /// Which parts of an answer are wrong, judged against the cells of the typed verb when it is

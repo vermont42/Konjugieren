@@ -24,8 +24,8 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 
 | Phase | Status | Date | Commit | Findings | Decisions, all answered 2026-11-27 |
 |---:|---|---|---|---|---|
-| 1 | Awaiting Josh | 2026-11-28 | | L4 (but its ending rules), L20, L21, S4 | None |
-| 2 | Awaiting Josh | 2026-11-28 | | L8, L4 (the ending rules) | D4, D8. Josh still rules on the Duden list ([`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md)), which is not built, and reviews three new lines |
+| 1 | Done | 2026-11-28 | `a46579b` | L4 (but its ending rules), L20, L21, S4 | None |
+| 2 | Partly done: the doublets and Josh's review of three lines remain | 2026-11-28 | `a46579b` | L8, L4 (the ending rules) | D4, D8. Josh still rules on the Duden list ([`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md)), which is not built, and reviews three new lines |
 | 3 | Not started | | | L2, L3, L5, C6 | D2, D3, D5 |
 | 4 | Not started | | | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro) | D6, D7 |
 | 5 | Not started | | | L1 | D1. Josh still reviews the list of verbs |

@@ -13,6 +13,7 @@ struct QuizView: View {
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.dismiss) private var dismiss
   @Environment(\.horizontalSizeClass) private var sizeClass
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var tabScope = TabQuizScope.allVerbs
   @State private var answerBlanks: [String] = []
   @State private var recognitionTable: ConjugationTable?
@@ -794,15 +795,38 @@ struct QuizView: View {
 
   /// How many questions, how long they take, and the level, which a tap changes here rather than
   /// in Settings.
+  @ViewBuilder
   private var sessionFacts: some View {
-    HStack(alignment: .top, spacing: Layout.defaultSpacing) {
-      QuizFactTile(systemImage: "list.number", value: "\(Quiz.questionCount)", label: L.Quiz.questionsLabel, isLarge: isLarge)
-      QuizFactTile(systemImage: "timer", value: L.Quiz.sessionMinutes, label: L.Quiz.minutesLabel, accessibilityLabel: L.Accessibility.quizSessionLength, isLarge: isLarge)
-      levelMenu
+    // A third of an iPhone's width truncated Elementary at large text sizes, where shrinking the
+    // name to fit would undo the size the learner chose, so there the level takes its own row.
+    if isLarge || dynamicTypeSize <= .large {
+      HStack(alignment: .top, spacing: Layout.defaultSpacing) {
+        questionCountTile
+        sessionLengthTile
+        levelMenu
+      }
+      // Equal heights when one label wraps to two lines.
+      .fixedSize(horizontal: false, vertical: true)
+      .transition(.opacity)
+    } else {
+      VStack(spacing: Layout.defaultSpacing) {
+        HStack(alignment: .top, spacing: Layout.defaultSpacing) {
+          questionCountTile
+          sessionLengthTile
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        levelMenu
+      }
+      .transition(.opacity)
     }
-    // Equal heights when one label wraps to two lines.
-    .fixedSize(horizontal: false, vertical: true)
-    .transition(.opacity)
+  }
+
+  private var questionCountTile: some View {
+    QuizFactTile(systemImage: "list.number", value: "\(Quiz.questionCount)", label: L.Quiz.questionsLabel, isLarge: isLarge)
+  }
+
+  private var sessionLengthTile: some View {
+    QuizFactTile(systemImage: "timer", value: L.Quiz.sessionMinutes, label: L.Quiz.minutesLabel, accessibilityLabel: L.Accessibility.quizSessionLength, isLarge: isLarge)
   }
 
   private var levelMenu: some View {

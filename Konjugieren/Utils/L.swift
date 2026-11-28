@@ -2025,10 +2025,6 @@ enum L {
       String(localized: "VerbView.sameAblaut \(group)")
     }
 
-    static func secondName(_ name: String) -> String {
-      String(localized: "VerbView.secondName \(name)")
-    }
-
     static var share: String {
       String(localized: "VerbView.share")
     }

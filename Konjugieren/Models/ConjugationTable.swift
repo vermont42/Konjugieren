@@ -162,9 +162,9 @@ enum ConjugationTable: CaseIterable {
     representative.displayName(lang: lang)
   }
 
-  /// The name a textbook uses, shown under the heading as "also Partizip II". Each list belongs
-  /// to its heading language rather than to the learner's locale, as the headings themselves
-  /// do: a learner who reads German headings meets the German textbook names.
+  /// The name a textbook uses, which the custom-quiz editor shows beside the table's name. Each
+  /// list belongs to its heading language rather than to the learner's locale, as the headings
+  /// themselves do: a learner who reads German headings meets the German textbook names.
   func secondName(lang: ConjugationgroupLang) -> SecondName {
     switch lang {
     case .german:

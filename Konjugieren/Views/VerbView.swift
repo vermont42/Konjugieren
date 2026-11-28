@@ -363,7 +363,6 @@ struct VerbView: View {
       title: table.displayName(lang: settings.conjugationgroupLang),
       conjugations: rows(for: table),
       titleIsGerman: titleIsGerman,
-      secondName: table.secondName(lang: settings.conjugationgroupLang),
       openArticle: table.article.map(openArticle)
     )
     .id(table.scrollID)
@@ -540,22 +539,22 @@ struct ConjugationRow: Identifiable {
 struct ConjugationSectionView: View {
   let title: String
   let titleIsGerman: Bool
-  let secondName: ConjugationTable.SecondName?
   let conjugations: [ConjugationRow]
 
   /// Opens the conjugationgroup's Info article. Nil hides the button.
   let openArticle: (() -> Void)?
 
+  // A fixed width wrapped ich and wir onto two lines at large text sizes.
+  @ScaledMetric(relativeTo: .body) private var pronounColumnWidth = Layout.pronounColumnWidth
+
   init(
     title: String,
     conjugations: [ConjugationRow],
     titleIsGerman: Bool = true,
-    secondName: ConjugationTable.SecondName? = nil,
     openArticle: (() -> Void)? = nil
   ) {
     self.title = title
     self.titleIsGerman = titleIsGerman
-    self.secondName = secondName
     self.conjugations = conjugations
     self.openArticle = openArticle
   }
@@ -563,24 +562,12 @@ struct ConjugationSectionView: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
       HStack(alignment: .top, spacing: 8) {
-        VStack(alignment: .leading, spacing: 2) {
-          Text(title)
-            .font(.subheadline.smallCaps().weight(.semibold))
-            .fontDesign(.serif)
-            .foregroundStyle(.primary)
-            .accessibilityAddTraits(.isHeader)
-            .germanPronunciation(forReal: titleIsGerman)
-
-          // VoiceOver hears only the name, in its own language: "also" in the learner's
-          // language and Partizip II in German cannot share one element's voice.
-          if let secondName {
-            Text(L.VerbView.secondName(secondName.text))
-              .font(.caption)
-              .foregroundStyle(.secondary)
-              .accessibilityLabel(Text(verbatim: secondName.text))
-              .germanPronunciation(forReal: secondName.isGerman)
-          }
-        }
+        Text(title)
+          .font(.subheadline.smallCaps().weight(.semibold))
+          .fontDesign(.serif)
+          .foregroundStyle(.primary)
+          .accessibilityAddTraits(.isHeader)
+          .germanPronunciation(forReal: titleIsGerman)
 
         Spacer(minLength: 0)
 
@@ -604,7 +591,7 @@ struct ConjugationSectionView: View {
             if let pronoun = row.pronoun {
               Text(verbatim: pronoun)
                 .foregroundStyle(.secondary)
-                .frame(width: Layout.pronounColumnWidth, alignment: .leading)
+                .frame(width: pronounColumnWidth, alignment: .leading)
             }
 
             Text(mixedCaseString: row.form)

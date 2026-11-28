@@ -13135,3 +13135,36 @@ The glass widths are iOS 26 measurements, and a future iOS could change them. A 
 point or two moves the threshold by that much, and the ladder still never truncates by more
 than that. If a later iOS makes the placeholder shrink at every size, `longestFitting` can return
 the full prompt unconditionally and the table can go.
+
+## Large-Text Truncation, and the "also" Labels Retired (2026-11-28)
+
+Josh sent three screenshots taken at a large Dynamic Type size. Settings' Quiz Level tiles read
+"Element…" and "Intermed…", the Quiz tab's level tile read "Eleme…", and the verb page's pronoun
+column broke "ich" and "wir" across two lines. He also asked that the "also Gegenwart" line under
+each conjugation table go, with the Info articles naming the alternates instead.
+
+The pronoun column was the simplest. `Layout.pronounColumnWidth` was a fixed 30 points, which fits
+"ich" in body text at the default size and nothing larger. Both the verb page and the Families
+showcase card now read it through `@ScaledMetric`, relative to the font each column uses, so the
+column grows in step with the text.
+
+Settings' picker became a `ViewThatFits` with three candidates: four across, two by two, and one
+column. A `.lineLimit(1)` Text reports its full width as its ideal size, so `ViewThatFits` serves as
+a truncation detector. But four equal columns fit only if the widest name fits one column's share,
+and a row whose total width fits can still truncate its longest member. Each tile therefore stacks
+hidden copies of all four names under its own, so every tile is as wide as the widest. The check is
+honest, and tiles don't change width when the selection moves. At XXXL the picker settles on two by
+two. At the default size it stays four across.
+
+The Quiz tab's tile needed a different gate. Its value already relies on `.minimumScaleFactor(0.7)`
+to fit "Intermediate" at the default size, and `ViewThatFits` measures ideal sizes, which ignore
+that scaling, so it would have restacked the default layout for everyone. The tile row instead
+switches on `dynamicTypeSize`: above `.large`, on an iPhone, the level takes a row of its own.
+
+The "also" line is gone from the verb page, with its `L.VerbView.secondName` accessor and string.
+`ConjugationTable.secondName` stays because the custom-quiz editor still shows those names beside
+each table. Thirteen of the fourteen conjugationgroup articles gained one sentence after their
+opening, in both languages, naming the German textbook name and, where it differs, the English
+one. The pattern came from the Futur Indikativ article, which already said "(often called simply
+~Futur I~)" and needed nothing. The insertion spliced escaped text into the raw `.xcstrings`, so the
+diff is 26 changed lines, one per article per language.

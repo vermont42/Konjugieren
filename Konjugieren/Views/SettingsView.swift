@@ -448,44 +448,76 @@ struct SettingsView: View {
   }
 
   // A segmented control truncated Intermediate and Mittelstufe on an iPhone, so the levels are
-  // tiles like the app icons below, each with a gauge whose needle rises with the level.
+  // tiles like the app icons below, each with a gauge whose needle rises with the level. Four
+  // across truncated Elementary and Intermediate at large text sizes, so a row that would
+  // truncate gives way to two rows, and those to one column.
   private var quizLevelPicker: some View {
-    LazyVGrid(
-      columns: Array(repeating: GridItem(.flexible(), spacing: Layout.defaultSpacing), count: QuizLevel.allCases.count),
-      spacing: Layout.defaultSpacing
-    ) {
-      ForEach(QuizLevel.allCases, id: \.self) { quizLevel in
-        let isSelected = Current.settings.quizLevel == quizLevel
-        Button {
-          Current.settings.quizLevel = quizLevel
-        } label: {
-          VStack(spacing: 4) {
-            Image(systemName: quizLevel.systemImage)
-              .font(.system(size: 30))
-              .foregroundStyle(isSelected ? Color.customYellow : Color.secondary)
-              .frame(width: 60, height: 60)
-              .background(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                  .fill(Color.customBackground)
-              )
-              .overlay(
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                  .strokeBorder(isSelected ? Color.customYellow : Color.clear, lineWidth: 3)
-              )
-              .accessibilityHidden(true)
-            Text(quizLevel.localizedName)
-              .font(.caption2)
-              .foregroundStyle(.customForeground)
-              .lineLimit(1)
-              .minimumScaleFactor(0.8)
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .top, spacing: Layout.defaultSpacing) {
+        ForEach(QuizLevel.allCases, id: \.self) { quizLevel in
+          quizLevelTile(quizLevel)
+        }
+      }
+      Grid(horizontalSpacing: Layout.defaultSpacing, verticalSpacing: Layout.doubleDefaultSpacing) {
+        ForEach(Self.quizLevelRows, id: \.self) { row in
+          GridRow(alignment: .top) {
+            ForEach(row, id: \.self) { quizLevel in
+              quizLevelTile(quizLevel)
+            }
           }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier("quiz_level_\(quizLevel.rawValue)")
+      }
+      VStack(spacing: Layout.doubleDefaultSpacing) {
+        ForEach(QuizLevel.allCases, id: \.self) { quizLevel in
+          quizLevelTile(quizLevel)
+        }
       }
     }
     .sensoryFeedback(.selection, trigger: Current.settings.quizLevel)
+  }
+
+  private static let quizLevelRows: [[QuizLevel]] = stride(from: 0, to: QuizLevel.allCases.count, by: 2).map { start in
+    Array(QuizLevel.allCases[start..<min(start + 2, QuizLevel.allCases.count)])
+  }
+
+  private func quizLevelTile(_ quizLevel: QuizLevel) -> some View {
+    let isSelected = Current.settings.quizLevel == quizLevel
+    return Button {
+      Current.settings.quizLevel = quizLevel
+    } label: {
+      VStack(spacing: 4) {
+        Image(systemName: quizLevel.systemImage)
+          .font(.system(size: 30))
+          .foregroundStyle(isSelected ? Color.customYellow : Color.secondary)
+          .frame(width: 60, height: 60)
+          .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+              .fill(Color.customBackground)
+          )
+          .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+              .strokeBorder(isSelected ? Color.customYellow : Color.clear, lineWidth: 3)
+          )
+          .accessibilityHidden(true)
+        // Every tile is as wide as the longest name, so ViewThatFits keeps a layout only if
+        // each name fits its equal share of the row.
+        ZStack {
+          ForEach(QuizLevel.allCases, id: \.self) { other in
+            Text(other.localizedName)
+              .hidden()
+              .accessibilityHidden(true)
+          }
+          Text(quizLevel.localizedName)
+            .foregroundStyle(.customForeground)
+        }
+        .font(.caption2)
+        .lineLimit(1)
+      }
+      .frame(maxWidth: .infinity)
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
+    .accessibilityIdentifier("quiz_level_\(quizLevel.rawValue)")
   }
 
   private func settingsCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {

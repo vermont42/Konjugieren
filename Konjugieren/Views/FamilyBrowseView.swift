@@ -189,6 +189,7 @@ struct FamilyRowView: View {
 private struct FamilyShowcaseCard: View {
   let family: BrowseableFamily
   private var settings: Settings { Current.settings }
+  @ScaledMetric(relativeTo: .caption) private var pronounColumnWidth = Layout.pronounColumnWidth
 
   private var conjugationgroupLabel: String {
     Conjugationgroup.präsensIndikativ(.firstSingular).displayName(lang: settings.conjugationgroupLang)
@@ -267,7 +268,7 @@ private struct FamilyShowcaseCard: View {
       Text(personNumber.pronoun)
         .font(.caption)
         .foregroundStyle(.secondary)
-        .frame(width: Layout.pronounColumnWidth, alignment: .leading)
+        .frame(width: pronounColumnWidth, alignment: .leading)
       Text(mixedCaseString: conjugation)
         .font(.callout)
     }

@@ -35,6 +35,39 @@ struct AnalyticsTests {
     #expect(VerbPageSection.allCases.sorted() == [.header, .simple, .compound, .etymology, .example, .related])
   }
 
+  @Test func theAllowListAdmitsWhatItLists() {
+    #expect(AnalyticsAllowList.violations(name: .startQuiz, parameters: [
+      ParameterKey.collection.rawValue: "modals",
+      ParameterKey.level.rawValue: "beginner",
+      ParameterKey.source.rawValue: "custom"
+    ]).isEmpty)
+    #expect(AnalyticsAllowList.violations(name: .completeQuiz, parameters: [ParameterKey.questionCount.rawValue: "20"]).isEmpty)
+    #expect(AnalyticsAllowList.violations(name: .viewCollection, parameters: [ParameterKey.collection.rawValue: "ablaut-bitten"]).isEmpty)
+  }
+
+  @Test func theAllowListRefusesAKeyAValueAndAVerb() {
+    #expect(AnalyticsAllowList.violations(name: .tapShareVerb, parameters: ["verb": "gehen"]) == ["tapShareVerb may not carry verb"])
+    #expect(AnalyticsAllowList.violations(name: .viewMastery, parameters: [ParameterKey.source.rawValue: "tab"]) == ["viewMastery may not carry source"])
+    #expect(AnalyticsAllowList.violations(name: .startQuiz, parameters: [ParameterKey.collection.rawValue: "ablaut-bitten"]) == ["startQuiz's collection may not be ablaut-bitten"])
+    #expect(AnalyticsAllowList.violations(name: .tapShareCollection, parameters: [ParameterKey.collection.rawValue: "ablaut-bitten"]).count == 1)
+    #expect(AnalyticsAllowList.violations(name: .startQuiz, parameters: [ParameterKey.level.rawValue: "expert"]).count == 1)
+    #expect(AnalyticsAllowList.violations(name: .completeQuiz, parameters: [ParameterKey.questionCount.rawValue: "-1"]).count == 1)
+    #expect(AnalyticsAllowList.violations(name: .completeQuiz, parameters: [ParameterKey.questionCount.rawValue: "²"]).count == 1)
+    #expect(AnalyticsAllowList.violations(name: .quitQuiz, parameters: [ParameterKey.duration.rawValue: "17s"]).count == 1)
+  }
+
+  /// Without the recorder, the spy would note a violation and no test would fail.
+  @Test func theSpyFailsTheTestThatSendsAViolation() {
+    #expect(NSClassFromString(AnalyticsSpy.violationRecorderName) is AnalyticsViolationRecording.Type)
+    let spy = AnalyticsSpy()
+    withKnownIssue {
+      spy.signal(name: .tapShareVerb, parameters: ["verb": "gehen"])
+    } matching: { issue in
+      issue.comments.contains { $0.rawValue.contains("tapShareVerb may not carry verb") }
+    }
+    #expect(spy.violations == ["tapShareVerb may not carry verb"])
+  }
+
   @Test func everySearchMatchKindHasAnAnalyticsValue() {
     let values = Set(VerbSearch.MatchKind.allCases.map(\.analyticsValue))
     #expect(values.count == VerbSearch.MatchKind.allCases.count)

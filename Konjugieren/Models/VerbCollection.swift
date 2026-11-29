@@ -156,14 +156,34 @@ enum VerbCollection: Hashable, Identifiable {
 
   static let shareSampleCount = 6
 
-  // A correction appears only after a wrong answer, so the key of the ablaut group it opens,
-  // which for a one-verb group is the verb, would say which verb the learner missed.
+  static let ablautGroupSignalValue = "ablautGroup"
+
+  /// What a signal's `collection` parameter says of this collection, or nil for nothing. Eighteen
+  /// ablaut groups hold one verb, so a group's key can be a verb. A quiz or a share names a group
+  /// only as one (Josh, 2026-11-27). A view names it, as the browse plan decided, but not after a
+  /// correction, which appears only after a wrong answer and would say which verb was missed.
+  func signalValue(for name: AnalyticsName, source: AnalyticsSource) -> String? {
+    guard source != .quizCorrection else {
+      return nil
+    }
+    switch self {
+    case .ablautGroup:
+      return name == .viewCollection ? key : Self.ablautGroupSignalValue
+    case .modals, .sein, .top100:
+      return key
+    }
+  }
+
   func signalView(source: AnalyticsSource) {
     var parameters = [ParameterKey.source.rawValue: source.rawValue]
-    if source != .quizCorrection {
-      parameters[ParameterKey.collection.rawValue] = key
-    }
+    parameters[ParameterKey.collection.rawValue] = signalValue(for: .viewCollection, source: source)
     Current.analytics.signal(name: .viewCollection, parameters: parameters)
+  }
+
+  func signalShare(source: AnalyticsSource) {
+    var parameters: [String: String] = [:]
+    parameters[ParameterKey.collection.rawValue] = signalValue(for: .tapShareCollection, source: source)
+    Current.analytics.signal(name: .tapShareCollection, parameters: parameters)
   }
 }
 

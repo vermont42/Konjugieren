@@ -1227,3 +1227,66 @@ Der letzte Satz des Absatzes über den Übungsstand lautet nun:
 ```
 Die Ergebnisse der täglichen Herausforderungen, die Sie zuletzt angenommen haben, gezählt ab Ihrer ersten Antwort, bleiben ebenfalls auf Ihrem Gerät, damit die App das heutige zeigen und Sie es teilen können, und werden nie gesendet, es sei denn, Sie teilen sie selbst.
 ```
+
+## An ablaut group named only as one, and a review's one completion (2026-11-29)
+
+No new signal or key, but `collection` takes a new value and one signal is sent less often. Phase 9
+of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) answers Josh's D14 of 2026-11-27.
+
+- **`startQuiz` and `tapShareCollection` name an ablaut group only as `ablautGroup`.** Eighteen
+  groups hold one verb, so a group's key, `ablaut-` and its exemplar, named the verb a quiz over
+  such a group asked. The three fixed lists keep their keys (`top100`, `modals`, `sein`). The
+  share button beneath a quiz's correction, on the group the correction opened, sends no
+  `collection` at all. `viewCollection` was not part of the ruling and still names the group,
+  except after a correction.
+- **A Review or My Mistakes session signals its first round alone.** Ten More is offered only
+  while due or missed items remain, so a second completion said that more than ten were. A later
+  round sends no `completeQuiz`, no `quitQuiz` if it is quit, and no `abandonQuiz` if the app is
+  left during it (Josh, 2026-11-27, and for the quit and the abandonment 2026-11-29).
+- **`speedRound` and `ablautMixed` are surfaces**, as `mistakes` and `quizCorrection` are (Josh,
+  2026-11-27), and stay. Phase 10 records the ruling in the audit section.
+
+These lines change one phrase of the taps bullet as last given, and replace the first quiz bullet
+as the section on shorter rounds gives it and the sentence about counts as the Speed Round section
+gives it. The words "(not which)" in the custom quiz's and practice set's clauses are Phase 10's
+P7, and are left as they stand here.
+
+### English
+
+In the taps bullet in section 2, as last given above, "sharing a collection, with which collection" now reads:
+
+```
+sharing a collection, with which of the three fixed lists it is (the 100 most frequent verbs, the modal verbs, or the verbs with sein), or only that it is an ablaut group, never which
+```
+
+The first quiz bullet in section 2 now reads:
+
+```
+- Quiz lifecycle events (starting, quitting, completing a round of questions, and how many questions its rounds have asked), and where the quiz was begun: the quiz screen, your own verbs, a verb's page, a collection, and which of the three fixed lists it was, or only that it was an ablaut group, never which, a quiz you put together, and whether you chose conjugationgroups, verbs, or both (not which), a practice set someone shared with you, and whether it came as a link or a QR code, a review of your due questions or of your mistakes, the Verb Essentials exercise, the practice of an ablaut group, alone or mixed (not which group), the Name the Conjugation exercise, the Sentences exercise, the Speed Round, the daily session, and whether you began it from its reminder, the daily challenge, and whether you began it from the quiz screen, from a link someone shared with you, or from the quiz widget, or a link from outside the app. When you finish a daily session, roughly how many days in a row you have finished one (1, 2 to 6, 7 to 29, or 30 or more)
+```
+
+The sentence about counts now reads:
+
+```
+A review of your due questions or of your mistakes, and a Speed Round, report neither how many questions they asked nor how far you got, and a review reports only its first round, not finishing, quitting, or leaving any later one, since any of these would tell how many answers you had missed, or how quickly you answered.
+```
+
+### German
+
+Im Punkt über das Antippen in Abschnitt 2, wie zuletzt oben angegeben, lautet „eine Sammlung teilen, samt der Angabe, welche Sammlung“ nun:
+
+```
+eine Sammlung teilen, samt der Angabe, welche der drei festen Listen es ist (die 100 häufigsten Verben, die Modalverben oder die Verben mit sein), oder nur, dass es eine Ablautgruppe ist, nie aber, welche
+```
+
+Der erste Punkt über das Quiz in Abschnitt 2 lautet nun:
+
+```
+- Quiz-Lebenszyklus-Ereignisse (Starten, Abbrechen, Abschließen einer Fragerunde und wie viele Fragen seine Runden gestellt haben) und wo das Quiz begonnen wurde: auf dem Quiz-Bildschirm, mit Ihren eigenen Verben, auf der Seite eines Verbs, in einer Sammlung, samt der Angabe, welche der drei festen Listen es war, oder nur, dass es eine Ablautgruppe war, nie aber, welche, in einem selbst zusammengestellten Quiz, samt der Angabe, ob Sie Conjugationgroups, Verben oder beides gewählt haben (nicht aber, welche), in einem Übungsset, das jemand mit Ihnen geteilt hat, samt der Angabe, ob es als Link oder als QR-Code kam, bei der Wiederholung Ihrer anstehenden Fragen oder Ihrer Fehler, in der Übung „Verb-Grundlagen“, in der Übung einer Ablautgruppe, allein oder gemischt (nicht aber, welcher Gruppe), in der Übung „Konjugationen bestimmen“, in der Übung „Lückensätze“, in der „Blitzrunde“, in der täglichen Übung, samt der Angabe, ob Sie diese über ihre Erinnerung begonnen haben, in der täglichen Herausforderung, samt der Angabe, ob Sie diese auf dem Quiz-Bildschirm, über einen Link, den jemand mit Ihnen geteilt hat, oder über das Quiz-Widget begonnen haben, oder über einen Link von außerhalb der App. Wenn Sie eine tägliche Übung abschließen, ungefähr, an wie vielen Tagen in Folge Sie eine abgeschlossen haben (1, 2 bis 6, 7 bis 29 oder 30 und mehr)
+```
+
+Der Satz über die Anzahl der Fragen lautet nun:
+
+```
+Eine Wiederholung Ihrer anstehenden Fragen oder Ihrer Fehler und eine „Blitzrunde“ melden weder, wie viele Fragen sie gestellt haben, noch, wie weit Sie gekommen sind, und eine Wiederholung meldet nur ihre erste Runde, nicht aber, ob Sie eine spätere abgeschlossen, abgebrochen oder verlassen haben, denn all das verriete, wie viele Antworten Sie verfehlt hatten oder wie schnell Sie geantwortet haben.
+```

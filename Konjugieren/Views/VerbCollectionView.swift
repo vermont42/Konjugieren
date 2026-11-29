@@ -41,7 +41,7 @@ struct VerbCollectionView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .konjCard()
 
-          VerbCollectionBar(collection: collection)
+          VerbCollectionBar(collection: collection, source: source)
             .padding(.top, Layout.doubleDefaultSpacing)
 
           SortOrderPicker(selection: $sortOrder)
@@ -68,6 +68,8 @@ struct VerbCollectionView: View {
 /// How many of a collection's verbs have been looked up, with a quiz on them and a share button.
 struct VerbCollectionBar: View {
   let collection: VerbCollection
+  /// How the learner reached the page that shows the bar, which decides what its share signal says.
+  let source: AnalyticsSource
   @State private var isQuizzing = false
   @State private var shareButtonFrame = CGRect.zero
   @Environment(\.isBeneathQuiz) private var isBeneathQuiz
@@ -120,9 +122,7 @@ struct VerbCollectionBar: View {
   }
 
   private func share() {
-    Current.analytics.signal(name: .tapShareCollection, parameters: [
-      ParameterKey.collection.rawValue: collection.key
-    ])
+    collection.signalShare(source: source)
     ShareSheet.present(
       text: collection.shareText(),
       title: collection.title,

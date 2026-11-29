@@ -138,6 +138,67 @@ struct VerbCollectionTests {
     #expect(spy.signalParameters.last == [ParameterKey.source.rawValue: "quizCorrection"])
   }
 
+  @Test func aQuizOrAShareNamesAnAblautGroupOnlyAsOne() {
+    let group = VerbCollection.ablautGroup("bitten")
+    #expect(group.signalValue(for: .startQuiz, source: .custom) == "ablautGroup")
+    #expect(group.signalValue(for: .tapShareCollection, source: .family) == "ablautGroup")
+    #expect(group.signalValue(for: .viewCollection, source: .family) == "ablaut-bitten")
+    #expect(VerbCollection.modals.signalValue(for: .startQuiz, source: .custom) == "modals")
+    #expect(VerbCollection.sein.signalValue(for: .tapShareCollection, source: .list) == "sein")
+    #expect(VerbCollection.top100.signalValue(for: .viewCollection, source: .family) == "top100")
+  }
+
+  /// Every route to a quiz over a group of one verb: a custom quiz, a practice set, the group's own
+  /// quiz, and the group's practice. A group's key is `ablaut-` and its exemplar, so a value that
+  /// contains the verb is one that names it.
+  @Test func noQuizOverAOneVerbGroupNamesItsVerb() throws {
+    let groups = AblautGroupInfo.allGroups.filter { $0.verbs.count == 1 }
+    #expect(!groups.isEmpty)
+    let spy = Current.analytics as! AnalyticsSpy
+    for group in groups {
+      let collection = VerbCollection.ablautGroup(group.exemplar)
+      let verb = try #require(group.verbs.first).infinitiv
+      let custom = CustomQuiz(verbSet: .collection(collection))
+      let routes: [(String, QuizScope)] = [
+        ("custom", .custom(custom, myVerbs: [])),
+        ("practiceSet", PracticeSet(custom: custom, level: .advanced).scope(source: .sharedLink)),
+        ("collection", .collection(collection)),
+        ("ablautAlone", .ablautPractice(AblautPracticeSession(exemplar: group.exemplar, mode: .alone)))
+      ]
+      for (route, scope) in routes {
+        let before = spy.signalNames.count
+        let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: 1))
+        quiz.start(scope: scope)
+        quiz.quit()
+        let signals = Array(zip(spy.signalNames, spy.signalParameters).dropFirst(before))
+        let start = signals.first { $0.0 == .startQuiz }?.1
+        #expect(start?[ParameterKey.collection.rawValue] == "ablautGroup", "\(verb) by \(route)")
+        for (name, parameters) in signals {
+          #expect(!parameters.values.contains { $0.contains(verb) }, "\(verb) by \(route): \(name) \(parameters)")
+        }
+      }
+    }
+  }
+
+  @Test func aShareFromAGroupOpenedByACorrectionNamesNoGroup() {
+    let spy = Current.analytics as! AnalyticsSpy
+    let before = spy.signalNames.count
+    VerbCollection.ablautGroup("bitten").signalShare(source: .quizCorrection)
+    #expect(Array(spy.signalNames.dropFirst(before)) == [.tapShareCollection])
+    #expect(spy.signalParameters.last?.isEmpty == true)
+  }
+
+  /// The Ablaut page that a correction opens gives the bar of the group it opened the request's
+  /// source, and every other group the page's own.
+  @Test func theGroupACorrectionOpenedKeepsItsSource() {
+    let request = VerbCollectionRequest(collection: .ablautGroup("bitten"), source: .quizCorrection)
+    let list = AblautGroupedVerbList(family: .ablaut, sortOrder: .frequency, collectionRequest: request) { _ in }
+    let bitten = AblautGroupInfo(exemplar: "bitten")
+    let singen = AblautGroupInfo(exemplar: "singen")
+    #expect(list.source(of: bitten) == .quizCorrection)
+    #expect(list.source(of: singen) == .family)
+  }
+
   @Test func storeCountsOpenedVerbs() throws {
     let store = LearnerVerbStore(getterSetter: GetterSetterFake())
     let verbs = VerbCollection.modals.verbs(region: .north)

@@ -137,8 +137,9 @@ Konjugieren/
 │   └── World.swift             # @Observable DI container with environment selection; handleURL parses the deeplink grammar (docs/feature_architecture.md § Deeplink System); SearchRequest
 ├── Utils/
 │   ├── Analytics.swift         # Analytics protocol, event names, parameter keys, value vocabularies (AnalyticsSource, SearchMatchKind, …), and bands
+│   ├── AnalyticsAllowList.swift # Every key and value each signal may carry; AnalyticsSpy checks each signal against it (Decision 5)
 │   ├── AnalyticsReal.swift     # TelemetryDeck implementation of Analytics
-│   ├── AnalyticsSpy.swift      # Test spy that captures analytics signals
+│   ├── AnalyticsSpy.swift      # Test spy that captures analytics signals and reports any outside AnalyticsAllowList as a test issue
 │   ├── FatalError.swift        # Protocol for testable fatal error handling
 │   ├── FatalErrorReal.swift    # Production implementation (calls Swift.fatalError)
 │   ├── FatalErrorSpy.swift     # Test implementation (captures error messages)
@@ -341,7 +342,8 @@ KonjugierenTests/
 │   ├── VerbVisitTests.swift    # VerbVisit: deepest section and banded dwell
 │   └── VerbVisitTrackerTests.swift # VerbVisitTracker: sheets, scene phases, and reappearance pair each view with one leave
 ├── Utils/
-│   ├── AnalyticsTests.swift    # Analytics bands, section order, and the match-kind mapping
+│   ├── AnalyticsTests.swift    # Analytics bands, section order, the match-kind mapping, and the allow-list
+│   ├── AnalyticsViolationRecorder.swift # Not a test: AnalyticsSpy finds it by its Objective-C name and it records an allow-list violation as an issue
 │   ├── DeeplinkTests.swift     # The deeplink grammar: every route, the `source` and `match` query items, the search route, stable-key articles, every WidgetDeeplink, the control and quick-action links, a link to nothing leaving a pending search, and Handoff and the Open Verb shortcut going through the route
 │   ├── MixedCaseAccessibilityTests.swift  # VoiceOver label generation tests
 │   ├── MixedCaseSegmenterTests.swift  # Ablaut segmentation tests (empty/all-regular/all-irregular/formal Sie)

@@ -249,16 +249,18 @@ struct AblautGroupedVerbList: View {
     VStack(alignment: .leading, spacing: 0) {
       LazyVStack(spacing: 0) {
         ForEach(family.ablautGroups) { group in
+          let groupSource = source(of: group)
           AblautGroupSection(
             group: group,
             sortOrder: sortOrder,
+            source: groupSource,
             isExpanded: expandedGroups.contains(group.exemplar),
             onToggle: {
               if expandedGroups.contains(group.exemplar) {
                 expandedGroups.remove(group.exemplar)
               } else {
                 expandedGroups.insert(group.exemplar)
-                VerbCollection.ablautGroup(group.exemplar).signalView(source: .family)
+                VerbCollection.ablautGroup(group.exemplar).signalView(source: groupSource)
               }
             },
             navigateToVerb: navigateToVerb
@@ -277,11 +279,21 @@ struct AblautGroupedVerbList: View {
       collectionRequest.collection.signalView(source: collectionRequest.source)
     }
   }
+
+  /// The group a request opened keeps the request's source while the page is shown, so that a
+  /// group opened from a correction is never named, however often it is collapsed and reopened.
+  func source(of group: AblautGroupInfo) -> AnalyticsSource {
+    if let collectionRequest, collectionRequest.collection == .ablautGroup(group.exemplar) {
+      return collectionRequest.source
+    }
+    return .family
+  }
 }
 
 struct AblautGroupSection: View {
   let group: AblautGroupInfo
   let sortOrder: SortOrder
+  let source: AnalyticsSource
   let isExpanded: Bool
   let onToggle: () -> Void
   let navigateToVerb: (Verb) -> Void
@@ -300,7 +312,7 @@ struct AblautGroupSection: View {
         }
 
       if isExpanded {
-        VerbCollectionBar(collection: .ablautGroup(group.exemplar))
+        VerbCollectionBar(collection: .ablautGroup(group.exemplar), source: source)
           .padding(.leading, 16)
           .padding(.bottom, Layout.defaultSpacing)
 

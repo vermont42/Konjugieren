@@ -231,8 +231,8 @@ class Quiz {
       ParameterKey.level.rawValue: level.rawValue,
       ParameterKey.source.rawValue: scope.source.rawValue
     ]
-    if let collectionKey = scope.collectionKey {
-      parameters[ParameterKey.collection.rawValue] = collectionKey
+    if let collection = scope.collection?.signalValue(for: .startQuiz, source: scope.source) {
+      parameters[ParameterKey.collection.rawValue] = collection
     }
     if let custom = scope.custom {
       parameters[ParameterKey.customChoice.rawValue] = custom.choiceParameter
@@ -538,6 +538,7 @@ class Quiz {
 
   func quit() {
     let questionNumber = questionReached
+    let signals = signalsThisRound
     let duration = now().timeIntervalSince(startDate)
     stopTimer()
     QuizAbandonment.clear(id: abandonmentID, getterSetter: Current.getterSetter)
@@ -554,13 +555,22 @@ class Quiz {
     if scope.sendsQuestionCounts {
       parameters[ParameterKey.questionNumber.rawValue] = "\(questionNumber)"
     }
-    Current.analytics.signal(name: .quitQuiz, parameters: parameters)
+    if signals {
+      Current.analytics.signal(name: .quitQuiz, parameters: parameters)
+    }
     // The answers given before quitting are in the record already, and so is a challenge's result.
     Current.reportAchievements()
   }
 
+  private var signalsThisRound: Bool {
+    roundCount == 1 || scope.signalsLaterRounds
+  }
+
   /// Where the quiz has reached, for the next launch to report should the app be left during it.
   private func recordProgress() {
+    guard signalsThisRound else {
+      return
+    }
     QuizAbandonment.record(
       QuizAbandonment.Entry(level: level.rawValue, source: scope.source.rawValue, questionNumber: scope.sendsQuestionCounts ? questionReached : nil),
       id: abandonmentID,
@@ -1279,7 +1289,9 @@ class Quiz {
       parameters[ParameterKey.streak.rawValue] = AnalyticsBand.streak(status.length)
       Current.rescheduleReminders(now: now())
     }
-    Current.analytics.signal(name: .completeQuiz, parameters: parameters)
+    if signalsThisRound {
+      Current.analytics.signal(name: .completeQuiz, parameters: parameters)
+    }
     if let challenge = scope.challenge {
       let result = DailyChallengeResult(key: challenge, questions: questions)
       Current.practice.recordChallenge(result)
@@ -1629,6 +1641,14 @@ struct QuizScope {
     recordSession == nil && ablautPractice?.mode != .mixed && !isSpeedRound
   }
 
+  /// Whether a round after the first sends `completeQuiz`, `quitQuiz`, or `abandonQuiz`. A Review
+  /// or My Mistakes session offers another round only while due or missed items remain, so any
+  /// signal from a second round would say that more than ten were missed. It signals its first
+  /// round alone (Josh, 2026-11-27 and 2026-11-29).
+  var signalsLaterRounds: Bool {
+    recordSession == nil
+  }
+
   /// A Review, My Mistakes, or ablaut-group session asks the same whatever the level.
   var asksByLevel: Bool {
     recordSession == nil && ablautPractice == nil
@@ -1701,7 +1721,7 @@ struct QuizItem: Identifiable {
   let verb: Verb
   let conjugationgroup: Conjugationgroup
   /// The single answer shown to the user, in the variety the region setting selects. This is
-  /// what reaches results, `QuizErrorHistory`, telemetry, and the VoiceOver readout.
+  /// what reaches results, `QuizErrorHistory`, and the VoiceOver readout.
   let correctAnswer: String
   /// Every standard spelling of this cell, from `AnswerSpelling.cellSpellings`: each region's,
   /// each clause's, and Duden's other conjugations, in mixed case as the conjugator writes them.

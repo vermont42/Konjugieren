@@ -32,7 +32,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 6 | Done | 2026-11-28 | `27e4343` | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
 | 7 | Done | 2026-11-29 | `05b24be` | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
 | 8 | Done | 2026-11-29 | `ef881d8` | L15, L17, C1, C2, C3 | D13 |
-| 9 | Not started | | | P1, P2, P3, P4, P8, P10 | D14 |
+| 9 | Awaiting Josh | 2026-11-29 | | P1, P2, P3, P4, P8 (its first step), P10 | D14 |
 | 10 | Not started | | | P5, P6, P7, G1, G2, G3 | None; Josh reads the staged text |
 | 11 | Not started | | | C4, C5, C8, C9, L18 | D15 |
 | 12 | Not started | | | S1, S3, S6, S8 | None |
@@ -796,6 +796,13 @@ quiz do the same. `tapShareCollection` sends the key too.
 the same, and the staged policy says of a custom quiz "(not which)". Browse fix P1 closed this
 for one signal and one source. See [D14](#d14).
 
+**Fixed on `main` (2026-11-29, Phase 9).** `VerbCollection.signalValue(for:source:)` is the one
+place a signal reads a collection: `startQuiz` and `tapShareCollection` send `ablautGroup` for any
+ablaut group, and `top100`, `modals`, and `sein` keep their keys. `viewCollection` still names the
+group outside a correction, as the phase said. A test starts a quiz over each one-verb group by
+four routes (a custom quiz, a practice set, the group's own quiz, and its practice alone) and
+finds the verb in no parameter of any signal.
+
 <a id="p2"></a>
 ### P2. The browse fix for a correction's link left Share open (Read, Medium)
 
@@ -810,6 +817,13 @@ text at `docs/privacy_policy_pending.md:276-278` says the leak is closed.
 **Fix.** Carry the request's source to the bar, so that the one rule (no key after a correction)
 lives in one place. Hiding Share beneath a quiz, as the quiz button is hidden, would also do.
 
+**Fixed on `main` (2026-11-29, Phase 9), as suggested.** `VerbCollectionBar` takes a `source`, and
+`AblautGroupedVerbList.source(of:)` gives the group a request opened the request's source, every
+other group `family`. Share beneath a correction then sends `tapShareCollection` with no
+`collection`. The same source now goes with the `viewCollection` that a re-expansion of that group
+sends: before, collapsing and reopening the group a correction had opened sent its key with
+`source: family`, a second path the finding did not name.
+
 <a id="p3"></a>
 ### P3. A second round of My Mistakes says that more than ten were missed (Read, Low)
 
@@ -820,6 +834,11 @@ therefore means more than ten items were missed, and a third more than twenty. T
 says such a session "reports neither how many questions it asked nor how far you got". See
 [D14](#d14).
 
+**Fixed on `main` (2026-11-29, Phase 9), and further than suggested.** `QuizScope.signalsLaterRounds`
+is false for a record session, so its first round alone sends `completeQuiz`. A later round's quit
+sends no `quitQuiz`, and it records no `QuizAbandonment` entry, so no `abandonQuiz` either: either
+would say what a second completion said (Josh, 2026-11-29).
+
 <a id="p4"></a>
 ### P4. Two sources exist only after the record says something about accuracy (Read, Low)
 
@@ -829,6 +848,9 @@ The Speed Round's row is a button only once five items are mastered
 mastered, and `ablautMixed` says at least one group is known. Josh ruled on 2026-11-15 that
 `mistakes` and `quizCorrection` are surfaces, not counts. These two are of the same kind and were
 never put to him. See [D14](#d14).
+
+**Settled (Josh, 2026-11-27): surfaces, and they stay.** No code changed in Phase 9. Phase 10
+records the ruling in the pending policy's audit section.
 
 <a id="p5"></a>
 ### P5. A staged paragraph says nothing on the screen is sent (Read, Medium)
@@ -891,6 +913,16 @@ audits.
 3. `check_docs.py` asserting that every signal name and value appears in the policy or its
    pending file.
 
+**First step fixed on `main` (2026-11-29, Phase 9).** `AnalyticsAllowList` lists each signal's keys
+and their values, and `AnalyticsSpy.signal` reports anything outside it as an issue in the running
+test, through `AnalyticsViolationRecorder`, a test-target class it finds by its Objective-C name. The
+list is per signal, not per key, which is what let it catch P1: `viewCollection` may carry
+`ablaut-bitten` and `startQuiz` may not. Its first run, before any call site changed, failed nine
+tests with 36 issues, every one `startQuiz` carrying an ablaut group's key. Six of the nine asked
+nothing about analytics; of the other three, one,
+`practiceAloneSignalsItsGroupAndKeepsItsResultWithoutALevel`, pinned `ablaut-singen` as right, and now
+expects `ablautGroup`. The second and third steps are left for the Closing.
+
 <a id="p9"></a>
 ### P9. The analytics vocabulary decides what the app does (Read, Low)
 
@@ -916,6 +948,8 @@ not what the app does, and Phase 9 rewrites that signal's privacy (P1, P2).
 `QuizItem.correctAnswer`'s comment (`Quiz.swift:1586-1587`): "This is what reaches results,
 `QuizErrorHistory`, telemetry, and the VoiceOver readout." No signal carries it. A later session
 could read the comment as permission. Delete the word.
+
+**Fixed on `main` (2026-11-29, Phase 9).**
 
 ## Gaps and Docs
 
@@ -1448,7 +1482,9 @@ leaving the app during one counts as quitting it.
 
 **Answered (Josh, 2026-11-27): (a), (a), and yes, they are surfaces.** The first answer covers
 `startQuiz` and `tapShareCollection`. It was not asked of `viewCollection`, which keeps an
-ablaut group's key outside a correction, as the browse plan decided.
+ablaut group's key outside a correction, as the browse plan decided. **Extended (Josh,
+2026-11-29):** the second answer covers a later round's `quitQuiz` and `abandonQuiz` too, which
+say as much as its `completeQuiz`.
 
 <a id="d15"></a>
 **D15. Two rulings on a shared practice set.** ([C8](#c8), [C9](#c9))
@@ -2366,6 +2402,56 @@ a test shares a group opened from a correction and finds no key; My Mistakes ove
 sends one `completeQuiz`; and every existing test passes under the allow-list.
 
 **How it differed:**
+
+- **The guard came first, and caught only P1.** `AnalyticsAllowList` (app target) lists, per
+  signal, each key and its values; `AnalyticsSpy` checks every signal against it. The app target
+  cannot import Testing, so the spy finds `AnalyticsViolationRecorder`, a test-target `NSObject`
+  named `@objc(KonjugierenAnalyticsViolationRecorder)`, with `NSClassFromString` and calls its
+  `record`, which calls `Issue.record`. Since `Current`'s spy is shared, a violation fails whichever
+  test sent it. `theSpyFailsTheTestThatSendsAViolation` pins that the recorder is found, since a
+  renamed class would switch the guard off silently. The list encodes D14's target state, and its
+  first run, before any call site changed, failed 9 tests with 36 issues, all `startQuiz` carrying
+  an ablaut key. Nothing else in the suite sent a key or value outside the list.
+- **The closed enum (P8's second step) is left for the Closing.** The allow-list caught what the
+  finding said it would, and the enum would rewrite 44 call sites in some twenty files for no
+  finding this phase has. `AnalyticsReal` does not consult the list. Making it drop a signal outside
+  the list would fail closed in a release build too; that is Josh's call, not taken here.
+- **One function for a collection's value**, `VerbCollection.signalValue(for:source:)`, which
+  `startQuiz`, `viewCollection` (`signalView`), and `tapShareCollection` (the new `signalShare`)
+  all go through. After a correction it gives nil for every signal. `QuizScope.collectionKey`
+  stays, for `LastQuizResult.subject`, which is never sent.
+- **The source reaches the bar** through `AblautGroupSection`, from
+  `AblautGroupedVerbList.source(of:)`. This also closed a path the finding did not name: collapsing
+  and reopening the group a correction opened sent `viewCollection` with its key and `source:
+  family`. It now keeps `quizCorrection`, and so sends no key.
+- **A record session signals its first round alone, which departs from the phase.** The phase
+  kept a later round's `quitQuiz`. Asked whether that quit, which says as much as a second
+  completion, should go too, Josh said yes (2026-11-29), for the abandonment as well.
+  `QuizScope.signalsLaterRounds` is false for a record session, and `Quiz.signalsThisRound` gates
+  `completeQuiz`, `quitQuiz`, and the `QuizAbandonment` entry that becomes `abandonQuiz`.
+- **Staged policy.** A new section in `privacy_policy_pending.md` changes, in both languages, the
+  taps bullet's phrase about sharing a collection, the first quiz bullet's collection and ablaut
+  clauses, and the sentence about counts. P7's "(not which)" is left to Phase 10, and so is recording
+  `speedRound` and `ablautMixed` in the audit section. `feature_architecture.md` § Analytics gains
+  the allow-list and the collection function, and its `viewCollection`, `tapShareCollection`, and
+  quiz rows say what the code now sends. G2's four rows are Phase 10's.
+- **Tests.** 10 new test functions, and one changed (`practiceAloneSignals…` now expects
+  `ablautGroup`). With the old behavior emulated (`signalValue` returning the key,
+  `signalsLaterRounds` (then named `signalsEveryCompletion`) always true, `source(of:)` always `family`), all five new tests of
+  behavior failed: `aQuizOrAShareNamesAnAblautGroupOnlyAsOne`, `noQuizOverAOneVerbGroupNamesItsVerb`,
+  `aShareFromAGroupOpenedByACorrectionNamesNoGroup`, `theGroupACorrectionOpenedKeepsItsSource`, and
+  `aSessionOfTwoRoundsSendsOneCompletion` (2 against 1, for both sessions), and, with
+  `signalsThisRound` always true, `aSecondRoundIsQuitAndLeftWithoutASignal`.
+  `anotherQuizsSecondRoundIsQuitWithASignal` is the control and passes either way. The three allow-list
+  tests test new code. A filter note: `RecordSessionTests` is declared in `extension QuizTests`, so
+  its path is `KonjugierenTests/QuizTests/RecordSessionTests/…`. `KonjugierenTests/QuizRecordSessionTests`
+  runs only the file's outer suite, and `…/QuizRecordSessionTests/RecordSessionTests` ran 0 tests
+  and reported success.
+- **The full run** passed with 1,162 tests in 115 suites, 2 skipped, in English (serial), with one known
+  issue, the bridge test's deliberate violation. SwiftLint: 0 violations. `check_docs.py`: 0 problems,
+  with README's count raised to 1,162.
+- **Devices.** Not launched. Nothing a learner sees changed: the bar's buttons are as they were, and
+  what a signal carries cannot be seen on a device without TelemetryDeck's dashboard.
 
 ## Phase 10: The Staged Policy and the Docs
 

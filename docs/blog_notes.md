@@ -13638,3 +13638,46 @@ One practical lesson for next time: a record edited on disk with `plutil` did no
 app until I stopped the simulator's `cfprefsd`, which had been holding the old copy.
 
 The full suite passed with 1,152 tests in 115 suites, and SwiftLint found nothing.
+
+## A guard that fails the test that leaks (2026-11-29)
+
+Phase 9 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) was about privacy in the code,
+and its main finding was embarrassing in a useful way. Eighteen ablaut groups hold one verb, and a
+group's key is `ablaut-` plus its exemplar, so `startQuiz` with `collection: ablaut-bitten` named
+the verb the quiz asked. The browse plan had closed that for one signal from one surface. Two
+audits had read the code since and missed the rest, because every privacy test pinned a particular
+absence at a particular call site. A new key, or a verb passed in as a collection, passed all of
+them.
+
+So the guard came before any fix. `AnalyticsAllowList` says, for each signal, which keys it may
+carry and which values each may take, and the unit-test spy checks every signal against it. It
+had to be per signal rather than per key: `viewCollection` is allowed to name a group (the browse
+plan decided that), and `startQuiz` is not (Josh's D14). The awkward part was making a violation
+fail a test. The spy lives in the app target, which cannot import Testing. The answer was a small
+class in the test target, pinned to a fixed Objective-C name with `@objc(...)`, which the spy
+looks up with `NSClassFromString` and asks to call `Issue.record`. Because the spy is shared
+through `Current`, a violation fails whichever test happened to send it. A test also checks that
+the class is found, since a rename would quietly switch the whole guard off.
+
+The first run, with no call site changed, failed nine tests with 36 issues, and every one was
+`startQuiz` carrying an ablaut key. Six of the nine had nothing to do with analytics. They were
+quiz tests over a group, and they now guard Decision 5 without having been written to. One test
+pinned `ablaut-singen` as the right value. Nothing else in the suite stepped outside the list,
+which was reassuring to learn by running it rather than by reading.
+
+The fixes were then small. One function, `VerbCollection.signalValue(for:source:)`, is the only
+place a signal reads a collection. A quiz or a share sends `ablautGroup` for any group, the three
+fixed lists keep their keys, and nothing names a group after a correction. Carrying the request's
+source down to the collection bar's Share button turned up a path nobody had listed: collapse and
+reopen the group a correction opened, and the page sent `viewCollection` with its key and
+`source: family`. And a Review or My Mistakes session now sends `completeQuiz` once, since Ten
+More appears only while missed items remain, so a second completion meant "more than ten
+wrong".
+
+The plan as written kept the second round's quit, which says exactly what the second completion
+said. I asked, and Josh said to silence it, and the abandonment the next launch reports, too. A
+review now speaks for its first round and is quiet after.
+
+The closed enum of signals, P8's second step, is left for the Closing: the allow-list caught what
+the finding predicted, and the enum would rewrite 44 call sites to catch nothing new today. The
+full suite passed with 1,162 tests in 115 suites.

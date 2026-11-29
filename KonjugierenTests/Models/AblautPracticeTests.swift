@@ -464,7 +464,7 @@ extension QuizTests {
       let signals = signals(since: before)
       let start = try #require(signals.first { $0.0 == .startQuiz })
       #expect(start.1[ParameterKey.source.rawValue] == "ablautAlone")
-      #expect(start.1[ParameterKey.collection.rawValue] == "ablaut-singen")
+      #expect(start.1[ParameterKey.collection.rawValue] == "ablautGroup")
       let complete = try #require(signals.first { $0.0 == .completeQuiz })
       #expect(complete.1[ParameterKey.questionCount.rawValue] == "15")
       #expect(gameCenter.submissions.count == submissions)

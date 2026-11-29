@@ -198,6 +198,72 @@ extension QuizTests {
       #expect(practice.dueItems().isEmpty)
     }
 
+    /// Twelve items missed long enough ago to be due as well, so that either session has a second
+    /// round.
+    private func missTwelve(in practice: PracticeStore) {
+      for (index, verb) in QuizRecordSessionTests.strongVerbs(4).enumerated() {
+        for cell in [Conjugationgroup.präsensIndikativ(.firstSingular), .präteritumIndikativ(.firstSingular), .perfektpartizip] {
+          practice.recordAnswer(verb: verb, conjugationgroup: cell, readingIndex: 0, answer: .wrong, at: daysAgo(Double(20 - index)))
+        }
+      }
+    }
+
+    /// Another round is offered only while due or missed items remain, so a second completion
+    /// would say that more than ten were due or missed.
+    @Test func aSessionOfTwoRoundsSendsOneCompletion() throws {
+      for session in QuizRecordSession.allCases {
+        let practice = freshPractice()
+        defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+        missTwelve(in: practice)
+        let before = spy.signalNames.count
+
+        let quiz = started(session)
+        try finish(quiz, correctly: true)
+        #expect(quiz.canContinue, "\(session)")
+        quiz.continueSession()
+        try finish(quiz, correctly: true)
+
+        #expect(quiz.roundCount == 2, "\(session)")
+        #expect(signals(since: before).filter { $0.0 == .completeQuiz }.count == 1, "\(session)")
+      }
+    }
+
+    /// A quit or an abandonment in a second round would say as much as a second completion.
+    @Test func aSecondRoundIsQuitAndLeftWithoutASignal() throws {
+      for session in QuizRecordSession.allCases {
+        let practice = freshPractice()
+        defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+        missTwelve(in: practice)
+        let quiz = started(session)
+        try finish(quiz, correctly: true)
+        let entriesAfterTheFirstRound = QuizAbandonment.entries(getterSetter: Current.getterSetter).count
+        let before = spy.signalNames.count
+
+        quiz.continueSession()
+        let question = try #require(quiz.currentQuestion)
+        quiz.submitAnswer(question.correctAnswer)
+
+        #expect(QuizAbandonment.entries(getterSetter: Current.getterSetter).count == entriesAfterTheFirstRound, "\(session)")
+        quiz.quit()
+        #expect(signals(since: before).isEmpty, "\(session)")
+      }
+    }
+
+    /// The silence is the record sessions' alone: a collection's second round is quit aloud.
+    @Test func anotherQuizsSecondRoundIsQuitWithASignal() throws {
+      Current.settings.quizLevel = .elementary
+      let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: 3))
+      quiz.start(scope: .collection(.modals))
+      try finish(quiz, correctly: true)
+      #expect(quiz.canContinue)
+      quiz.continueSession()
+      let before = spy.signalNames.count
+
+      quiz.quit()
+
+      #expect(signals(since: before).map(\.0) == [.quitQuiz])
+    }
+
     @Test func aShortReviewAsksWhatIsDueAndDoesNotContinue() throws {
       let practice = freshPractice()
       defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }

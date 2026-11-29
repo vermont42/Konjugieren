@@ -13432,3 +13432,22 @@ misslingen, and glücken, three of the review's examples, are not in the corpus 
 On the screen, a custom quiz of the modals' Imperativ now disables Start and says why, in both
 languages, and a practice set link with the same choice does the same on its sheet. The full
 suite passed with 1,118 tests.
+
+## The Impersonal List, Ruled (2026-11-28)
+
+Josh ruled on the list the same evening: everything in the "mark" tier, and the half of the
+borderline tier that leaned to mark. Sixty-eight readings now carry `lk="p"`, from gelingen and
+stattfinden near the top of the corpus to niederrinnen near the bottom, along with the sound and
+liquid verbs (erklingen, verklingen, rinnen) whose first person exists only in verse. The other
+borderline half stays personal, since *ich verfalle in alte Gewohnheiten* and *wir bestehen fort*
+are ordinary German.
+
+Seven verbs were split, which is the point of marking a reading rather than a verb. passieren
+"happens" impersonally and "passes" a border personally. frieren "freezes solid" impersonally,
+but people *frieren* when they are cold. The test that pins the ruling checks both halves of each
+split, so a later edit that marks the whole verb fails as loudly as one that unmarks it.
+
+Nothing else had to change. The draw, the tests, and the screens were all built in the first
+sitting against a reading's mark rather than a list of verbs, so the ruling was data: one script
+added an attribute to 68 lines of `Verbs.xml`. No existing test had relied on *ich gelinge*. The
+suite passed with 1,121 tests.

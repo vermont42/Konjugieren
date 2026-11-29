@@ -28,7 +28,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 2 | Done | 2026-11-28 | `a46579b`, `8efe47a` (the doublets) | L8, L4 (the ending rules) | D4, D8. The Duden list ([`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md)) and the three lines were settled by the session at Josh's request |
 | 3 | Done | 2026-11-28 | `852649d` | L2, L3, L5, C6 | D2, D3, D5 |
 | 4 | Done | 2026-11-28 | `b9cf1ee` | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro, and the Speed Round's) | D6, D7 |
-| 5 | Partly done: the impersonal list awaits Josh | 2026-11-28 | `f7179a4` | L1 | D1. Josh still reviews the list of verbs ([`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md)) |
+| 5 | Awaiting Josh: the impersonal marks | 2026-11-28 | `f7179a4` (all but the marks) | L1 | D1. Josh ruled on the list the same day ([`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md)) |
 | 6 | Not started | | | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
 | 7 | Not started | | | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
 | 8 | Not started | | | L15, L17, C1, C2, C3 | D13 |
@@ -178,8 +178,8 @@ A marker on the reading in `Verbs.xml` is the durable one, since the list of imp
 fact about each verb. See [D1](#d1).
 
 **Fixed on `main`, 2026-11-28, Phase 5,** as suggested: `lk` on the reading, `Reading.has(_:)`, and
-every draw refusing a lacked cell. The modals are marked. The impersonal readings wait for Josh's
-ruling on [`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md). schneien,
+every draw refusing a lacked cell. The modals are marked, and 68 impersonal readings, as Josh ruled
+on [`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md). schneien,
 misslingen, and glücken are not in the corpus, so the impersonal column above counts three verbs
 the quiz could never ask.
 
@@ -1901,11 +1901,18 @@ modals' in the Präsens.
 
 **How it differed:**
 
-- **Not finished: the impersonal readings are unmarked.** Everything else is built, and the six
-  modals are marked `lk="i"`, which D1 settled. The draft list is
-  [`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md): 16 readings to mark
-  in the top 1,000 and 34 beyond it, 26 borderline readings (18 leaning to mark, 8 to leave), and the verbs a source
-  flags that are personal after all. Marking is one script run once Josh rules.
+- **Two sittings.** The first was committed in `f7179a4` with the impersonal readings unmarked
+  and the six modals marked `lk="i"`, which D1 settled. The draft list,
+  [`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md), had 16 readings to
+  mark in the top 1,000 and 34 beyond it, 26 borderline readings (18 leaning to mark, 8 to leave),
+  and the verbs a source flags that are personal after all. **Josh ruled the same day: "A as
+  drafted, B lean-mark yes, lean-leave no."** The second sitting marked those 68 readings and added
+  three tests: the ruled readings are impersonal, the ruled personal ones (the split verbs' other
+  readings, B's lean-leave half, and a few from C) are unmarked, and *regnet* is not accepted as
+  regnen's ihr in Name the Conjugation. These three fail without the marks by construction. No
+  existing test depended on an impersonal verb's first or second person. The full run passed with
+  1,121 tests in 113 suites, 2 skipped, in English, and README's count was raised to match. The
+  sweep (1,000 rounds a level, 60 challenge days) passed again with the marks in place.
 - **The sources disagree, so the list is judgment with citations.** German Wiktionary's
   `unpersönlich=ja`, and its "—" for ich, du, and the Imperativ, were fetched for all 3,572 verbs.
   They miss gelingen, passieren, and stattfinden, and the dashes also catch verbs used only in the

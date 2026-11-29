@@ -205,7 +205,7 @@
     <reading tn="clarify, clear up" fa="w" />
   </verb>
   <verb in="ab+kl^i^ngen" hi="44513" ic="cooldown">
-    <reading tn="fade away" fa="s" ag="finden" />
+    <reading tn="fade away" fa="s" ag="finden" lk="p" />
   </verb>
   <verb in="ab+kochen" hi="19493" ic="cooldown">
     <reading tn="boil down, boil off" fa="w" />
@@ -226,7 +226,7 @@
     <reading tn="deposit" fa="w" />
   </verb>
   <verb in="ab+l^au^fen" hi="754267" ic="walk">
-    <reading tn="expire, proceed" fa="s" ag="laufen" ay="s" />
+    <reading tn="expire, proceed" fa="s" ag="laufen" ay="s" lk="p" />
     <reading tn="wear down (shoes)" fa="s" ag="laufen" />
   </verb>
   <verb in="ab+leben" hi="2300" ic="flexibility">
@@ -647,7 +647,7 @@
     <reading tn="worship, adore" fa="w" />
   </verb>
   <verb in="an+be*tr^eff^en" hi="32968" ic="2">
-    <reading tn="concern, touch a matter" fa="s" ag="treffen" />
+    <reading tn="concern, touch a matter" fa="s" ag="treffen" lk="p" />
   </verb>
   <verb in="an+b^ie^ten" hi="6556297" ic="arms.open">
     <reading tn="offer" fa="s" ag="bieten" />
@@ -825,7 +825,7 @@
     <reading tn="click on" fa="w" />
   </verb>
   <verb in="an+kl^i^ngen" hi="39978" ic="cooldown">
-    <reading tn="be heard, be reminiscent" fa="s" ag="finden" />
+    <reading tn="be heard, be reminiscent" fa="s" ag="finden" lk="p" />
   </verb>
   <verb in="an+knüpfen" hi="372187" ic="2.and.child.holdinghands">
     <reading tn="establish" fa="w" />
@@ -849,7 +849,7 @@
     <reading tn="begin, start" fa="s" ag="laufen" ay="s" />
   </verb>
   <verb in="an+lauten" hi="144" ic="flexibility">
-    <reading tn="have as an anlaut" fa="w" />
+    <reading tn="have as an anlaut" fa="w" lk="p" />
   </verb>
   <verb in="an+legen" hi="1973805" ic="arms.open">
     <reading tn="create, invest" fa="w" />
@@ -1290,7 +1290,7 @@
     <reading tn="glue on, stick on" fa="w" />
   </verb>
   <verb in="auf+kl^i^ngen" hi="1692" ic="cooldown">
-    <reading tn="sound" fa="s" ag="finden" />
+    <reading tn="sound" fa="s" ag="finden" lk="p" />
   </verb>
   <verb in="auf+knüpfen" hi="3520" ic="2.and.child.holdinghands">
     <reading tn="hang" fa="w" />
@@ -1429,7 +1429,7 @@
     <reading tn="fluff up, plump up" fa="w" />
   </verb>
   <verb in="auf+schw^e^llen" hi="468" ic="highintensity.intervaltraining">
-    <reading tn="swell up" fa="s" ag="schmelzen" ay="s" />
+    <reading tn="swell up" fa="s" ag="schmelzen" ay="s" lk="p" />
   </verb>
   <verb in="auf+s^e^hen" hi="9456" ic="mind.and.body">
     <reading tn="look up" fa="s" ag="sehen" />
@@ -1743,7 +1743,7 @@
     <reading tn="expire, be no longer valid" fa="s" ag="laufen" ay="s" />
   </verb>
   <verb in="aus+lauten" hi="140" ic="flexibility">
-    <reading tn="have as an auslaut" fa="w" />
+    <reading tn="have as an auslaut" fa="w" lk="p" />
   </verb>
   <verb in="aus+leben" hi="175197" ic="flexibility">
     <reading tn="act out, live out" fa="w" />
@@ -1830,7 +1830,7 @@
     <reading tn="align, organize" fa="w" />
   </verb>
   <verb in="aus+r^i^nnen" hi="571" ic="pool.swim">
-    <reading tn="leak out, flow out" fa="s" ag="beginnen" ay="s" />
+    <reading tn="leak out, flow out" fa="s" ag="beginnen" ay="s" lk="p" />
   </verb>
   <verb in="aus+rollen" hi="199171" ic="roll">
     <reading tn="roll out, unroll" fa="w" />
@@ -1884,7 +1884,7 @@
   </verb>
   <verb in="aus+schl^a^gen" hi="96190" ic="boxing">
     <reading tn="knock out (a tooth)" fa="s" ag="fahren" />
-    <reading tn="turn out (well or badly)" fa="s" ag="fahren" ay="s" />
+    <reading tn="turn out (well or badly)" fa="s" ag="fahren" ay="s" lk="p" />
   </verb>
   <verb in="aus+schl^eich^en" hi="3423" ic="walk.motion">
     <reading tn="taper off (a medication)" fa="s" ag="streichen" />
@@ -2060,7 +2060,7 @@
     <reading tn="go bankrupt" fa="s" ag="gehen" ay="s" />
   </verb>
   <verb in="basieren" hi="1602658" ic="flexibility">
-    <reading tn="be based on" fa="i" />
+    <reading tn="be based on" fa="i" lk="p" />
   </verb>
   <verb in="basteln" hi="855150" ic="flexibility">
     <reading tn="craft, tinker" fa="w" />
@@ -2285,7 +2285,7 @@
     <reading tn="accompany" fa="s" ag="liegen" />
   </verb>
   <verb in="be*inhalten" hi="1499839" ic="walk.motion">
-    <reading tn="include, contain" fa="w" />
+    <reading tn="include, contain" fa="w" lk="p" />
   </verb>
   <verb in="bei+ordnen" hi="11601" ic="wave">
     <reading tn="associate, coordinate" fa="w" />
@@ -2519,7 +2519,7 @@
     <reading tn="appoint, call" fa="s" ag="rufen" />
   </verb>
   <verb in="be*ruhen" hi="1040675" ic="flexibility">
-    <reading tn="be based on" fa="w" />
+    <reading tn="be based on" fa="w" lk="p" />
   </verb>
   <verb in="be*ruhigen" hi="876488" ic="walk.motion">
     <reading tn="calm, reassure" fa="w" />
@@ -2528,7 +2528,7 @@
     <reading tn="touch" fa="w" />
   </verb>
   <verb in="be*sagen" hi="329232" ic="wave">
-    <reading tn="say, state, have it" fa="w" />
+    <reading tn="say, state, have it" fa="w" lk="p" />
   </verb>
   <verb in="be*s^auf^en" hi="54273" ic="cooldown">
     <reading tn="get drunk" fa="s" ag="saufen" />
@@ -2853,7 +2853,7 @@
     <reading tn="expose, embarrass" fa="w" />
   </verb>
   <verb in="brach+l^ie^gen" hi="11420" ic="cooldown">
-    <reading tn="be fallow, empty, unused" fa="s" ag="liegen" />
+    <reading tn="be fallow, empty, unused" fa="s" ag="liegen" lk="p" />
   </verb>
   <verb in="br^a^ten" hi="234310" ic="cooldown">
     <reading tn="roast, pan-fry" fa="s" ag="halten" />
@@ -3227,7 +3227,7 @@
     <reading tn="sag" fa="s" ag="hängen" />
   </verb>
   <verb in="durch+kl^i^ngen" hi="6648" ic="cooldown">
-    <reading tn="sound through, come through" fa="s" ag="finden" />
+    <reading tn="sound through, come through" fa="s" ag="finden" lk="p" />
   </verb>
   <verb in="durch+k^om^men" hi="131939" ic="walk.arrival">
     <reading tn="come through, pass through" fa="s" ag="kommen" ay="s" />
@@ -3262,7 +3262,7 @@
     <reading tn="finally to make up one's mind" fa="s" ag="finden" />
   </verb>
   <verb in="durch+r^i^nnen" hi="239" ic="pool.swim">
-    <reading tn="trickle through" fa="s" ag="beginnen" ay="s" />
+    <reading tn="trickle through" fa="s" ag="beginnen" ay="s" lk="p" />
   </verb>
   <verb in="durch+sagen" hi="4996" ic="wave">
     <reading tn="announce over loudspeakers or on the radio" fa="w" />
@@ -3321,7 +3321,7 @@
     <reading tn="cut in two, sever" fa="w" />
   </verb>
   <verb in="durch+w^a^chsen" hi="164823" ic="stairs">
-    <reading tn="grow through" fa="s" ag="fahren" ay="s" />
+    <reading tn="grow through" fa="s" ag="fahren" ay="s" lk="p" />
   </verb>
   <verb in="durch+zählen" hi="7077" ic="barre">
     <reading tn="count up" fa="w" />
@@ -3429,7 +3429,7 @@
     <reading tn="weave in, braid in" fa="s" ag="schmelzen" />
   </verb>
   <verb in="ein+fl^ieß^en" hi="321701" ic="flexibility">
-    <reading tn="flow in" fa="s" ag="schließen" ay="s" />
+    <reading tn="flow in" fa="s" ag="schließen" ay="s" lk="p" />
   </verb>
   <verb in="ein+fr^ie^ren" hi="125495" ic="skiing.downhill">
     <reading tn="freeze" fa="s" ag="bieten" />
@@ -3856,7 +3856,7 @@
     <reading tn="slip out (of one's mouth)" fa="s" ag="fahren" ay="s" />
   </verb>
   <verb in="ent*f^all^en" hi="1249046" ic="flexibility">
-    <reading tn="be omitted, lapse" fa="s" ag="fallen" ay="s" />
+    <reading tn="be omitted, lapse" fa="s" ag="fallen" ay="s" lk="p" />
   </verb>
   <verb in="ent*falten" hi="772065" ic="stairs">
     <reading tn="unfold, develop" fa="w" />
@@ -3901,7 +3901,7 @@
     <reading tn="shout to/towards someone" fa="s" ag="heißen" />
   </verb>
   <verb in="entgegen+schl^a^gen" hi="21606" ic="boxing">
-    <reading tn="assail" fa="s" ag="fahren" ay="s" />
+    <reading tn="assail" fa="s" ag="fahren" ay="s" lk="p" />
   </verb>
   <verb in="entgegen+s^e^hen" hi="37345" ic="mind.and.body">
     <reading tn="look forward to, await" fa="s" ag="sehen" />
@@ -4111,7 +4111,7 @@
     <reading tn="break in two (come apart)" fa="s" ag="sprechen" ay="s" />
   </verb>
   <verb in="entzwei+g^eh^en" hi="380" ic="walk">
-    <reading tn="break" fa="s" ag="gehen" ay="s" />
+    <reading tn="break" fa="s" ag="gehen" ay="s" lk="p" />
   </verb>
   <verb in="entzwei+r^eiß^en" hi="438" ic="boxing">
     <reading tn="rip in two (something)" fa="s" ag="reißen" />
@@ -4157,7 +4157,7 @@
     <reading tn="overwhelm" fa="w" />
   </verb>
   <verb in="er*eignen" hi="679372" ic="strengthtraining.traditional">
-    <reading tn="occur, happen" fa="w" />
+    <reading tn="occur, happen" fa="w" lk="p" />
   </verb>
   <verb in="er*f^a^hren" hi="7645358" ic="handball">
     <reading tn="experience, learn" fa="s" ag="fahren" />
@@ -4172,10 +4172,10 @@
     <reading tn="invent" fa="s" ag="finden" />
   </verb>
   <verb in="er*fl^ieß^en" hi="2186" hp="y" ic="flexibility">
-    <reading tn="ensue, arise, result" fa="s" ag="schließen" ay="s" />
+    <reading tn="ensue, arise, result" fa="s" ag="schließen" ay="s" lk="p" />
   </verb>
   <verb in="er*folgen" hi="6589256" ic="handball">
-    <reading tn="occur, take place" fa="w" ay="s" />
+    <reading tn="occur, take place" fa="w" ay="s" lk="p" />
   </verb>
   <verb in="er*fordern" hi="1471198" ic="walk.motion">
     <reading tn="require" fa="w" />
@@ -4205,7 +4205,7 @@
     <reading tn="result in, yield" fa="s" ag="geben" />
   </verb>
   <verb in="er*g^eh^en" hi="609309" ic="walk">
-    <reading tn="fare" fa="s" ag="gehen" ay="s" />
+    <reading tn="fare" fa="s" ag="gehen" ay="s" lk="p" />
   </verb>
   <verb in="er*g^ieß^en" hi="57033" ic="flexibility">
     <reading tn="gush, pour out" fa="s" ag="schließen" />
@@ -4256,7 +4256,7 @@
     <reading tn="climb, ascend" fa="s" ag="bieten" />
   </verb>
   <verb in="er*kl^i^ngen" hi="542252" ic="cooldown">
-    <reading tn="sound" fa="s" ag="finden" ay="s" />
+    <reading tn="sound" fa="s" ag="finden" ay="s" lk="p" />
   </verb>
   <verb in="er*kranken" hi="733084" ic="fall">
     <reading tn="fall ill" fa="w" ay="s" />
@@ -4361,7 +4361,7 @@
     <reading tn="create" fa="s" ag="schaffen" />
   </verb>
   <verb in="er*schallen" hi="36635" ic="wave">
-    <reading tn="sound, ring" fa="w" />
+    <reading tn="sound, ring" fa="w" lk="p" />
   </verb>
   <verb in="er*schauen" hi="1771" ic="flexibility">
     <reading tn="sight" fa="w" />
@@ -4425,7 +4425,7 @@
     <reading tn="create" fa="w" />
   </verb>
   <verb in="er*st^e^rben" hi="10324" ic="fall">
-    <reading tn="die away, fade out" fa="s" ag="sterben" ay="s" />
+    <reading tn="die away, fade out" fa="s" ag="sterben" ay="s" lk="p" />
   </verb>
   <verb in="er*st^i^nken" hi="4473" ic="cooldown">
     <reading tn="become stinky" fa="s" ag="finden" />
@@ -4461,7 +4461,7 @@
     <reading tn="drown" fa="s" ag="finden" ay="s" />
   </verb>
   <verb in="er*w^a^chsen" hi="851820" ic="stairs">
-    <reading tn="arise from, result from" fa="s" ag="fahren" ay="s" />
+    <reading tn="arise from, result from" fa="s" ag="fahren" ay="s" lk="p" />
   </verb>
   <verb in="er*w^ä^gen" hi="366675" ic="flexibility">
     <reading tn="consider" fa="s" ag="bieten" />
@@ -4568,7 +4568,7 @@
     <reading tn="misdirect, misguide" fa="w" />
   </verb>
   <verb in="fehl+schl^a^gen" hi="55187" ic="boxing">
-    <reading tn="fail" fa="s" ag="fahren" ay="s" />
+    <reading tn="fail" fa="s" ag="fahren" ay="s" lk="p" />
   </verb>
   <verb in="feiern" hi="8467268" ic="arms.open">
     <reading tn="celebrate" fa="w" />
@@ -4861,7 +4861,7 @@
   </verb>
   <verb in="fr^ie^ren" hi="189935" ic="skiing.downhill">
     <reading tn="be cold, feel cold" fa="s" ag="bieten" />
-    <reading tn="freeze (solid)" fa="s" ag="bieten" ay="s" />
+    <reading tn="freeze (solid)" fa="s" ag="bieten" ay="s" lk="p" />
   </verb>
   <verb in="fügen" hi="1592380" ic="2">
     <reading tn="add, join" fa="w" />
@@ -4891,7 +4891,7 @@
     <reading tn="guarantee" fa="i" />
   </verb>
   <verb in="g^ä^ren" hi="49982" ic="flexibility">
-    <reading tn="ferment" fa="s" ag="heben" />
+    <reading tn="ferment" fa="s" ag="heben" lk="p" />
   </verb>
   <verb in="ge*b^är^en" hi="3548007" ic="and.child.holdinghands">
     <reading tn="give birth" fa="s" ag="gebären" />
@@ -4951,7 +4951,7 @@
     <reading tn="escort, lead" fa="w" />
   </verb>
   <verb in="ge*l^i^ngen" hi="8230056" ic="arms.open">
-    <reading tn="succeed" fa="s" ag="gelingen" ay="s" />
+    <reading tn="succeed" fa="s" ag="gelingen" ay="s" lk="p" />
   </verb>
   <verb in="ge*loben" hi="302169" ic="wave">
     <reading tn="vow" fa="w" />
@@ -4999,7 +4999,7 @@
     <reading tn="deign, condescend" fa="w" />
   </verb>
   <verb in="ge*sch^e^hen" hi="3019983" ic="socialdance">
-    <reading tn="happen" fa="s" ag="sehen" ay="s" />
+    <reading tn="happen" fa="s" ag="sehen" ay="s" lk="p" />
   </verb>
   <verb in="ge*stalten" hi="5042886" ic="walk.arrival">
     <reading tn="design, shape" fa="w" />
@@ -5524,7 +5524,7 @@
     <reading tn="act crazy, talk nonsense" fa="s" ag="beginnen" />
   </verb>
   <verb in="herum+spr^e^chen" hi="108328" ic="wave">
-    <reading tn="travel, get around, get out" fa="s" ag="sprechen" />
+    <reading tn="travel, get around, get out" fa="s" ag="sprechen" lk="p" />
   </verb>
   <verb in="herum+spr^i^ngen" hi="8503" ic="jumprope">
     <reading tn="jump around" fa="s" ag="finden" ay="s" />
@@ -6067,7 +6067,7 @@
     <reading tn="complain, sue" fa="w" />
   </verb>
   <verb in="klappen" hi="2067943" ic="strengthtraining.traditional">
-    <reading tn="work out, succeed" fa="w" />
+    <reading tn="work out, succeed" fa="w" lk="p" />
   </verb>
   <verb in="klären" hi="2299606" ic="yoga">
     <reading tn="clarify" fa="w" />
@@ -6290,7 +6290,7 @@
     <reading tn="teach" fa="w" />
   </verb>
   <verb in="leicht+f^all^en" hi="21376" ic="fall">
-    <reading tn="come easily, be easy" fa="s" ag="fallen" ay="s" />
+    <reading tn="come easily, be easy" fa="s" ag="fallen" ay="s" lk="p" />
   </verb>
   <verb in="l^eid^en" hi="2730438" ic="mind.and.body">
     <reading tn="suffer" fa="s" ag="schneiden" />
@@ -6335,7 +6335,7 @@
     <reading tn="loosen" fa="w" />
   </verb>
   <verb in="lohnen" hi="2743263" ic="flexibility">
-    <reading tn="be worth it" fa="w" />
+    <reading tn="be worth it" fa="w" lk="p" />
   </verb>
   <verb in="los+br^e^chen" hi="15844" ic="boxing">
     <reading tn="break loose, erupt" fa="s" ag="sprechen" ay="s" />
@@ -6494,7 +6494,7 @@
     <reading tn="overhear" fa="w" />
   </verb>
   <verb in="mit+kl^i^ngen" hi="2142" ic="cooldown">
-    <reading tn="sound together with other sounds, resonate" fa="s" ag="finden" />
+    <reading tn="sound together with other sounds, resonate" fa="s" ag="finden" lk="p" />
   </verb>
   <verb in="mit+k^om^men" hi="95154" ic="walk.arrival">
     <reading tn="come with, join and come along with" fa="s" ag="kommen" ay="s" />
@@ -6654,7 +6654,7 @@
     <reading tn="buy more" fa="w" />
   </verb>
   <verb in="nach+kl^i^ngen" hi="10580" ic="cooldown">
-    <reading tn="linger, echo" fa="s" ag="finden" />
+    <reading tn="linger, echo" fa="s" ag="finden" lk="p" />
   </verb>
   <verb in="nach+k^om^men" hi="469084" ic="walk.arrival">
     <reading tn="come later, come when others already have" fa="s" ag="kommen" ay="s" />
@@ -6783,7 +6783,7 @@
     <reading tn="indicate, suggest" fa="w" />
   </verb>
   <verb in="nahe+l^ie^gen" hi="25804" ic="cooldown">
-    <reading tn="be obvious, immediately come to mind" fa="s" ag="liegen" />
+    <reading tn="be obvious, immediately come to mind" fa="s" ag="liegen" lk="p" />
   </verb>
   <verb in="nähen" hi="817259" ic="flexibility">
     <reading tn="sew" fa="w" />
@@ -6870,7 +6870,7 @@
     <reading tn="wrestle down, outwrestle" fa="s" ag="finden" />
   </verb>
   <verb in="nieder+r^i^nnen" hi="47" ic="pool.swim">
-    <reading tn="flow down" fa="s" ag="beginnen" ay="s" />
+    <reading tn="flow down" fa="s" ag="beginnen" ay="s" lk="p" />
   </verb>
   <verb in="nieder+schauen" hi="216" ic="flexibility">
     <reading tn="look down" fa="w" />
@@ -6912,7 +6912,7 @@
     <reading tn="reveal" fa="w" />
   </verb>
   <verb in="offen+bl^ei^ben" hi="27303" ic="seated.side.left">
-    <reading tn="remain unresolved" fa="s" ag="bleiben" ay="s" />
+    <reading tn="remain unresolved" fa="s" ag="bleiben" ay="s" lk="p" />
   </verb>
   <verb in="offen+h^a^lten" hi="50864" ic="strengthtraining.traditional">
     <reading tn="keep open" fa="s" ag="halten" />
@@ -6945,7 +6945,7 @@
     <reading tn="fit" fa="w" />
   </verb>
   <verb in="passieren" hi="5660944" ic="walk">
-    <reading tn="happen, occur" fa="i" ay="s" />
+    <reading tn="happen, occur" fa="i" ay="s" lk="p" />
     <reading tn="pass, cross" fa="i" />
   </verb>
   <verb in="pf^eif^en" hi="322305" ic="wave">
@@ -7102,7 +7102,7 @@
     <reading tn="register" fa="i" />
   </verb>
   <verb in="regnen" hi="555869" ic="fall">
-    <reading tn="rain" fa="w" />
+    <reading tn="rain" fa="w" lk="p" />
   </verb>
   <verb in="r^ei^ben" hi="310498" ic="strengthtraining.traditional">
     <reading tn="rub, grate" fa="s" ag="bleiben" />
@@ -7192,7 +7192,7 @@
     <reading tn="wrestle, struggle" fa="s" ag="finden" />
   </verb>
   <verb in="r^i^nnen" hi="48823" ic="pool.swim">
-    <reading tn="flow, trickle" fa="s" ag="beginnen" ay="s" />
+    <reading tn="flow, trickle" fa="s" ag="beginnen" ay="s" lk="p" />
   </verb>
   <verb in="rollen" hi="972952" ic="roll">
     <reading tn="roll (something)" fa="w" />
@@ -7309,7 +7309,7 @@
     <reading tn="manage, accomplish" fa="w" />
   </verb>
   <verb in="schallen" hi="114224" ic="wave">
-    <reading tn="resound, ring out" fa="w" />
+    <reading tn="resound, ring out" fa="w" lk="p" />
   </verb>
   <verb in="schalten" hi="1058039" ic="flexibility">
     <reading tn="switch" fa="w" />
@@ -7355,7 +7355,7 @@
     <reading tn="crack up, laugh one's head off" fa="w" />
   </verb>
   <verb in="schief+l^au^fen" hi="49271" ic="run">
-    <reading tn="go wrong, go awry" fa="s" ag="laufen" ay="s" />
+    <reading tn="go wrong, go awry" fa="s" ag="laufen" ay="s" lk="p" />
   </verb>
   <verb in="schief+l^ie^gen" hi="538" ic="cooldown">
     <reading tn="be wrong" fa="s" ag="liegen" />
@@ -7450,7 +7450,7 @@
     <reading tn="protect" fa="w" />
   </verb>
   <verb in="schwären" hi="7583" ic="fall">
-    <reading tn="fester, suppurate" fa="w" />
+    <reading tn="fester, suppurate" fa="w" lk="p" />
   </verb>
   <verb in="schwarz+arbeiten" hi="1547" ic="strengthtraining.traditional">
     <reading tn="moonlight" fa="w" />
@@ -7611,13 +7611,13 @@
     <reading tn="start off, take off" fa="w" ay="s" />
   </verb>
   <verb in="statt+f^i^nden" hi="4140751" ic="handball">
-    <reading tn="take place" fa="s" ag="finden" />
+    <reading tn="take place" fa="s" ag="finden" lk="p" />
   </verb>
   <verb in="statt+g^e^ben" hi="128232" ic="arms.open">
     <reading tn="approve" fa="s" ag="geben" />
   </verb>
   <verb in="statt+h^ab^en" hi="596" ic="arms.open">
-    <reading tn="take place" fa="m" ag="haben" />
+    <reading tn="take place" fa="m" ag="haben" lk="p" />
   </verb>
   <verb in="st^e^chen" hi="543816" ic="flexibility">
     <reading tn="sting, stab" fa="s" ag="sprechen" />
@@ -7927,7 +7927,7 @@
     <reading tn="spread" fa="s" ag="greifen" />
   </verb>
   <verb in="überhand+n^ehm^en" hi="9999" ic="handball">
-    <reading tn="get out of hand" fa="s" ag="nehmen" />
+    <reading tn="get out of hand" fa="s" ag="nehmen" lk="p" />
   </verb>
   <verb in="über*h^e^ben" hi="6258" ic="strengthtraining.traditional">
     <reading tn="overstrain, overstretch, overreach" fa="s" ag="bieten" />
@@ -8408,7 +8408,7 @@
   </verb>
   <verb in="unter*l^au^fen" hi="230400" ic="run">
     <reading tn="circumvent, undermine" fa="s" ag="laufen" />
-    <reading tn="slip in, occur (of a mistake)" fa="s" ag="laufen" ay="s" />
+    <reading tn="slip in, occur (of a mistake)" fa="s" ag="laufen" ay="s" lk="p" />
   </verb>
   <verb in="unter*legen" hi="212558" ic="flexibility">
     <reading tn="underlay, put under" fa="w" />
@@ -8763,7 +8763,7 @@
     <reading tn="conceal" fa="w" />
   </verb>
   <verb in="ver*heilen" hi="42747" ic="cooldown">
-    <reading tn="heal" fa="w" ay="s" />
+    <reading tn="heal" fa="w" ay="s" lk="p" />
   </verb>
   <verb in="ver*heiraten" hi="776535" ic="2">
     <reading tn="marry off" fa="w" />
@@ -8812,7 +8812,7 @@
     <reading tn="misclick" fa="w" />
   </verb>
   <verb in="ver*kl^i^ngen" hi="35348" ic="cooldown">
-    <reading tn="fade away" fa="s" ag="finden" ay="s" />
+    <reading tn="fade away" fa="s" ag="finden" ay="s" lk="p" />
   </verb>
   <verb in="ver*kn^eif^en" hi="112912" ic="boxing">
     <reading tn="suppress, stifle" fa="s" ag="greifen" />
@@ -8866,11 +8866,11 @@
     <reading tn="leave" fa="s" ag="lassen" />
   </verb>
   <verb in="ver*l^au^fen" hi="2003295" ic="walk">
-    <reading tn="run, proceed" fa="s" ag="laufen" ay="s" />
+    <reading tn="run, proceed" fa="s" ag="laufen" ay="s" lk="p" />
     <reading tn="lose one's way" fa="s" ag="laufen" />
   </verb>
   <verb in="ver*lauten" hi="238820" ic="flexibility">
-    <reading tn="be reported, become known" fa="w" />
+    <reading tn="be reported, become known" fa="w" lk="p" />
   </verb>
   <verb in="ver*leben" hi="57777" ic="flexibility">
     <reading tn="spend (time)" fa="w" />
@@ -8909,7 +8909,7 @@
     <reading tn="entice" fa="w" />
   </verb>
   <verb in="ver*lohnen" hi="669" ic="flexibility">
-    <reading tn="be worth it, be worthwhile" fa="w" />
+    <reading tn="be worth it, be worthwhile" fa="w" lk="p" />
   </verb>
   <verb in="verloren+g^eh^en" hi="71843" ic="walk">
     <reading tn="go missing" fa="s" ag="gehen" ay="s" />
@@ -9195,7 +9195,7 @@
     <reading tn="strut" fa="w" />
   </verb>
   <verb in="ver*str^eich^en" hi="183499" ic="fall">
-    <reading tn="pass, elapse, expire" fa="s" ag="streichen" ay="s" />
+    <reading tn="pass, elapse, expire" fa="s" ag="streichen" ay="s" lk="p" />
     <reading tn="spread (paint, butter)" fa="s" ag="streichen" />
   </verb>
   <verb in="ver*suchen" hi="9567500" ic="wrestling">
@@ -9352,7 +9352,7 @@
     <reading tn="carry out, perform" fa="s" ag="ziehen" />
   </verb>
   <verb in="vonstatten+g^eh^en" hi="152822" hp="y" ic="walk">
-    <reading tn="proceed, go" fa="s" ag="gehen" ay="s" />
+    <reading tn="proceed, go" fa="s" ag="gehen" ay="s" lk="p" />
   </verb>
   <verb in="voran+g^eh^en" hi="199587" ic="walk">
     <reading tn="precede" fa="s" ag="gehen" ay="s" />
@@ -9509,7 +9509,7 @@
     <reading tn="predetermine" fa="w" />
   </verb>
   <verb in="vorher+g^eh^en" hi="2600" ic="walk">
-    <reading tn="precede" fa="s" ag="gehen" ay="s" />
+    <reading tn="precede" fa="s" ag="gehen" ay="s" lk="p" />
   </verb>
   <verb in="vor+herrschen" hi="91472" ic="walk.arrival">
     <reading tn="predominate" fa="w" />
@@ -9545,7 +9545,7 @@
     <reading tn="make do with, settle for" fa="s" ag="nehmen" />
   </verb>
   <verb in="vor+l^ie^gen" hi="1785288" ic="arms.open">
-    <reading tn="be present, exist" fa="s" ag="liegen" />
+    <reading tn="be present, exist" fa="s" ag="liegen" lk="p" />
   </verb>
   <verb in="vor+l^ü^gen" hi="2849" ic="play">
     <reading tn="lie about" fa="s" ag="bieten" />
@@ -10285,7 +10285,7 @@
     <reading tn="satisfy" fa="w" />
   </verb>
   <verb in="zu+fr^ie^ren" hi="23367" ic="skiing.downhill">
-    <reading tn="freeze over" fa="s" ag="bieten" ay="s" />
+    <reading tn="freeze over" fa="s" ag="bieten" ay="s" lk="p" />
   </verb>
   <verb in="zu+fügen" hi="268438" ic="2">
     <reading tn="cause, inflict" fa="w" />
@@ -10297,7 +10297,7 @@
     <reading tn="admit" fa="s" ag="geben" />
   </verb>
   <verb in="zu+g^eh^en" hi="513190" ic="walk">
-    <reading tn="shut" fa="s" ag="gehen" ay="s" />
+    <reading tn="shut" fa="s" ag="gehen" ay="s" lk="p" />
   </verb>
   <verb in="zu+ge*hören" hi="74918" ic="mind.and.body">
     <reading tn="belong to" fa="w" />
@@ -10751,7 +10751,7 @@
     <reading tn="attribute, ascribe" fa="s" ag="bleiben" />
   </verb>
   <verb in="zu+schw^e^llen" hi="1959" ic="highintensity.intervaltraining">
-    <reading tn="swell shut" fa="s" ag="schmelzen" ay="s" />
+    <reading tn="swell shut" fa="s" ag="schmelzen" ay="s" lk="p" />
   </verb>
   <verb in="zu+s^e^hen" hi="362067" ic="mind.and.body">
     <reading tn="watch" fa="s" ag="sehen" />
@@ -10787,7 +10787,7 @@
     <reading tn="agree, consent" fa="w" />
   </verb>
   <verb in="zu+st^o^ßen" hi="27809" ic="boxing">
-    <reading tn="happen to" fa="s" ag="stoßen" />
+    <reading tn="happen to" fa="s" ag="stoßen" lk="p" />
   </verb>
   <verb in="zu+streben" hi="9826" ic="wrestling">
     <reading tn="head to, make for" fa="w" ay="s" />
@@ -10819,7 +10819,7 @@
     <reading tn="predict" fa="w" />
   </verb>
   <verb in="zu+w^a^chsen" hi="26139" ic="stairs">
-    <reading tn="close by growing" fa="s" ag="fahren" ay="s" />
+    <reading tn="close by growing" fa="s" ag="fahren" ay="s" lk="p" />
   </verb>
   <verb in="zu+wandern" hi="10774" ic="hiking">
     <reading tn="immigrate" fa="w" ay="s" />

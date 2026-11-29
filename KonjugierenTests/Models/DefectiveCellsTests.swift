@@ -98,6 +98,51 @@ struct DefectiveCellsTests {
     #expect(verbs["machen"]?.primaryReading.defect == nil)
   }
 
+  /// Josh's ruling of 2026-11-28 on `plans/pedagogy_phase5_impersonal_audit.md`: tier A, and the
+  /// half of tier B leaning to mark. A reading index follows a colon; none means the first.
+  nonisolated private static let ruledImpersonal = [
+    "gelingen", "erfolgen", "passieren:0", "stattfinden", "geschehen", "lohnen", "klappen", "vorliegen", "basieren",
+    "beinhalten", "entfallen", "beruhen", "erwachsen", "ereignen", "ergehen", "regnen", "besagen", "einfließen",
+    "verlauten", "unterlaufen:1", "durchwachsen", "vonstattengehen", "herumsprechen", "fehlschlagen", "gären",
+    "schieflaufen", "verheilen", "anklingen", "anbetreffen", "zustoßen", "offenbleiben", "zuwachsen", "naheliegen",
+    "zufrieren", "entgegenschlagen", "leichtfallen", "brachliegen", "nachklingen", "überhandnehmen", "schwären",
+    "vorhergehen", "erfließen", "zuschwellen", "verlohnen", "statthaben", "aufschwellen", "entzweigehen", "anlauten",
+    "auslauten", "niederrinnen", "ablaufen:0", "verlaufen:0", "erklingen", "zugehen", "frieren:1", "verstreichen:0",
+    "ausschlagen:1", "abklingen", "verklingen", "schallen", "erschallen", "ersterben", "aufklingen", "mitklingen",
+    "durchklingen", "rinnen", "ausrinnen", "durchrinnen"
+  ]
+
+  /// The personal readings of verbs split by the ruling, tier B's half leaning to leave, and verbs
+  /// a source flags that are personal after all.
+  nonisolated private static let ruledPersonal = [
+    "passieren:1", "unterlaufen:0", "ablaufen:1", "verlaufen:1", "frieren:0", "verstreichen:1", "ausschlagen:0",
+    "verfallen", "gefrieren", "entbrennen", "fortbestehen", "nachwachsen", "abhandenkommen", "verlöschen",
+    "herausdringen", "zusammengehören", "bedeuten", "vorkommen", "gelten"
+  ]
+
+  private func reading(_ spec: String) throws -> Reading {
+    let parts = spec.split(separator: ":")
+    let verb = try verb(String(parts[0]))
+    return try #require(verb.reading(at: parts.count > 1 ? Int(parts[1]) ?? 0 : 0), "\(spec)")
+  }
+
+  @Test(arguments: ruledImpersonal)
+  func aRuledReadingIsImpersonal(spec: String) throws {
+    #expect(try reading(spec).defect == .impersonal)
+  }
+
+  @Test(arguments: ruledPersonal)
+  func aRuledPersonalReadingIsUnmarked(spec: String) throws {
+    #expect(try reading(spec).defect == nil)
+  }
+
+  @Test func aCorpusImpersonalPromptIsNotAlsoItsIhr() {
+    let asked = RecognitionCell(infinitiv: "regnen", readingIndex: 0, conjugationgroup: .präsensIndikativ(.thirdSingular))
+    let cells = RecognitionQuestion.cells(writing: "regnet", asked: asked, map: .bundled)
+    #expect(cells.contains(asked))
+    #expect(!cells.contains { $0.infinitiv == "regnen" && $0.conjugationgroup.personNumber == .secondPlural })
+  }
+
   /// D1 changes what the quiz asks, not what the tables show.
   @Test(arguments: modals)
   func theVerbPageKeepsEveryCell(infinitiv: String) {

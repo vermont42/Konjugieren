@@ -2,8 +2,8 @@
 
 **For:** Josh, to rule on before any reading is marked `lk="p"`. **Written:** 2026-11-28, for
 [Phase 5 of `pedagogy_fixes.md`](pedagogy_fixes.md#phase-5-conjugations-german-lacks) and
-[D1](pedagogy_fixes.md#d1). The six modals are marked `lk="i"` already, as D1 rules. Nothing on
-this page is marked yet.
+[D1](pedagogy_fixes.md#d1). The six modals are marked `lk="i"`, as D1 rules. **Ruled the same
+day:** tier A and B's "lean mark" half are marked, 68 readings; see the end.
 
 ## The test a reading must pass
 
@@ -166,4 +166,8 @@ Listed so that a later session does not mark them from the same sources.
 
 ## Josh's ruling
 
-*(Not yet given.)*
+**2026-11-28: "A as drafted, B lean-mark yes, lean-leave no."** Tier A's 50 readings and the 18 of
+tier B leaning to mark carry `lk="p"` in `Verbs.xml`, 68 in all. The 8 leaning to leave, and every
+verb under C, stay unmarked. `DefectiveCellsTests.aRuledReadingIsImpersonal` and
+`aRuledPersonalReadingIsUnmarked` pin both halves, the personal readings of the split verbs
+(passieren, unterlaufen, ablaufen, verlaufen, frieren, verstreichen, ausschlagen) among them.

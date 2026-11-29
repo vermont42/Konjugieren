@@ -13681,3 +13681,55 @@ review now speaks for its first round and is quiet after.
 The closed enum of signals, P8's second step, is left for the Closing: the allow-list caught what
 the finding predicted, and the enum would rewrite 44 call sites to catch nothing new today. The
 full suite passed with 1,162 tests in 115 suites.
+
+## A policy pasted in one piece, and an audit that found what the fixes left (2026-11-29)
+
+Phase 10 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) was prose only: make the staged
+privacy text, and the analytics section of the architecture doc, say what Phase 9's code now does.
+No Swift changed.
+
+The staged policy file had grown the way such files grow. Each feature added a section, and each
+section said "the taps bullet, as last given above, now ends as follows" and gave a phrase. By
+now the taps bullet had six such changes, and applying them in order would have left "and sharing
+a collection" stranded in the middle of the list, because the "and" was written when that item was
+last. The other long lines were no better. So this phase gave four of them whole: the paragraph
+after the list, the taps bullet, the first quiz bullet, and the practice-record paragraph, in both
+languages. Josh reads each in one place, and release day pastes one version.
+
+The fix the plan asked for first was small. A paragraph promised that "nothing on the screen is
+sent", but a collection's name, a level, and a star are all on the screen and all sent. The new
+version says a tap carries nothing "apart from the details listed above", and keeps only the
+promise about what is typed. That changed the rules for every other line. Under the old
+paragraph a detail could go unlisted and nothing said otherwise. Under the new one every detail
+must be listed. The audit the plan asked for, a table of every signal, key, and value at HEAD
+beside the line that covers it, found the first casualty at once. The Quiz tab's leaderboard and
+achievements buttons send `source: tab`, and a section of 2026-11-14 had decided that "viewing the
+leaderboard" was wording enough. Under P5's wording it wasn't, so the taps bullet now says whether
+they were opened from the quiz screen or from Settings.
+
+Two more gaps came out of the table. A practice set's quiz sends the same choice parameters as a
+custom quiz, and its clause never said so. `abandonQuiz` carries the quiz's source, but the
+lifecycle list never named closing the app during a quiz. Also, the 2026-11-12 restaging had
+quietly dropped the published sentence about the tutor's messages. Nothing had made it untrue, so
+it came back.
+
+The practice-record paragraph now admits two things the device keeps: the 200 most recent wrong
+answers, with what was typed, which the on-device tutor reads, and the key conjugations that
+opening a strong verb's page adds to the record. Handoff, which offers the open verb page to the
+learner's other devices, gets a sentence of its own. It predates all of this work, and no policy
+had ever mentioned it.
+
+One question went back to Josh rather than into the text. `viewCollection` named an ablaut group
+when it was expanded, as the browse plan decided, and for eighteen groups that name is the group's
+only verb. Every line was literally true, but a reader would not guess it. I offered two fixes,
+explaining it in the policy or stopping it in the code, and Josh said to use my judgment. I
+stopped it. A policy sentence that explains a leak is weaker than having no leak. And the browse
+plan's reason for the key, seeing which patterns people browse, means nothing for a group of one,
+which is just a verb's page by another route. A group of one verb is now viewed as `ablautGroup`,
+and a group of several keeps its key. The new test failed all three of its cases against the old
+code, one issue per group per case, before the two-line fix. That made the phase's one change of
+code, and the suite now has 1,163 tests.
+
+The release checklist also gained a section for what a development build can settle now, starting
+with whether the Camera app offers to open a `konjugieren://` QR code. That question has been open
+since the practice sets were built, because the simulator has no camera.

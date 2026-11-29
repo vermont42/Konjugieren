@@ -92,10 +92,18 @@ enum AnalyticsAllowList {
   private static let featuredCollections = Set(VerbCollection.featured.map(\.key))
 
   // A quiz or a share names an ablaut group only as one, since a one-verb group's key is its verb
-  // (Josh, 2026-11-27). Only a view, outside a correction, names the group, as the browse plan
-  // decided.
+  // (Josh, 2026-11-27). Only a view, outside a correction, names a group, as the browse plan
+  // decided, and only a group of several verbs (2026-11-29).
   private static let quizAndShareCollections = Values.oneOf(featuredCollections.union([VerbCollection.ablautGroupSignalValue]))
-  private static let viewedCollections = Values.oneOf(featuredCollections.union(AblautGroupInfo.allGroups.map { VerbCollection.ablautGroup($0.exemplar).key }))
+  private static let viewedCollections = Values.oneOf(
+    featuredCollections
+      .union([VerbCollection.ablautGroupSignalValue])
+      .union(
+        AblautGroupInfo.allGroups
+          .filter { !VerbCollection.oneVerbAblautExemplars.contains($0.exemplar) }
+          .map { VerbCollection.ablautGroup($0.exemplar).key }
+      )
+  )
 }
 
 private extension Character {

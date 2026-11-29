@@ -20,6 +20,23 @@ The shipped version is 1.4. What has accumulated since is recorded in the plans'
 `main`** lines of [`docs/pedagogy_research.md`](pedagogy_research.md), which are the raw material for the
 release notes.
 
+## What a Development Build Can Settle Now
+
+These need a real device but not the release, so they can be done whenever Josh has a phone and a
+development build at hand. Record each result where it says, then delete its item.
+
+1. **Whether the Camera app offers to open a practice set's QR code.** The simulator has no camera,
+   so Phase 10 of [`plans/pedagogy_implementation.md`](../plans/pedagogy_implementation.md) left
+   this open, and the [`pedagogy_fixes.md`](../plans/pedagogy_fixes.md) review (G3) found it
+   recorded nowhere else. Install a development build on the iPhone. On any screen that can show
+   the app (the iPhone simulator on the Mac will do), open the Quiz tab, choose Custom, choose some
+   conjugationgroups or verbs, and pick Show QR Code from the Share menu. Point the iPhone's Camera
+   app at the code. The expected result is a banner offering to open the link in Konjugieren, and a
+   tap on it opening the practice set's sheet. Try the Code Scanner in Control Center too. If the
+   Camera offers nothing for a `konjugieren://` code, that is worth knowing before a teacher
+   projects one: the QR view's caption would then need to say to scan from Konjugieren or the Code
+   Scanner. Record the result under "Waiting on Josh's phone" in the pedagogy plan's Phase 10.
+
 ## Before Submitting
 
 1. **Create the new version in App Store Connect.**

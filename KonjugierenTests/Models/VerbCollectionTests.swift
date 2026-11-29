@@ -142,7 +142,8 @@ struct VerbCollectionTests {
     let group = VerbCollection.ablautGroup("bitten")
     #expect(group.signalValue(for: .startQuiz, source: .custom) == "ablautGroup")
     #expect(group.signalValue(for: .tapShareCollection, source: .family) == "ablautGroup")
-    #expect(group.signalValue(for: .viewCollection, source: .family) == "ablaut-bitten")
+    #expect(group.signalValue(for: .viewCollection, source: .family) == "ablautGroup")
+    #expect(VerbCollection.ablautGroup("singen").signalValue(for: .viewCollection, source: .family) == "ablaut-singen")
     #expect(VerbCollection.modals.signalValue(for: .startQuiz, source: .custom) == "modals")
     #expect(VerbCollection.sein.signalValue(for: .tapShareCollection, source: .list) == "sein")
     #expect(VerbCollection.top100.signalValue(for: .viewCollection, source: .family) == "top100")
@@ -177,6 +178,22 @@ struct VerbCollectionTests {
           #expect(!parameters.values.contains { $0.contains(verb) }, "\(verb) by \(route): \(name) \(parameters)")
         }
       }
+    }
+  }
+
+  /// A view names a group of several verbs, as the browse plan decided, but a group of one only as
+  /// a group, since its key is its verb.
+  @Test(arguments: [AnalyticsSource.family, .sharedLink, .deeplink])
+  func noViewOfAOneVerbGroupNamesItsVerb(source: AnalyticsSource) throws {
+    let groups = AblautGroupInfo.allGroups.filter { $0.verbs.count == 1 }
+    #expect(groups.count == 18)
+    let spy = Current.analytics as! AnalyticsSpy
+    for group in groups {
+      let verb = try #require(group.verbs.first).infinitiv
+      VerbCollection.ablautGroup(group.exemplar).signalView(source: source)
+      let parameters = try #require(spy.signalParameters.last)
+      #expect(parameters[ParameterKey.collection.rawValue] == "ablautGroup", "\(verb)")
+      #expect(!parameters.values.contains { $0.contains(verb) }, "\(verb): \(parameters)")
     }
   }
 

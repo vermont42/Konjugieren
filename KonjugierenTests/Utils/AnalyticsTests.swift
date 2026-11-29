@@ -42,7 +42,8 @@ struct AnalyticsTests {
       ParameterKey.source.rawValue: "custom"
     ]).isEmpty)
     #expect(AnalyticsAllowList.violations(name: .completeQuiz, parameters: [ParameterKey.questionCount.rawValue: "20"]).isEmpty)
-    #expect(AnalyticsAllowList.violations(name: .viewCollection, parameters: [ParameterKey.collection.rawValue: "ablaut-bitten"]).isEmpty)
+    #expect(AnalyticsAllowList.violations(name: .viewCollection, parameters: [ParameterKey.collection.rawValue: "ablaut-singen"]).isEmpty)
+    #expect(AnalyticsAllowList.violations(name: .viewCollection, parameters: [ParameterKey.collection.rawValue: "ablautGroup"]).isEmpty)
   }
 
   @Test func theAllowListRefusesAKeyAValueAndAVerb() {
@@ -50,6 +51,7 @@ struct AnalyticsTests {
     #expect(AnalyticsAllowList.violations(name: .viewMastery, parameters: [ParameterKey.source.rawValue: "tab"]) == ["viewMastery may not carry source"])
     #expect(AnalyticsAllowList.violations(name: .startQuiz, parameters: [ParameterKey.collection.rawValue: "ablaut-bitten"]) == ["startQuiz's collection may not be ablaut-bitten"])
     #expect(AnalyticsAllowList.violations(name: .tapShareCollection, parameters: [ParameterKey.collection.rawValue: "ablaut-bitten"]).count == 1)
+    #expect(AnalyticsAllowList.violations(name: .viewCollection, parameters: [ParameterKey.collection.rawValue: "ablaut-bitten"]) == ["viewCollection's collection may not be ablaut-bitten"])
     #expect(AnalyticsAllowList.violations(name: .startQuiz, parameters: [ParameterKey.level.rawValue: "expert"]).count == 1)
     #expect(AnalyticsAllowList.violations(name: .completeQuiz, parameters: [ParameterKey.questionCount.rawValue: "-1"]).count == 1)
     #expect(AnalyticsAllowList.violations(name: .completeQuiz, parameters: [ParameterKey.questionCount.rawValue: "²"]).count == 1)

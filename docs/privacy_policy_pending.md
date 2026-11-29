@@ -1071,6 +1071,17 @@ answer. It says that a link under a correction was followed, as `mistakes` says 
 was begun: a surface, not a count of answers. Nothing is sent for the example sentence that only
 a right answer's row offers (see the Sentences section above), and the two rulings stand side by side.
 
+**Two more surfaces, and a review's one completion (Josh, 2026-11-27; recorded 2026-11-29).**
+The pedagogy fix plan's review found two sources of the same kind that were never put to Josh.
+The Speed Round's row is a button only once five conjugations are mastered, so `speedRound` says
+that at least five are, and an ablaut group's Mixed button appears only once another group is
+known, so `ablautMixed` says that one is. Josh ruled both surfaces, as `mistakes` and
+`quizCorrection` are, and both stay (D14). The same review found that a Review or My Mistakes
+session's second `completeQuiz` said that more than ten items were due or missed, since Ten More is
+offered only while some remain. Such a session now reports its completion once, at its first
+round, and a later round's quit and abandonment send nothing either (D14, extended 2026-11-29; see
+the section on an ablaut group named only as one, below).
+
 ## A quiz begun from a link (2026-11-24)
 
 No new signal or parameter. A `konjugieren://quiz/daily` or `konjugieren://quiz/challenge` link
@@ -1244,7 +1255,7 @@ of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) answers Josh's D14 of
   round sends no `completeQuiz`, no `quitQuiz` if it is quit, and no `abandonQuiz` if the app is
   left during it (Josh, 2026-11-27, and for the quit and the abandonment 2026-11-29).
 - **`speedRound` and `ablautMixed` are surfaces**, as `mistakes` and `quizCorrection` are (Josh,
-  2026-11-27), and stay. Phase 10 records the ruling in the audit section.
+  2026-11-27), and stay. The audit section above records the ruling (Phase 10).
 
 These lines change one phrase of the taps bullet as last given, and replace the first quiz bullet
 as the section on shorter rounds gives it and the sentence about counts as the Speed Round section
@@ -1289,4 +1300,129 @@ Der Satz über die Anzahl der Fragen lautet nun:
 
 ```
 Eine Wiederholung Ihrer anstehenden Fragen oder Ihrer Fehler und eine „Blitzrunde“ melden weder, wie viele Fragen sie gestellt haben, noch, wie weit Sie gekommen sind, und eine Wiederholung meldet nur ihre erste Runde, nicht aber, ob Sie eine spätere abgeschlossen, abgebrochen oder verlassen haben, denn all das verriete, wie viele Antworten Sie verfehlt hatten oder wie schnell Sie geantwortet haben.
+```
+
+## What a tap says, what the device keeps, and a quiz's choice (2026-11-29)
+
+No new signal, key, or value. Phase 10 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md)
+corrects lines staged above that the code had made untrue, and gives five of them whole, so that
+release day splices one version of each rather than a chain of phrase changes. Each replaces every
+version above it.
+
+- **The paragraph after the list** (P5). The lookup section's version says that a screen visit or a
+  tap carries nothing but the details about verb pages and searches, and that nothing on the screen
+  is sent. Later sections add details to taps that concern neither: whether a verb was starred,
+  which collection was shared, how a practice set was shared, whether the reminder was turned on,
+  and a shared challenge's level. A collection's name, a level, and a star are on the screen. The
+  paragraph now points at the details listed, and keeps only the promise about what is typed. The
+  lookup section's version also dropped the published sentence about the tutor's messages, which
+  is still true, so it returns.
+- **The taps bullet**, whole. `tapViewLeaderboard` and `tapViewAchievements` carry `source` `tab`
+  from the Quiz tab and nothing from Settings, which no line said; the practice-hub section judged
+  the bullet's wording enough, but with the paragraph above it must be listed. The bullet also
+  loses the "and" before sharing a collection, which a phrase-by-phrase splice would have left in
+  the middle of the list.
+- **The first quiz bullet**, whole (P7). Its custom quiz said "(not which)", untrue since a custom
+  quiz over the modal verbs sends `collection` `modals`, and its practice set said nothing of
+  `customChoice` or `collection`, which a practice set's `startQuiz` sends as a custom quiz's does.
+  Both now share one sentence after the list, which says what Josh's D14 made true: the modal verbs
+  and the verbs with sein by name, an ablaut group only as one, and nothing else of the choice. (A
+  custom quiz offers the frequency bands, not the `top100` collection, so only those two lists can
+  be named.) The lifecycle list gains closing the app during a quiz, which `abandonQuiz` reports
+  with the quiz's `source` and which only the level and progress bullets named.
+- **The practice-record paragraph**, whole (P6). It names two things the device keeps and it did
+  not: the wrong answers kept for the tutor (`QuizErrorHistory`, the 200 most recent, each with the
+  verb, what was typed, and the right answer), and the key conjugations that opening a strong
+  verb's page puts into the record (`PracticeStore.recordLookup`). Reset Practice erases both. The
+  review card's dismissal day, which the Mastery-links section asked this phase to weigh, stays
+  out: it is a date, not practice, it is never sent, and these paragraphs have never listed what
+  the device keeps for the interface's sake, such as the settings or a custom quiz's choice.
+- **The collection bullet**, whole. `viewCollection` named every ablaut group by its key, `ablaut-`
+  and its exemplar, as the browse plan decided, and for eighteen groups the exemplar is the group's
+  only verb. Every line was literally true, since the paragraph after the list speaks of a verb's
+  page and this bullet said "an ablaut group", but a reader would not guess that the group's name
+  was a verb. Josh left the call to the session (2026-11-29), which stopped the signal rather than
+  explain it: a group of one verb is now viewed as `ablautGroup`, as a quiz or a share names any
+  group, and a group of several keeps its key. The bullet says so.
+- **Handoff**, a new paragraph (P6). While a verb page is on screen, one opened from a correction
+  included, `VerbView` offers it through Handoff with the infinitive in `userInfo`. That predates
+  the pedagogy work and goes only to the learner's own devices, but the policy never said so.
+
+The sentence about counts, the section 6 sentence, and the paragraph about the list kept on the
+device stand as last given above. So does the practice-set bullet.
+
+### English
+
+The paragraph after the list now reads:
+
+```
+A screen visit or a tap is recorded only as having happened, apart from the details listed above. Nothing you type is sent with any event. That you sent the tutor a message is recorded; the message itself is not. That you searched is recorded, with the rough counts above; what you typed is not. That you opened a verb's page is recorded; which verb is not.
+```
+
+The bullet about taps in section 2 now reads:
+
+```
+- Taps on a few buttons: playing the game, rating or reviewing the app, showing the introduction, viewing the leaderboard or the achievements, and whether from the quiz screen or from Settings, sending a message to the tutor, asking for an error to be explained, deleting the chat history, opening a conjugationgroup's article from a verb's page, sharing a verb's page, starring a verb or removing its star, testing yourself on a verb from its page, revealing the conjugations on a review card, sharing a collection, with which of the three fixed lists it is (the 100 most frequent verbs, the modal verbs, or the verbs with sein), or only that it is an ablaut group, never which, sharing a practice set, as a link or a QR code, and whether it holds conjugationgroups, verbs, or both (not which), keeping a shared practice set as your own quiz, resetting your practice record, turning the daily reminder on or off, and whether you allowed notifications, and sharing the result of a daily challenge, and at which level
+```
+
+The bullet about collections, which follows the one about review cards, now reads:
+
+```
+- Which collection of verbs you opened, such as the modal verbs or an ablaut group of several verbs (a group of one verb is recorded only as an ablaut group), and whether you opened it in the app, from a shared link, or from another link
+```
+
+The first quiz bullet in section 2 now reads:
+
+```
+- Quiz lifecycle events (starting, quitting, completing a round of questions, closing the app during a quiz, and how many questions its rounds have asked), and where the quiz was begun: the quiz screen, your own verbs, a verb's page, a collection, and which of the three fixed lists it was, or only that it was an ablaut group, never which, a quiz you put together, a practice set someone shared with you, and whether it came as a link or a QR code, a review of your due questions or of your mistakes, the Verb Essentials exercise, the practice of an ablaut group, alone or mixed (not which group), the Name the Conjugation exercise, the Sentences exercise, the Speed Round, the daily session, and whether you began it from its reminder, the daily challenge, and whether you began it from the quiz screen, from a link someone shared with you, or from the quiz widget, or a link from outside the app. For a quiz you put together or a practice set, whether it holds conjugationgroups, verbs, or both, but not which, except that the modal verbs and the verbs with sein are named as such, and an ablaut group only as one. When you finish a daily session, roughly how many days in a row you have finished one (1, 2 to 6, 7 to 29, or 30 or more)
+```
+
+The practice-record paragraph now reads:
+
+```
+The app also keeps a practice record: which conjugations you have practiced in quizzes and on review cards, whether your last answer to each was right, when each is due for review, the results of your last quiz, your best Speed Round, your best score at each quiz level, and the days on which you finished a daily session, so that it can show review cards, bring back what you missed, show how your last quiz went, show which conjugations you have mastered, show your bests, and show your streak. Opening the page of a strong verb, such as singen, puts its key conjugations into the record too, so that review cards can offer them. The record also holds your most recent wrong answers, up to 200, each with its verb, what you typed, and the right answer, so that the tutor can suggest what to practice; the tutor runs on your device. The record stays on your device and is never sent. Reset Practice in Settings erases it. The daily reminder, if you turn it on, is scheduled on your device, which writes what it says from the record; nothing about it is sent. The results of the daily challenges you took lately, counted from your first answer, are kept on your device too, so that the app can show today's and let you share it, and are never sent unless you share them yourself.
+```
+
+A new paragraph follows it:
+
+```
+While a verb's page is open, the app offers it through Handoff to your other Apple devices signed in to the same Apple Account, so that you can open the same page there. Handoff, which Apple provides, passes the verb's name only between your own devices; the app sends it nowhere else.
+```
+
+### German
+
+Der Absatz nach der Liste lautet nun:
+
+```
+Ein Bildschirmbesuch oder ein Antippen wird nur als Ereignis erfasst, abgesehen von den oben genannten Angaben. Nichts, was Sie eingeben, wird mit einem Ereignis gesendet. Erfasst wird, dass Sie dem Tutor eine Nachricht gesendet haben, nicht aber die Nachricht selbst. Erfasst wird, dass Sie gesucht haben, mit den oben genannten groben Zahlen, nicht aber, was Sie eingegeben haben. Erfasst wird, dass Sie die Seite eines Verbs geöffnet haben, nicht aber, welches Verb.
+```
+
+Der Punkt über das Antippen in Abschnitt 2 lautet nun:
+
+```
+- Das Antippen einiger Schaltflächen: das Spiel starten, die App bewerten oder rezensieren, die Einführung anzeigen, die Bestenliste oder die Erfolge ansehen, samt der Angabe, ob auf dem Quiz-Bildschirm oder in den Einstellungen, dem Tutor eine Nachricht senden, einen Fehler erklären lassen, den Chatverlauf löschen, den Artikel über eine Conjugationgroup von der Seite eines Verbs aus öffnen, die Seite eines Verbs teilen, ein Verb mit einem Stern markieren oder den Stern entfernen, sich auf der Seite eines Verbs zu diesem Verb abfragen lassen, die Konjugationen auf einer Wiederholungskarte aufdecken, eine Sammlung teilen, samt der Angabe, welche der drei festen Listen es ist (die 100 häufigsten Verben, die Modalverben oder die Verben mit sein), oder nur, dass es eine Ablautgruppe ist, nie aber, welche, ein Übungsset als Link oder QR-Code teilen, samt der Angabe, ob es Conjugationgroups, Verben oder beides enthält (nicht aber, welche), ein geteiltes Übungsset als eigenes Quiz behalten, den Übungsstand zurücksetzen, die tägliche Erinnerung ein- oder ausschalten, samt der Angabe, ob Sie Mitteilungen erlaubt haben, und das Ergebnis einer täglichen Herausforderung teilen, samt der Angabe, auf welcher Stufe
+```
+
+Der Punkt über Sammlungen, der dem über Wiederholungskarten folgt, lautet nun:
+
+```
+- Welche Sammlung von Verben Sie geöffnet haben, etwa die Modalverben oder eine Ablautgruppe mit mehreren Verben (eine Gruppe mit nur einem Verb wird nur als Ablautgruppe erfasst), und ob Sie sie in der App, über einen geteilten Link oder über einen anderen Link geöffnet haben
+```
+
+Der erste Punkt über das Quiz in Abschnitt 2 lautet nun:
+
+```
+- Quiz-Lebenszyklus-Ereignisse (Starten, Abbrechen, Abschließen einer Fragerunde, Schließen der App während eines Quiz und wie viele Fragen seine Runden gestellt haben) und wo das Quiz begonnen wurde: auf dem Quiz-Bildschirm, mit Ihren eigenen Verben, auf der Seite eines Verbs, in einer Sammlung, samt der Angabe, welche der drei festen Listen es war, oder nur, dass es eine Ablautgruppe war, nie aber, welche, in einem selbst zusammengestellten Quiz, in einem Übungsset, das jemand mit Ihnen geteilt hat, samt der Angabe, ob es als Link oder als QR-Code kam, bei der Wiederholung Ihrer anstehenden Fragen oder Ihrer Fehler, in der Übung „Verb-Grundlagen“, in der Übung einer Ablautgruppe, allein oder gemischt (nicht aber, welcher Gruppe), in der Übung „Konjugationen bestimmen“, in der Übung „Lückensätze“, in der „Blitzrunde“, in der täglichen Übung, samt der Angabe, ob Sie diese über ihre Erinnerung begonnen haben, in der täglichen Herausforderung, samt der Angabe, ob Sie diese auf dem Quiz-Bildschirm, über einen Link, den jemand mit Ihnen geteilt hat, oder über das Quiz-Widget begonnen haben, oder über einen Link von außerhalb der App. Bei einem selbst zusammengestellten Quiz oder einem Übungsset, ob es Conjugationgroups, Verben oder beides enthält, nicht aber, welche; nur die Modalverben und die Verben mit sein werden als solche genannt, eine Ablautgruppe nur als Ablautgruppe. Wenn Sie eine tägliche Übung abschließen, ungefähr, an wie vielen Tagen in Folge Sie eine abgeschlossen haben (1, 2 bis 6, 7 bis 29 oder 30 und mehr)
+```
+
+Der Absatz über den Übungsstand lautet nun:
+
+```
+Die App führt außerdem einen Übungsstand: welche Konjugationen Sie im Quiz und auf Wiederholungskarten geübt haben, ob Ihre letzte Antwort darauf richtig war, wann jede wieder zur Wiederholung ansteht, das Ergebnis Ihres letzten Quiz, Ihren Bestwert in der „Blitzrunde“, Ihren Bestwert auf jeder Quizstufe und die Tage, an denen Sie eine tägliche Übung abgeschlossen haben, damit sie Wiederholungskarten zeigen, Verfehltes wiederholen, zeigen kann, wie Ihr letztes Quiz lief, welche Konjugationen Sie beherrschen, was Ihre Bestwerte sind und wie lang Ihre Serie ist. Wenn Sie die Seite eines starken Verbs wie singen öffnen, kommen auch seine wichtigsten Konjugationen in den Übungsstand, damit Wiederholungskarten sie anbieten können. Der Übungsstand enthält außerdem Ihre letzten falschen Antworten, bis zu 200, jeweils mit dem Verb, Ihrer Eingabe und der richtigen Antwort, damit der Tutor Ihnen vorschlagen kann, was Sie üben sollten; der Tutor läuft auf Ihrem Gerät. Der Übungsstand bleibt auf Ihrem Gerät und wird nie gesendet. „Übungsstand zurücksetzen“ in den Einstellungen löscht ihn. Die tägliche Erinnerung wird, wenn Sie sie einschalten, auf Ihrem Gerät geplant, das ihren Text aus dem Übungsstand schreibt; nichts davon wird gesendet. Die Ergebnisse der täglichen Herausforderungen, die Sie zuletzt angenommen haben, gezählt ab Ihrer ersten Antwort, bleiben ebenfalls auf Ihrem Gerät, damit die App das heutige zeigen und Sie es teilen können, und werden nie gesendet, es sei denn, Sie teilen sie selbst.
+```
+
+Ein neuer Absatz folgt:
+
+```
+Solange die Seite eines Verbs geöffnet ist, bietet die App sie über Handoff Ihren anderen Apple-Geräten an, die mit demselben Apple Account angemeldet sind, damit Sie dieselbe Seite dort öffnen können. Handoff, ein Dienst von Apple, gibt den Namen des Verbs nur zwischen Ihren eigenen Geräten weiter; die App sendet ihn sonst nirgendwohin.
 ```

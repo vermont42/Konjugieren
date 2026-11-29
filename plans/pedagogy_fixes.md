@@ -33,7 +33,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 7 | Done | 2026-11-29 | `05b24be` | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
 | 8 | Done | 2026-11-29 | `ef881d8` | L15, L17, C1, C2, C3 | D13 |
 | 9 | Done | 2026-11-29 | `89d9ebe` | P1, P2, P3, P4, P8 (its first step), P10 | D14, extended by Josh on 2026-11-29 to a later round's quit and abandonment |
-| 10 | Not started | | | P5, P6, P7, G1, G2, G3 | None; Josh reads the staged text |
+| 10 | Awaiting Josh | 2026-11-29 | | P5, P6, P7, G1 (already done by Phases 6 and 7), G2, G3; and `viewCollection`'s one-verb groups, which the audit raised | None; Josh reads the staged text, and left `viewCollection` to the session (2026-11-29) |
 | 11 | Not started | | | C4, C5, C8, C9, L18 | D15 |
 | 12 | Not started | | | S1, S3, S6, S8 | None |
 | 13 | Not started | | | S2, S7, S5 (the rest) | None |
@@ -799,7 +799,8 @@ for one signal and one source. See [D14](#d14).
 **Fixed on `main` (2026-11-29, Phase 9).** `VerbCollection.signalValue(for:source:)` is the one
 place a signal reads a collection: `startQuiz` and `tapShareCollection` send `ablautGroup` for any
 ablaut group, and `top100`, `modals`, and `sein` keep their keys. `viewCollection` still names the
-group outside a correction, as the phase said. A test starts a quiz over each one-verb group by
+group outside a correction, as the phase said, but since Phase 10 (2026-11-29) only a group of
+several verbs. A test starts a quiz over each one-verb group by
 four routes (a custom quiz, a practice set, the group's own quiz, and its practice alone) and
 finds the verb in no parameter of any signal.
 
@@ -868,6 +869,12 @@ level, and a star are on the screen. On release day this paragraph would be past
 **Fix.** Restage it: "…recorded only as having happened, apart from the details listed above.
 Nothing you type is sent with any event." Both languages.
 
+**Fixed on `main` (2026-11-29, Phase 10), as suggested,** in a new last section of the pending file.
+The lookup section's version had also dropped the published sentence about the tutor's messages,
+which returns. Pointing at "the details listed above" made one omission matter: the hub's
+`tapViewLeaderboard` and `tapViewAchievements` carry `source` `tab`, which no line listed, so the
+taps bullet now says whether they were opened from the quiz screen or from Settings.
+
 <a id="p6"></a>
 ### P6. The staged paragraph about the practice record omits what it keeps (Read, Low)
 
@@ -885,6 +892,12 @@ included, is offered to the learner's own devices. That predates this work.
 
 **Fix.** A sentence for each, in both languages, for Josh to read.
 
+**Fixed on `main` (2026-11-29, Phase 10), as suggested.** The practice-record paragraph, staged whole,
+gains a sentence for the key conjugations a strong verb's page enters, and one for the 200 most
+recent wrong answers kept for the tutor, which runs on the device. Handoff gets a paragraph of its
+own. The review card's dismissal day, which Phase 4 asked this phase to weigh, stays out, since
+the paragraphs have never listed what the device keeps for the interface's sake.
+
 <a id="p7"></a>
 ### P7. "(Not which)" is untrue of a collection (Reviewer, Low)
 
@@ -893,6 +906,13 @@ chosen, "(not which)" (`docs/privacy_policy_pending.md:414`, `:428`, `:444`, and
 A custom quiz or practice set over the modals sends `collection: modals`, which
 `PracticeSetTests.startQuizNamesTheLinkAndTheSetsLevel` pins. The developer's note at `:404`
 admits it, and the published bullet does not. The fix follows [P1](#p1)'s answer.
+
+**Fixed on `main` (2026-11-29, Phase 10).** The first quiz bullet, staged whole, gives a custom quiz
+and a practice set one sentence: whether it holds conjugationgroups, verbs, or both, not which,
+but the modal verbs and the verbs with sein by name and an ablaut group only as one. The practice
+set's clause had said nothing of `customChoice` or `collection`, which its `startQuiz` sends too.
+The taps bullet's "(not which)" for sharing a practice set is true, since `tapSharePracticeSet`
+carries no collection, and stays.
 
 <a id="p8"></a>
 ### P8. Decision 5 is held by vigilance, not by construction (Read, Medium)
@@ -959,6 +979,9 @@ could read the comment as permission. Delete the word.
 `docs/pedagogy_research.md:756-759` on the mix ([L11](#l11)) and `:1041-1046` on the challenge
 ([L13](#l13)). The phase notes are accurate, and the report is what a reader meets first.
 
+**Already fixed on `main` by Phases 6 and 7** (`27e4343`, `05b24be`), each of which qualified its
+paragraph of the report. Phase 10 checked both and changed nothing.
+
 <a id="g2"></a>
 ### G2. `feature_architecture.md` § Analytics says things the code does not do (Read, Low)
 
@@ -971,6 +994,13 @@ could read the comment as permission. Delete the word.
 - `:1865`: `abandonQuiz`'s `questionNumber` is also absent for the Speed Round and a mixed ablaut
   round.
 
+**Fixed on `main` (2026-11-29), in Phases 9 and 10.** Phase 9 settled the practice sets'
+`collection` and the third row's key. Phase 10 qualified "No signal carries a verb" with
+`viewCollection`'s ablaut keys, made the second row say the key names the collection the learner
+opened, added the Speed Round to the modes that send no counts with the reason, gave
+`questionCount` its `3`, `5`, and `15`, and gave `abandonQuiz`'s `questionNumber` all four
+exceptions.
+
 <a id="g3"></a>
 ### G3. `docs/release.md` lacks the Camera's QR check (Run, Low)
 
@@ -978,6 +1008,9 @@ The plan left Josh one task on a real phone: whether the Camera app offers to op
 `konjugieren://` code (Phase 10's note, and "Tasks for Josh Outside the Code"). A search of
 `docs/release.md` for "QR" and "camera" finds nothing. A development build suffices, so it need
 not wait for the release.
+
+**Fixed on `main` (2026-11-29, Phase 10).** `docs/release.md` gains "What a Development Build Can
+Settle Now", whose one item walks through the check and says where to record the result.
 
 <a id="g4"></a>
 ### G4. Three comments and one string say what the code does not (Read, Low)
@@ -1484,7 +1517,9 @@ leaving the app during one counts as quitting it.
 `startQuiz` and `tapShareCollection`. It was not asked of `viewCollection`, which keeps an
 ablaut group's key outside a correction, as the browse plan decided. **Extended (Josh,
 2026-11-29):** the second answer covers a later round's `quitQuiz` and `abandonQuiz` too, which
-say as much as its `completeQuiz`.
+say as much as its `completeQuiz`. **And for a view (2026-11-29, Phase 10):** Josh left
+`viewCollection`'s one-verb groups to the session's judgment, and the session applied (b) there:
+a view of a group of one verb sends `ablautGroup`, and a group of several keeps its key.
 
 <a id="d15"></a>
 **D15. Two rulings on a shared practice set.** ([C8](#c8), [C9](#c9))
@@ -2478,6 +2513,80 @@ before the commit.
 reports 0 problems.
 
 **How it differed:**
+
+- **Prose, and one change of code that the phase did not plan.** It began as prose only. Its
+  audit raised `viewCollection`'s one-verb groups (the last bullet below), Josh left the call to
+  the session (2026-11-29), and the session changed the signal. `VerbCollection.signalValue` now
+  sends `ablautGroup` for a view of any of the eighteen groups that hold one verb
+  (`VerbCollection.oneVerbAblautExemplars`), and a group of several verbs keeps its key. The allow-list
+  admits `ablautGroup` for `viewCollection` and refuses a one-verb group's key there.
+  `noViewOfAOneVerbGroupNamesItsVerb`, parameterized over `family`, `sharedLink`, and `deeplink`,
+  failed all three cases against the old code with 105 issues, one per group and case, and passes
+  now. `aQuizOrAShareNamesAnAblautGroupOnlyAsOne` and the two allow-list tests changed to match.
+- **The full run** passed with 1,163 tests in 115 suites, in English (serial), with one known issue,
+  the bridge test's deliberate violation. SwiftLint: 0 violations. `check_docs.py`: 0 problems, with
+  README's count raised to 1,163. Not launched on a device: nothing a learner sees changed.
+- **Five lines staged whole.** The pending file's new last section gives the paragraph after the
+  list, the taps bullet, the collection bullet, the first quiz bullet, and the practice-record
+  paragraph in full, in both languages, each replacing every earlier version. The taps bullet had reached its form through
+  six phrase changes, and splicing them in order would have left "and sharing a collection" in the
+  middle of the list. Josh has the whole of each to read in one place, and release day has one
+  version to paste.
+- **The audit found a gap the plan did not name.** `tapViewLeaderboard` and `tapViewAchievements`
+  carry `source` `tab` from the hub. The practice-hub section judged "viewing the leaderboard" enough,
+  which held while the paragraph after the list said only that nothing on the screen is sent. Once
+  P5's version says a tap carries nothing "apart from the details listed above", the detail must be
+  listed, and the taps bullet now says "and whether from the quiz screen or from Settings".
+- **Two more small gaps, closed in the same bullets.** A practice set's quiz clause had never said
+  that its `startQuiz` carries `customChoice` and `collection`, as a custom quiz's does. The
+  lifecycle list did not name closing the app during a quiz, the `abandonQuiz` that carries the
+  quiz's `source`. Only the level and progress bullets named it.
+- **The tutor sentence returns.** The lookup section of 2026-11-12 restaged the paragraph after the
+  list without the published "That you sent the tutor a message is recorded; the message itself is
+  not." Nothing made it untrue, so P5's version keeps it.
+- **G1 was already done.** Phases 6 and 7 each qualified their paragraph of
+  `pedagogy_research.md`.
+- **The audit, at `cc84f66`.** Every signal in `AnalyticsName`, each key and value it can carry
+  (from `AnalyticsAllowList` and the call sites), and the staged or published line that covers it.
+  Every line named has its English and its German. "Phase 10" means the pending file's last
+  section. "Published" means `docs/privacy_policy.txt`, whose German half mirrors its English.
+
+| Signal | Keys and values | Line |
+|---|---|---|
+| `viewVerbBrowseView`, `viewFamilyBrowseView`, `viewFamilyDetailView`, `viewInfoBrowseView`, `viewInfoView`, `viewQuizView`, `viewSettingsView`, `viewTutorView`, `viewMastery` | None | Screens bullet (Mastery section); paragraph after the list (Phase 10) |
+| `viewVerbView` | `source`: `browse`, `control`, `deeplink`, `family`, `handoff`, `infoLink`, `list`, `lookup`, `mastery`, `myVerbs`, `quizCorrection`, `recent`, `related`, `resume`, `reviewCard`, `search`, `searchGuess`, `shortcut`, `spotlight`, `widget` | "How you reached a verb's page", which gives examples (lookup section); "which verb is not" (Phase 10) |
+| `leaveVerbView` | `deepestSection`: `header`, `simple`, `compound`, `etymology`, `example`, `related`; `dwell`: `0-5s`, `5-15s`, `15-60s`, `60s+` | Scroll bullet (Related Verbs card section) |
+| `finishSearch` | `source`: `tab`, `control`, `quickAction`, `lookup`, `deeplink`; `outcome`: `opened`, `abandoned`, `noResult`; `matchKind`: thirteen kinds; `queryLength`: `1-2`, `3-5`, `6-9`, `10+`; `resultCount`: `0`, `1`, `2-10`, `11+`; `resultPosition`: `1`, `2-5`, `6+`, `none` | Search bullet (lookup section) |
+| `tapConjugationgroupArticle`, `tapShareVerb`, `tapTestVerb`, `tapRevealReviewCard`, `tapKeepPracticeSet`, `tapResetPractice` | None | Taps bullet (Phase 10) |
+| `tapPlayGame`, `tapRateOrReview`, `tapShowOnboarding`, `tapSendTutorMessage`, `tapExplainError`, `tapDeleteChatHistory` | None | Taps bullet (Phase 10), as published; the tutor's message (Phase 10's paragraph) |
+| `tapStarVerb` | `starred`: `true`, `false` | Taps bullet: "starring a verb or removing its star" |
+| `tapViewLeaderboard`, `tapViewAchievements` | `source`: `tab`, or none from Settings | Taps bullet: "and whether from the quiz screen or from Settings" (new) |
+| `tapShareCollection` | `collection`: `top100`, `modals`, `sein`, `ablautGroup`, or none beneath a correction | Taps bullet: "which of the three fixed lists … never which" |
+| `tapSharePracticeSet` | `method`: `link`, `qrCode`; `customChoice`: `conjugationgroups`, `verbs`, `both` | Taps bullet: "as a link or a QR code, and whether it holds … (not which)" |
+| `tapDailyReminder` | `enabled`: `true`, `false`, `denied` | Taps bullet: "turning the daily reminder on or off, and whether you allowed notifications" |
+| `tapShareChallenge` | `level`: `beginner`, `elementary`, `intermediate`, `advanced` | Taps bullet: "and at which level" |
+| `viewReviewCard` | None | Review-card bullet (review card section) |
+| `viewCollection` | `collection`: `top100`, `modals`, `sein`, `ablaut-` and the exemplar of a group of several verbs, or `ablautGroup` for a group of one; none from a correction; `source`: `family`, `sharedLink`, `deeplink`, `quizCorrection` | Collection bullet (Phase 10): "an ablaut group of several verbs (a group of one verb is recorded only as an ablaut group) … in the app, from a shared link, or from another link" |
+| `viewPracticeSet` | `source`: `sharedLink`, `qrCode`, `deeplink`; `outcome`: `opened`, `invalid` | Practice-set bullet (Practice sets section) |
+| `startQuiz` | `source`: `tab`, `myVerbs`, `verbPage`, `list`, `custom`, `sharedLink`, `qrCode`, `review`, `mistakes`, `verbEssentials`, `ablautAlone`, `ablautMixed`, `recognition`, `sentences`, `speedRound`, `daily`, `reminder`, `challenge`, `challengeLink`, `challengeWidget`, `deeplink`; `level`; `collection`: `top100`, `modals`, `sein`, `ablautGroup`; `customChoice`: `conjugationgroups`, `verbs`, `both` | First quiz bullet (Phase 10); level bullet (Ten-question rounds section) |
+| `quitQuiz` | `source`; `level`; `duration`: `0-3s`, `3-15s`, `15-40s`, `40s-2m`, `2m+`; `questionNumber`, except for `review`, `mistakes`, `ablautMixed`, and `speedRound`. None from a Review's or My Mistakes' later round | First quiz bullet; level bullet; progress bullet (Ten-question rounds section); sentence about counts (Phase 9's section) |
+| `completeQuiz` | `source`; `level`; `questionCount`, with the same four exceptions; `streak`: `1`, `2-6`, `7-29`, `30+`, for a daily session. None from a later round, as for `quitQuiz` | First quiz bullet: "how many questions its rounds have asked" and the streak sentence; level bullet; sentence about counts |
+| `abandonQuiz` | `source`; `level`; `questionNumber`, with the same four exceptions. None from a later round | First quiz bullet: "closing the app during a quiz" (new); level bullet; progress bullet; sentence about counts |
+| `startGame`, `completeWave`, `loseGame` | None | Game bullet (published) |
+
+- **Not covered by a line, and not untrue.** A mixed ablaut round sends no counts, and the sentence
+  about counts names only a review and the Speed Round. The sentence explains a withholding rather
+  than promising one, so the gap claims nothing false. It is left as it stands.
+- **`viewCollection` and a one-verb group, asked and settled.** As Phase 9 noted and the plan said
+  not to change unasked, `viewCollection` sent `ablaut-bitten` when bitten's group was expanded on
+  the Ablaut page. The collection bullet covered it ("an ablaut group"), and the paragraph after
+  the list's "which verb is not" concerns a verb's page, not a group's, so every line was literally
+  true. But a reader would not guess that the group's name is its only verb. Asked whether to
+  explain it in the policy or stop it in the code, Josh said to use judgment (2026-11-29). The
+  session stopped it, for three reasons. Decision 5 says no signal carries a verb, without an
+  exception for a view. The browse plan's reason for the key, seeing which patterns are browsed,
+  holds for a group of several verbs and means nothing for a group of one, which is a single verb's
+  page by another route. And a policy sentence that explains a leak is weaker than no leak.
 
 ## Phase 11: Sharing, Recognition, and the Record's Safety
 

@@ -158,17 +158,22 @@ enum VerbCollection: Hashable, Identifiable {
 
   static let ablautGroupSignalValue = "ablautGroup"
 
+  /// The groups whose key is their only verb's infinitive.
+  static let oneVerbAblautExemplars = Set(AblautGroupInfo.allGroups.filter { $0.verbCount == 1 }.map(\.exemplar))
+
   /// What a signal's `collection` parameter says of this collection, or nil for nothing. Eighteen
   /// ablaut groups hold one verb, so a group's key can be a verb. A quiz or a share names a group
-  /// only as one (Josh, 2026-11-27). A view names it, as the browse plan decided, but not after a
-  /// correction, which appears only after a wrong answer and would say which verb was missed.
+  /// only as one (Josh, 2026-11-27). A view names a group of several verbs, as the browse plan
+  /// decided, but a group of one only as a group, since no signal carries a verb (2026-11-29). No
+  /// view names a group after a correction, which appears only after a wrong answer and would say
+  /// which verb was missed.
   func signalValue(for name: AnalyticsName, source: AnalyticsSource) -> String? {
     guard source != .quizCorrection else {
       return nil
     }
     switch self {
-    case .ablautGroup:
-      return name == .viewCollection ? key : Self.ablautGroupSignalValue
+    case .ablautGroup(let exemplar):
+      return name == .viewCollection && !Self.oneVerbAblautExemplars.contains(exemplar) ? key : Self.ablautGroupSignalValue
     case .modals, .sein, .top100:
       return key
     }

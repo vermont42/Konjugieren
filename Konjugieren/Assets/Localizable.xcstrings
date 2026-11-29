@@ -3518,6 +3518,23 @@
         }
       }
     },
+    "CustomQuiz.asksNothing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keines dieser Verben hat im Deutschen Konjugationen in diesen Conjugationgroups, also gibt es nichts abzufragen. Die Modalverben etwa haben keinen Imperativ."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of these verbs has a conjugation in these conjugationgroups in German, so there is nothing to ask. The modal verbs, for instance, have no Imperativ."
+          }
+        }
+      }
+    },
     "CustomQuiz.band %@" : {
       "extractionState" : "manual",
       "localizations" : {

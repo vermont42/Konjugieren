@@ -87,7 +87,11 @@ extension QuizDraw {
           return indices.isEmpty ? nil : (verb, indices)
         }
         weakVerbs = candidates
-        guard let match = candidates.randomElement(using: &generator),
+        let fitting = candidates.compactMap { candidate -> (verb: Verb, readingIndices: [Int])? in
+          let indices = candidate.readingIndices.filter { candidate.verb.reading(at: $0)?.has(cell) ?? false }
+          return indices.isEmpty ? nil : (candidate.verb, indices)
+        }
+        guard let match = fitting.randomElement(using: &generator),
               let readingIndex = match.readingIndices.randomElement(using: &generator) else {
           return nil
         }
@@ -113,12 +117,13 @@ extension QuizDraw {
   }
 
   /// The cells a mastered key conjugation can ask: its own, and every cell of the level's
-  /// conjugationgroups built on the same stem that the level asks of this verb.
+  /// conjugationgroups built on the same stem that the level asks of this verb, but none that the
+  /// reading lacks, such as a modal's Imperativ.
   static func speedRoundCells(of stem: PracticeItem.Stem, verb: Verb, reading: Reading, pool: [QuizPoolEntry]) -> [Conjugationgroup] {
     var cells = [stem.keyConjugationgroup]
     for entry in pool where PracticeItem.Stem(entry.table) == stem && entry.verbs.admits(verb, reading: reading) {
       cells += entry.cells.filter { !cells.contains($0) }
     }
-    return cells
+    return cells.filter(reading.has)
   }
 }

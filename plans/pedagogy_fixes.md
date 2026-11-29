@@ -28,7 +28,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 2 | Done | 2026-11-28 | `a46579b`, `8efe47a` (the doublets) | L8, L4 (the ending rules) | D4, D8. The Duden list ([`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md)) and the three lines were settled by the session at Josh's request |
 | 3 | Done | 2026-11-28 | `852649d` | L2, L3, L5, C6 | D2, D3, D5 |
 | 4 | Done | 2026-11-28 | `b9cf1ee` | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro, and the Speed Round's) | D6, D7 |
-| 5 | Not started | | | L1 | D1. Josh still reviews the list of verbs |
+| 5 | Awaiting Josh: the impersonal list | 2026-11-28 | | L1 | D1. Josh still reviews the list of verbs ([`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md)) |
 | 6 | Not started | | | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
 | 7 | Not started | | | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
 | 8 | Not started | | | L15, L17, C1, C2, C3 | D13 |
@@ -176,6 +176,12 @@ everywhere a question is drawn (`QuizDraw.questions`, `recordQuestions`, the Spe
 and so the challenge and the widget). A `QuizVerbs` case is the smallest change for the modals.
 A marker on the reading in `Verbs.xml` is the durable one, since the list of impersonal verbs is a
 fact about each verb. See [D1](#d1).
+
+**Fixed on `main`, 2026-11-28, Phase 5,** as suggested: `lk` on the reading, `Reading.has(_:)`, and
+every draw refusing a lacked cell. The modals are marked. The impersonal readings wait for Josh's
+ruling on [`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md). schneien,
+misslingen, and glücken are not in the corpus, so the impersonal column above counts three verbs
+the quiz could never ask.
 
 <a id="l2"></a>
 ### L2. A right re-ask takes the miss out of My Mistakes (Run, High)
@@ -1894,6 +1900,67 @@ quiz of the Imperativ over the modals starts nothing and says so, and the challe
 modals' in the Präsens.
 
 **How it differed:**
+
+- **Not finished: the impersonal readings are unmarked.** Everything else is built, and the six
+  modals are marked `lk="i"`, which D1 settled. The draft list is
+  [`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md): 16 readings to mark
+  in the top 1,000 and 34 beyond it, 26 borderline readings (18 leaning to mark, 8 to leave), and the verbs a source
+  flags that are personal after all. Marking is one script run once Josh rules.
+- **The sources disagree, so the list is judgment with citations.** German Wiktionary's
+  `unpersönlich=ja`, and its "—" for ich, du, and the Imperativ, were fetched for all 3,572 verbs.
+  They miss gelingen, passieren, and stattfinden, and the dashes also catch verbs used only in the
+  infinitive (rechtschreiben, autostoppen). Duden labels nothing *unpersönlich* and prints
+  *geling[e]!*. kaikki tags single senses of personal verbs (*es gibt*). Each row of the list names
+  the sources that support it and an example.
+- **L1 overstated the impersonal column.** schneien, misslingen, and glücken are not in the corpus.
+- **The mark is one attribute with two values**, `lk="i"` (no Imperativ) and `lk="p"` (impersonal:
+  no first or second person, no Imperativ), parsed into `DefectiveCells` on `Reading`.
+  `Reading.has(_:)` is the one place that answers. The enum lives in `Reading.swift` rather than a
+  file of its own, since `ConjugationMapTool` compiles `Reading.swift` by an explicit membership
+  list. The modals take the mark rather than a rule in code, so that the answer has one source.
+- **The draw's first version was twice as slow.** Candidates had been cached per `QuizVerbs`, so a
+  pool's kinds shared about three passes over the band. Keying the cache by the kind's cells made
+  every kind its own pass, and a debug-build round went from about 50 ms to 110. The cache is now
+  keyed by the defects a kind refuses (`QuizDraw.Admission`), which is all a kind's cells decide,
+  so a pool shares a few passes again (about 68 ms a round while the suite runs in parallel).
+- **What each draw does.** A reading joins a kind only when it has one of the kind's cells, and
+  the cell is chosen among those it has. `recordQuestions` skips a due item whose cell its verb
+  lacks, and a pattern never picks a weak verb that lacks its cell. The Speed Round filters its
+  cells and patterns the same way. Verb Essentials and ablaut practice ask er cells and needed
+  nothing. Sentences and choice items ask no lacked cell, which two tests check.
+- **Name the Conjugation:** a lacked cell is no longer a right answer. *wollt* is wollen's ihr
+  Präsens, and choosing its Imperativ is now wrong. A prompt that is right only as a lacked cell
+  cannot arise, since the prompts come from the default draw.
+- **A custom quiz or practice set that asks nothing.** `QuizScope.asksAnything(level:)`, through
+  `QuizDraw.asksAnything`, says whether the pool draw would find a question. The hub's Start is
+  disabled and its hero says "None of these verbs has a conjugation in these conjugationgroups in
+  German, so there is nothing to ask. The modal verbs, for instance, have no Imperativ." / "Keines
+  dieser Verben hat im Deutschen Konjugationen in diesen Conjugationgroups, also gibt es nichts
+  abzufragen. Die Modalverben etwa haben keinen Imperativ." The practice set's sheet shows the
+  line under its disabled Start. VoiceOver reads it as Start's hint on both. **Josh may reword
+  it.** No signal changed: a quiz that asks nothing never sent `startQuiz`.
+- **`CustomQuizTests.startQuizNamesTheCustomSource`** used the modals' Imperativ as its example
+  and now uses their Präteritum. The doc example in `feature_architecture.md` and
+  `URLExtension.swift`'s comment changed the same way.
+- **Tests.** `DefectiveCellsTests` (19) and `DefectiveCellsQuizTests` (2, nested in `QuizTests`).
+  A thousand default rounds a level take minutes in a debug build, so an ordinary run draws 25 a
+  level and 10 challenge days, and `TEST_RUNNER_KONJUGIEREN_DRAW_SWEEP=1` asks for the Done-when's
+  1,000 rounds and 60 days. The sweep passed once this session (223 s and 63 s). Two small pools,
+  the modals with sein at Beginner and an impersonal verb with machen at Advanced, draw 1,000
+  rounds every run, where chance cannot pass. With `DefectiveCells.lacks` made to return false,
+  which emulates the old code everywhere, 17 of the 21 tests failed; the four that passed guard
+  unchanged things (an unmarked reading, the parser, the authored content, the verb page). **The
+  first emulation found a hole:** the sweep tests judged each question with `Reading.has`, the
+  predicate being neutralized, so they passed. They now judge by D1 written out in the test. The
+  full run passed with 1,118 tests in 113 suites, 2 skipped, in English. SwiftLint: 0 violations.
+  `check_docs.py`: 0 problems, with README's count raised to 1,118 and its files to seventy-four.
+- **Devices.** Konjugieren iPhone 17, English: the Custom segment with the Imperativ and the Modal
+  Verbs chosen in the editor shows the line, Start is disabled, and its accessibility hint is the
+  line. The link `quiz/set?groups=imperativ&verbs=modals` opens a practice set with Start disabled
+  and the line beneath it. German: the hub's line wraps in four lines. Konjugieren iPad Pro 11,
+  English: the practice set from the link, the line in three lines. A `customQuiz` value written
+  into the defaults before launch was not picked up, so the editor was driven instead. The custom
+  quiz and `AppleLanguages` were deleted from the iPhone afterward, and the iPad was shut down.
 
 ## Phase 6: The Draw
 

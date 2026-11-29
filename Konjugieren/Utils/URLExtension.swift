@@ -56,7 +56,7 @@ extension URL {
     ])
   }
 
-  /// `konjugieren://quiz/set?groups=imperativ&verbs=modals&source=qrCode`. The quiz route's
+  /// `konjugieren://quiz/set?groups=praeteritum_indikativ&verbs=modals&source=qrCode`. The quiz route's
   /// other targets but `daily` and `challenge` (`quiz/start`) still open the Quiz tab.
   static func practiceSetDeeplink(custom: CustomQuiz, level: QuizLevel?, source: AnalyticsSource) -> URL? {
     var components = URLComponents()

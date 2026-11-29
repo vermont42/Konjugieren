@@ -202,7 +202,7 @@ extension QuizTests {
     @Test func startQuizNamesTheCustomSource() {
       let spy = Current.analytics as! AnalyticsSpy
       let before = spy.signalNames.count
-      let quiz = startedQuiz(CustomQuiz(tables: [.imperativ], verbSet: .collection(.modals)))
+      let quiz = startedQuiz(CustomQuiz(tables: [.präteritumIndikativ], verbSet: .collection(.modals)))
       let signals = Array(zip(spy.signalNames, spy.signalParameters).dropFirst(before))
       let start = signals.first { $0.0 == .startQuiz }?.1
       #expect(start?[ParameterKey.source.rawValue] == "custom")

@@ -64,6 +64,7 @@ struct PracticeSetView: View {
 
   private func content(_ practiceSet: PracticeSet) -> some View {
     let level = practiceSet.level ?? settings.quizLevel
+    let asksAnything = practiceSet.scope(source: request.source).asksAnything(level: level)
 
     return ScrollView {
       VStack(spacing: isLarge ? Layout.tripleDefaultSpacing * 2 : Layout.tripleDefaultSpacing) {
@@ -97,8 +98,18 @@ struct PracticeSetView: View {
         .funButton()
         .scaleEffect(isLarge ? 1.4 : 1)
         .padding(.vertical, isLarge ? Layout.defaultSpacing : 0)
-        .accessibilityHint(L.Accessibility.practiceSetStartHint)
+        .disabled(!asksAnything)
+        .accessibilityHint(asksAnything ? L.Accessibility.practiceSetStartHint : L.CustomQuiz.asksNothing)
         .accessibilityIdentifier("practice_set_start_button")
+
+        if !asksAnything {
+          Text(L.CustomQuiz.asksNothing)
+            .font(isLarge ? .title3 : .subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("practice_set_asks_nothing")
+        }
 
         CustomQuizSummaryCard(
           custom: practiceSet.custom,

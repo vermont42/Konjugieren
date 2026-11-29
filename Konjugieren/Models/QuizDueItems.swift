@@ -24,7 +24,8 @@ extension QuizDraw {
   /// A question for each item that can be asked, in the items' order, and at most `limit`. With a
   /// `pool`, as for the default quiz, an item must be one the pool asks, and a key conjugation's
   /// verb must be in `verbs`. Without one, as for Review, any item is asked whose verb is still in
-  /// the corpus. A pattern always asks its cell of a weak verb from `verbs`.
+  /// the corpus. A pattern always asks its cell of a weak verb from `verbs`. An item is skipped
+  /// whose cell its verb lacks, and a pattern never asks a weak verb that lacks its cell.
   static func recordQuestions(
     for items: [PracticeItem],
     pool: [QuizPoolEntry]?,
@@ -37,6 +38,9 @@ extension QuizDraw {
     var drawn: [(item: PracticeItem, question: QuizDrawnQuestion)] = []
 
     func admits(_ cell: Conjugationgroup, _ verb: Verb, _ reading: Reading) -> Bool {
+      guard reading.has(cell) else {
+        return false
+      }
       guard let pool else {
         return true
       }

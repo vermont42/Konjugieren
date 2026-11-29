@@ -10,7 +10,8 @@ struct QuizDrawnQuestion: Equatable {
 /// Chooses a quiz's questions from a level's pool. Each question draws a kind by its weight, then
 /// a verb that fits the kind, then one of its cells, so that a cell restricted to a few verbs, such
 /// as the Präteritum of sein, haben, and the modals, is never asked of another verb. A kind that
-/// no verb of the scope fits is left out.
+/// no verb of the scope fits is left out. No cell is asked that its reading lacks
+/// (`Reading.has`), such as a modal's Imperativ or ich regne.
 enum QuizDraw {
   /// Half of a mixed quiz's questions, rounded down, ask a strong or mixed reading.
   static let strongShareDivisor = 2
@@ -47,19 +48,20 @@ enum QuizDraw {
     admitsReading: (Reading) -> Bool = { _ in true },
     using generator: inout some RandomNumberGenerator
   ) -> [QuizDrawnQuestion] {
-    var candidatesByVerbs: [QuizVerbs: [Candidate]] = [:]
-    func admitted(by quizVerbs: QuizVerbs) -> [Candidate] {
-      let candidates = candidatesByVerbs[quizVerbs] ?? Self.candidates(of: verbs, admittedBy: quizVerbs, readingIndex: readingIndex, admitsReading: admitsReading)
-      candidatesByVerbs[quizVerbs] = candidates
+    var candidatesByAdmission: [Admission: [Candidate]] = [:]
+    func admitted(by quizVerbs: QuizVerbs, cells: [Conjugationgroup]) -> [Candidate] {
+      let admission = Admission(verbs: quizVerbs, cells: cells)
+      let candidates = candidatesByAdmission[admission] ?? Self.candidates(of: verbs, admittedBy: admission, readingIndex: readingIndex, admitsReading: admitsReading)
+      candidatesByAdmission[admission] = candidates
       return candidates
     }
     let kinds: [Kind] = pool.compactMap { entry in
       if distinctCells, entry.isParticiple {
         return nil
       }
-      var candidates = admitted(by: entry.verbs)
+      var candidates = admitted(by: entry.verbs, cells: entry.cells)
       if candidates.isEmpty, relaxesRestrictions {
-        candidates = admitted(by: .all)
+        candidates = admitted(by: .all, cells: entry.cells)
       }
       return candidates.isEmpty ? nil : Kind(entry: entry, candidates: candidates)
     }
@@ -102,6 +104,33 @@ enum QuizDraw {
     questions(pool: level.pool, verbs: verbs, readingIndex: readingIndex, count: count, distinctCells: distinctCells, mixesVerbs: mixesVerbs, using: &generator)
   }
 
+  /// Whether `questions` would draw any question at all: whether a kind of the pool has a verb
+  /// whose reading has one of its cells. A custom quiz of the modals' Imperativ has none.
+  static func asksAnything(
+    pool: [QuizPoolEntry],
+    verbs: [Verb],
+    readingIndex: Int?,
+    distinctCells: Bool,
+    relaxesRestrictions: Bool,
+    admitsReading: (Reading) -> Bool
+  ) -> Bool {
+    pool.contains { entry in
+      guard !distinctCells || !entry.isParticiple else {
+        return false
+      }
+      return verbs.contains { verb in
+        (readingIndex.map { [$0] } ?? Array(verb.readings.indices)).contains { index in
+          guard let reading = verb.reading(at: index) else {
+            return false
+          }
+          return admitsReading(reading)
+            && (relaxesRestrictions || entry.verbs.admits(verb, reading: reading))
+            && entry.cells.contains(where: reading.has)
+        }
+      }
+    }
+  }
+
   /// Whether a question asks a reading that `mixesVerbs` counts as strong.
   static func isStrong(_ reading: Reading) -> Bool {
     switch reading.family {
@@ -122,6 +151,22 @@ enum QuizDraw {
 
   static func isRareDerivative(_ verb: Verb, reading: Reading) -> Bool {
     isDerivative(reading) && !verb.isIn(frequentDerivativeBand)
+  }
+
+  /// What admits a reading to a kind. A kind's cells matter only through the defects that leave
+  /// a reading none of them, so the kinds of a pool share a few passes over the band, not one each.
+  private struct Admission: Hashable {
+    let verbs: QuizVerbs
+    let refusedDefects: Set<DefectiveCells>
+
+    init(verbs: QuizVerbs, cells: [Conjugationgroup]) {
+      self.verbs = verbs
+      refusedDefects = Set(DefectiveCells.allCases.filter { defect in cells.allSatisfy(defect.lacks) })
+    }
+
+    func admits(_ verb: Verb, reading: Reading) -> Bool {
+      (reading.defect.map { !refusedDefects.contains($0) } ?? true) && verbs.admits(verb, reading: reading)
+    }
   }
 
   private struct Candidate {
@@ -154,10 +199,12 @@ enum QuizDraw {
     var isStrong: Bool?
   }
 
-  private static func candidates(of verbs: [Verb], admittedBy quizVerbs: QuizVerbs, readingIndex: Int?, admitsReading: (Reading) -> Bool) -> [Candidate] {
+  private static func candidates(of verbs: [Verb], admittedBy admission: Admission, readingIndex: Int?, admitsReading: (Reading) -> Bool) -> [Candidate] {
     verbs.compactMap { verb in
       let readings: [(index: Int, reading: Reading)] = (readingIndex.map { [$0] } ?? Array(verb.readings.indices)).compactMap { index in
-        guard let reading = verb.reading(at: index), admitsReading(reading), quizVerbs.admits(verb, reading: reading) else {
+        guard let reading = verb.reading(at: index),
+              admitsReading(reading),
+              admission.admits(verb, reading: reading) else {
           return nil
         }
         return (index, reading)
@@ -190,7 +237,8 @@ enum QuizDraw {
   private static func question(from kind: Kind, choosingFrom match: Match?, using generator: inout some RandomNumberGenerator) -> QuizDrawnQuestion? {
     guard let match,
           let readingIndex = match.readingIndices.randomElement(using: &generator),
-          let conjugationgroup = kind.entry.cells.randomElement(using: &generator) else {
+          let reading = match.verb.reading(at: readingIndex),
+          let conjugationgroup = kind.entry.cells.filter(reading.has).randomElement(using: &generator) else {
       return nil
     }
     return QuizDrawnQuestion(verb: match.verb, conjugationgroup: conjugationgroup, readingIndex: readingIndex)

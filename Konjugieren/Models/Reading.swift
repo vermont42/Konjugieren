@@ -27,6 +27,33 @@ struct Reading: Hashable {
   /// German standard and sein in the Austrian and Swiss standards.
   let auxiliaryIsRegional: Bool
 
+  /// The cells German lacks for this reading. Nil for nearly every reading.
+  let defect: DefectiveCells?
+
+  init(
+    infinitiv: String,
+    translation: String,
+    family: Family,
+    auxiliary: Auxiliary,
+    prefixes: [Prefix],
+    auxiliaryIsRegional: Bool,
+    defect: DefectiveCells? = nil
+  ) {
+    self.infinitiv = infinitiv
+    self.translation = translation
+    self.family = family
+    self.auxiliary = auxiliary
+    self.prefixes = prefixes
+    self.auxiliaryIsRegional = auxiliaryIsRegional
+    self.defect = defect
+  }
+
+  /// Whether German has this cell of this reading. The conjugator builds every cell, and the verb
+  /// page shows every one, but the quiz asks only the cells this admits (Josh, 2026-11-27).
+  func has(_ cell: Conjugationgroup) -> Bool {
+    !(defect?.lacks(cell) ?? false)
+  }
+
   var stamm: String {
     if infinitiv.hasSuffix("en") {
       return String(infinitiv.dropLast(2))
@@ -57,6 +84,31 @@ struct Reading: Hashable {
       return nil
     }
     return (run + "zu" + infinitiv.dropFirst(run.count)).lowercased()
+  }
+}
+
+/// The cells a reading lacks, as `lk` marks them in `Verbs.xml`.
+enum DefectiveCells: String, CaseIterable {
+  /// The modal verbs. Wollen is among them, though wolle survives in elevated German (Josh,
+  /// 2026-11-27).
+  case imperativ = "i"
+  /// A reading whose subject is never the speaker or the one addressed, such as regnen's: no
+  /// first or second person, and so no Imperativ, Sie's included.
+  case impersonal = "p"
+
+  func lacks(_ cell: Conjugationgroup) -> Bool {
+    switch self {
+    case .imperativ:
+      return cell.isImperativ
+    case .impersonal:
+      if cell.isImperativ {
+        return true
+      }
+      guard let personNumber = cell.personNumber else {
+        return false
+      }
+      return personNumber != .thirdSingular && personNumber != .thirdPlural
+    }
   }
 }
 

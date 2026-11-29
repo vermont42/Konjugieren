@@ -12,6 +12,7 @@
     <!ATTLIST reading fa (w|s|m|i) #REQUIRED>
     <!ATTLIST reading ag CDATA #IMPLIED>
     <!ATTLIST reading ay (h|s|r) #IMPLIED>
+    <!ATTLIST reading lk (i|p) #IMPLIED>
 ]>
 
 <verbs>
@@ -3331,7 +3332,7 @@
     <reading in="durch*z^ieh^en" tn="pervade, run through" fa="s" ag="ziehen" />
   </verb>
   <verb in="d^ürf^en" hi="26334208" ic="arms.open">
-    <reading tn="may, be allowed to" fa="m" ag="dürfen" />
+    <reading tn="may, be allowed to" fa="m" ag="dürfen" lk="i" />
   </verb>
   <verb in="ehren" hi="1451408" ic="arms.open">
     <reading tn="honor" fa="w" />
@@ -6156,7 +6157,7 @@
     <reading tn="conjugate" fa="i" />
   </verb>
   <verb in="k^önn^en" hi="217791082" ic="roll">
-    <reading tn="can, be able to" fa="m" ag="können" />
+    <reading tn="can, be able to" fa="m" ag="können" lk="i" />
   </verb>
   <verb in="kontaktieren" hi="884159" ic="2">
     <reading tn="contact" fa="i" />
@@ -6557,7 +6558,7 @@
     <reading tn="mobilize" fa="w" />
   </verb>
   <verb in="m^ög^en" hi="25146106" ic="arms.open">
-    <reading tn="like, may" fa="m" ag="mögen" />
+    <reading tn="like, may" fa="m" ag="mögen" lk="i" />
   </verb>
   <verb in="montieren" hi="626877" ic="climbing">
     <reading tn="assemble, mount" fa="i" />
@@ -6566,7 +6567,7 @@
     <reading tn="motivate" fa="i" />
   </verb>
   <verb in="m^üss^en" hi="91180317" ic="strengthtraining.traditional">
-    <reading tn="must, have to" fa="m" ag="müssen" />
+    <reading tn="must, have to" fa="m" ag="müssen" lk="i" />
   </verb>
   <verb in="nach+arbeiten" hi="41581" ic="strengthtraining.traditional">
     <reading tn="rework, touch up" fa="w" />
@@ -7540,7 +7541,7 @@
     <reading tn="sit" fa="s" ag="sitzen" ay="r" />
   </verb>
   <verb in="s^oll^en" hi="87999785" ic="walk.arrival">
-    <reading tn="should, ought, be obligated, shall" fa="m" ag="sollen" />
+    <reading tn="should, ought, be obligated, shall" fa="m" ag="sollen" lk="i" />
   </verb>
   <verb in="sonder+kündigen" hi="1045" hp="y" ic="skating">
     <reading tn="terminate by special termination right" fa="w" />
@@ -10061,7 +10062,7 @@
     <reading tn="live, reside" fa="w" />
   </verb>
   <verb in="w^oll^en" hi="62594139" ic="run">
-    <reading tn="want" fa="m" ag="wollen" />
+    <reading tn="want" fa="m" ag="wollen" lk="i" />
   </verb>
   <verb in="wr^i^ngen" hi="4605" ic="strengthtraining.traditional">
     <reading tn="wring" fa="s" ag="finden" />

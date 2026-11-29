@@ -196,6 +196,20 @@ enum QuizVerbSet: Hashable {
 }
 
 extension QuizScope {
+  /// Whether a quiz drawn from its pool, as a custom quiz and a practice set are, has a question
+  /// to ask. One of only cells its verbs lack, such as the modals' Imperativ, has none, and the
+  /// screen with its Start says why.
+  func asksAnything(level: QuizLevel) -> Bool {
+    QuizDraw.asksAnything(
+      pool: pool(level: level),
+      verbs: verbs ?? Quiz.defaultVerbs(for: level),
+      readingIndex: readingIndex,
+      distinctCells: !continues,
+      relaxesRestrictions: custom != nil,
+      admitsReading: { admits($0) }
+    )
+  }
+
   /// A custom quiz from the Quiz tab: ten questions, then Ten More, never ranked.
   static func custom(_ custom: CustomQuiz, myVerbs: [Verb]) -> QuizScope {
     QuizScope(

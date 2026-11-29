@@ -761,7 +761,7 @@ struct QuizView: View {
             .scaleEffect(isLarge ? 1.4 : 1)
             .padding(.vertical, isLarge ? Layout.defaultSpacing : 0)
             .disabled(!canStart)
-            .accessibilityHint(tabScope == .custom ? L.Accessibility.customQuizStartHint : L.Accessibility.quizStartHint)
+            .accessibilityHint(startHint)
             .accessibilityIdentifier("quiz_start_button")
 
             if tabScope == .allVerbs, let best = Current.practice.levelBest(at: level) {
@@ -937,7 +937,10 @@ struct QuizView: View {
       if customQuiz.isEmpty {
         return L.CustomQuiz.emptyDescription
       }
-      return customQuizLacksMyVerbs ? L.Quiz.myVerbsEmpty : L.CustomQuiz.description
+      if customQuizLacksMyVerbs {
+        return L.Quiz.myVerbsEmpty
+      }
+      return customQuizAsksNothing ? L.CustomQuiz.asksNothing : L.CustomQuiz.description
     case .myVerbs:
       return myVerbs.isEmpty ? L.Quiz.myVerbsEmpty : L.Quiz.myVerbsCount(myVerbs.count)
     }
@@ -952,12 +955,24 @@ struct QuizView: View {
     customQuiz.verbSet == .myVerbs && myVerbs.isEmpty
   }
 
+  /// A custom quiz of cells German lacks, such as the modals' Imperativ, which the hero explains.
+  private var customQuizAsksNothing: Bool {
+    !QuizScope.custom(customQuiz, myVerbs: myVerbs).asksAnything(level: level)
+  }
+
+  private var startHint: String {
+    guard tabScope == .custom else {
+      return L.Accessibility.quizStartHint
+    }
+    return customQuizAsksNothing ? L.CustomQuiz.asksNothing : L.Accessibility.customQuizStartHint
+  }
+
   private var canStart: Bool {
     switch tabScope {
     case .allVerbs:
       return true
     case .custom:
-      return !customQuiz.isEmpty && !customQuizLacksMyVerbs
+      return !customQuiz.isEmpty && !customQuizLacksMyVerbs && !customQuizAsksNothing
     case .myVerbs:
       return !myVerbs.isEmpty
     }

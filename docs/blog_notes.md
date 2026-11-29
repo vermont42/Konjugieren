@@ -13385,3 +13385,50 @@ where the snooze would have left three. Two strings changed: `Mastery.intro`, wh
 item is mastered "once its next review is a week or more away" (an item a month overdue is
 mastered too), and the Speed Round's locked row, which repeated the claim. The full suite passed
 with 1,097 tests.
+
+## Conjugations German Does Not Have (2026-11-28)
+
+Phase 5 of the pedagogy fixes took on the review's first finding: the quiz asked for
+conjugations German does not have. Half of all Beginner rounds asked a modal's Imperativ and
+expected "könn" or "müss", because the conjugator builds every cell of every verb and nothing
+told the quiz which ones are fictions. Josh's ruling (D1) was to refuse two kinds: a modal's
+Imperativ, wollen's included, and an impersonal verb's first and second persons and Imperativ.
+The verb page keeps every cell, since the tables are a reference and the quiz is a claim about
+what a learner should produce.
+
+The mark went where the plan suggested, on the reading in `Verbs.xml`: `lk="i"` for no
+Imperativ, `lk="p"` for impersonal. It belongs on the reading rather than the verb because
+passieren means both "happen" (*was ist passiert?*) and "pass through" (*wir passierten die
+Grenze*), and only the first lacks an ich. One function, `Reading.has(_:)`, answers for every
+draw: the default quiz, Review, the Speed Round, the challenge and the widget that inherit the
+default draw, and Name the Conjugation, where *wollt* is now wollen's ihr Präsens and never its
+Imperativ.
+
+The first version made the draw twice as slow, and the reason is a small lesson in caching. The
+draw had cached its candidate verbs per kind of restriction, so a pool's fourteen kinds shared
+about three passes over the band. Adding "and the reading has one of this kind's cells" made the
+cells part of the key, and every kind became its own pass. But the cells only matter through the
+defects they rule out, and there are two. Keying the cache on those brought it back to a few
+passes.
+
+Proving the tests mattered caught a mistake of the kind that is easy to make and hard to see.
+To emulate the old code I made the rule always say "German has this cell". Most tests failed, as
+they should, but the three big sweeps passed. They judged each drawn question with
+`Reading.has`, the very function I had neutralized, so the oracle agreed with the code under
+test by construction. They now state D1 themselves, in the test, and with the rule disabled 17
+of 21 tests fail. The other four guard things that did not change.
+
+The other half of the phase is a list for Josh, and it is not done. Which verbs are impersonal
+turned out to be a question no source answers cleanly. German Wiktionary has an
+`unpersönlich=ja` flag, which was fetched for the whole corpus, but it misses gelingen and
+stattfinden, and its dashes for ich and du also mark verbs that are used only in the infinitive,
+like rechtschreiben. Duden labels nothing impersonal and even prints *geling[e]!*. English
+Wiktionary tags single senses of ordinary verbs, *es gibt* among them. So the list in
+`plans/pedagogy_phase5_impersonal_audit.md` is judgment with citations: fifty readings to mark,
+twenty-six borderline ones, and a list of verbs the sources flag that are personal after all
+(*wir gehören zusammen*, *du bedeutest mir viel*). Along the way it turned out that schneien,
+misslingen, and glücken, three of the review's examples, are not in the corpus at all.
+
+On the screen, a custom quiz of the modals' Imperativ now disables Start and says why, in both
+languages, and a practice set link with the same choice does the same on its sheet. The full
+suite passed with 1,118 tests.

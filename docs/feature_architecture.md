@@ -69,6 +69,22 @@ A weight belongs to a kind as a whole, whatever its number of cells. At Beginner
 therefore about 60% Präsens and 40% Imperativ. Every level scores 10 points a right answer. A
 stored setting of the retired Regular or Ridiculous difficulty becomes Elementary or Advanced.
 
+**No draw asks a cell German lacks** (Josh's D1, 2026-11-27): a modal's Imperativ, or an
+impersonal reading's first and second persons and Imperativ, as `lk` marks them in `Verbs.xml`
+([`adding_verbs.md`](adding_verbs.md)). `Reading.has(_:)` answers for every draw. In `QuizDraw`, a
+reading joins a kind only when it has one of the kind's cells, and its cell is then chosen among
+those it has; the candidates are cached by the defects a kind refuses, so a pool's kinds still
+share a few passes over the band. `recordQuestions` skips a due item whose cell its verb lacks, and
+a pattern never picks a weak verb that lacks its cell; the Speed Round's cells and patterns follow
+the same rule; and Name the Conjugation does not accept a lacked cell as an answer, so *wollt* is
+wollen's ihr Präsens and never its Imperativ. The challenge and the widget inherit the default
+draw. Verb Essentials and ablaut practice ask key conjugations, er cells that every reading has.
+A Beginner round still asks two core questions: the Imperativ's core candidates are sein, haben,
+and werden, and the modals are asked in the Präsens. The verb page, search, and the conjugation
+map keep every cell. `DefectiveCellsTests` pins it, with 25 default rounds a level and 10
+challenge days in an ordinary run, and 1,000 rounds and 60 days with
+`TEST_RUNNER_KONJUGIEREN_DRAW_SWEEP=1`.
+
 `Quiz(randomSource:)` takes any `RandomNumberGenerator`, so a test can pass `SeededRNG` and draw the
 same quiz every time. `Quiz` sorts the verbs by infinitive before drawing, since a dictionary's
 order changes between launches. `QuizLevelTests` pins each level's tables, the restricted cells'
@@ -193,7 +209,11 @@ where the learner picks any of the fourteen tables and one verb set: the 100, 30
 frequent verbs, every verb, My Verbs (listed only while it has verbs), the modal verbs, the verbs
 with sein, or one ablaut group. Either part may stay "Set by Your Level", so a choice of verbs alone
 asks the level's conjugationgroups, and a choice of conjugationgroups alone asks the level's band.
-Start is disabled until something is chosen, or while the choice names an empty My Verbs.
+Start is disabled until something is chosen, while the choice names an empty My Verbs, and while
+it asks nothing, as the Imperativ of the modal verbs does: the hero then says that German has none
+of these conjugations, as a practice set's sheet does over its disabled Start.
+`QuizScope.asksAnything(level:)` decides, through `QuizDraw.asksAnything`, which says whether the
+pool draw would find a question.
 
 - **Kept between launches** in `Settings.customQuiz`, stored as
   `groups=praesens_indikativ,imperativ&verbs=ablaut-singen`. Table keys are
@@ -1231,7 +1251,7 @@ konjugieren://info/futur_ii                       → the Futur II article
 konjugieren://info/0                              → the Dedication article (legacy position)
 konjugieren://list/modals?source=sharedLink       → the Modal Verbs collection
 konjugieren://list/ablaut-h%C3%A4ngen             → the Ablaut page, the hängen group expanded
-konjugieren://quiz/set?groups=imperativ&verbs=modals&source=sharedLink → a practice set: the Imperativ of the modal verbs
+konjugieren://quiz/set?groups=praeteritum_indikativ&verbs=modals&source=sharedLink → a practice set: the Präteritum of the modal verbs
 konjugieren://quiz/set?infinitives=gehen,h%C3%A4ngen&level=beginner    → a practice set: Beginner's conjugationgroups of gehen and hängen
 ```
 

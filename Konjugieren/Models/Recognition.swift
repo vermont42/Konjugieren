@@ -121,6 +121,7 @@ struct RecognitionQuestion: Equatable {
   /// whole (gekommen in ist gekommen) or as a finite part whose particle the prompt also holds
   /// (kam in kam an). Each is then matched cell by cell. A finite part alone is not the verb: kam
   /// is ankommen's only in a sentence that ends with an, so the prompt kam does not accept it.
+  /// Nor is a cell that its reading lacks: wollt is wollen's ihr Präsens, never its Imperativ.
   static func cells(writing prompt: String, asked: RecognitionCell, map: ConjugationMap) -> [RecognitionCell] {
     let words = AnswerSpelling.normalized(prompt).split(separator: " ").map(String.init)
     var infinitives = [asked.infinitiv]
@@ -131,9 +132,12 @@ struct RecognitionQuestion: Equatable {
         }
       }
     }
-    var cells = infinitives.flatMap { infinitiv in
-      (Verb.verbs[infinitiv]?.conjugations(matching: prompt) ?? [])
-        .filter { !$0.isFinitePart }
+    var cells = infinitives.flatMap { infinitiv -> [RecognitionCell] in
+      guard let verb = Verb.verbs[infinitiv] else {
+        return []
+      }
+      return verb.conjugations(matching: prompt)
+        .filter { !$0.isFinitePart && verb.reading(at: $0.readingIndex)?.has($0.conjugationgroup) ?? false }
         .map { RecognitionCell(infinitiv: infinitiv, readingIndex: $0.readingIndex, conjugationgroup: $0.conjugationgroup) }
     }
     if !cells.contains(asked) {

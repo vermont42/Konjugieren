@@ -27,6 +27,7 @@ the ones that can vary between senses of the same verb.
 | `reading` | `ag` | Ablaut group name (required for strong/mixed) | Conditional |
 | `reading` | `ay` | Auxiliary: `s`=sein, `h`=haben (default), `r`=regionally conditioned | No |
 | `reading` | `in` | Overrides the verb's `in` for this sense only | No |
+| `reading` | `lk` | Cells German lacks: `i`=the Imperativ (the six modals), `p`=impersonal, no first or second person and no Imperativ | No |
 
 **`hi` holds a hit count, not a rank.** The `#255` a verb screen displays is a dense rank over
 the whole corpus, but it is *derived* — `VerbParser.ranked` sorts every verb by `hi` descending
@@ -84,6 +85,30 @@ user both forms are available to them personally. Those verbs use `ay="r"`; see
 simple tenses, the two participles, and the Imperativ against Wiktionary — never a compound
 tense — so `ay` is invisible to it. A wrong auxiliary will not move the at-odds count. Guard
 new auxiliaries with `ConjugatorTests` cases on `perfektIndikativ`.
+
+### Cells a reading lacks: `lk`
+
+The conjugator builds every cell of every reading, and the verb page shows them all, but German
+lacks some of them: no modal has an Imperativ, and nobody says *ich gelinge*. `lk` marks such a
+reading, and `Reading.has(_:)` is the one place that answers "does this reading have this cell",
+which every quiz draw asks before it asks a cell (Josh's D1, 2026-11-27, in
+[`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md#d1)). The verb page, search, the widget's
+verb, and the conjugation map ignore it.
+
+- `lk="i"`: no Imperativ. The six modals, wollen included, though *wolle* survives in elevated
+  German.
+- `lk="p"`: impersonal. In the sense the gloss gives, the subject is never the speaker or the one
+  addressed (*es regnet*, *das Konzert findet statt*, *mir ist ein Fehler unterlaufen*), so the
+  quiz asks only the third persons and the participles.
+
+**Mark the reading, not the verb.** passieren's "happen" is impersonal and its "pass, cross" is
+not (*wir passierten die Grenze*). **When in doubt, mark:** an unmarked impersonal reading lets
+the quiz ask a conjugation German does not have, while a wrongly marked one only removes some
+questions. [`plans/pedagogy_phase5_impersonal_audit.md`](../plans/pedagogy_phase5_impersonal_audit.md)
+lists the corpus's candidates, the sources that agree and disagree, and verbs a later import
+should mark when it adds them (schneien, misslingen, glücken, and others). German Wiktionary's
+`unpersönlich=ja` is a good first signal and misses gelingen and stattfinden; its "—" for ich and
+du also marks verbs used only in the infinitive, which are not impersonal.
 
 ### AblautGroups.xml
 

@@ -165,6 +165,15 @@ class VerbParser: NSObject, XMLParserDelegate {
       auxiliary = .haben
     }
 
+    var defect: DefectiveCells?
+    if let defectCode = attributeDict["lk"] {
+      guard let parsedDefect = DefectiveCells(rawValue: defectCode) else {
+        Current.fatalError.fatalError("Invalid lacked cells \(defectCode) for verb \(currentVerb).")
+        return
+      }
+      defect = parsedDefect
+    }
+
     currentReadings.append(
       Reading(
         infinitiv: infinitiv,
@@ -172,7 +181,8 @@ class VerbParser: NSObject, XMLParserDelegate {
         family: family,
         auxiliary: auxiliary,
         prefixes: parsed.prefixes,
-        auxiliaryIsRegional: auxiliaryIsRegional
+        auxiliaryIsRegional: auxiliaryIsRegional,
+        defect: defect
       )
     )
   }

@@ -61,6 +61,11 @@ nonisolated struct LearnerVerbs: Codable, Equatable, Sendable {
     entries[infinitiv]?.firstOpened != nil
   }
 
+  /// Whether any verb has been opened since Reset Practice last forgot first opens.
+  var hasFirstOpens: Bool {
+    entries.values.contains { $0.firstOpened != nil }
+  }
+
   /// Starred verbs, the most recently starred first.
   var starred: [String] {
     newestFirst(by: \.starred)

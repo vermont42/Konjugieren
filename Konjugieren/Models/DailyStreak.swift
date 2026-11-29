@@ -121,7 +121,7 @@ nonisolated struct DailyStreak: Codable, Equatable, Sendable {
   /// Days since a fixed day, so that two days' difference is a subtraction. Counted in the
   /// calendar's days, not in hours, so that a day of 23 or 25 hours is still one day.
   private static func dayNumber(_ date: Date, calendar: Calendar) -> Int {
-    calendar.dateComponents([.day], from: epoch(calendar), to: calendar.startOfDay(for: date)).day ?? 0
+    PracticeRecord.daysBetween(epoch(calendar), and: date, calendar: calendar) ?? 0
   }
 
   private static func dayNumber(key: String, calendar: Calendar) -> Int? {

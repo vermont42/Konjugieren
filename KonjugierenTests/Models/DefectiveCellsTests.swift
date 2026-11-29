@@ -163,7 +163,7 @@ struct DefectiveCellsTests {
     let verbs = Quiz.defaultVerbs(for: level)
     return (level, (0..<UInt64(roundCount)).map { seed in
       var generator = SeededRNG(seed: seed)
-      return QuizDraw.questions(level: level, verbs: verbs, readingIndex: nil, count: Quiz.questionCount, distinctCells: false, mixesVerbs: true, using: &generator)
+      return QuizDraw.questions(pool: level.pool, verbs: verbs, readingIndex: nil, count: Quiz.questionCount, distinctCells: false, mixesVerbs: true, using: &generator)
     })
   })
 
@@ -173,7 +173,7 @@ struct DefectiveCellsTests {
     let verbs = try (Self.modals + ["sein"]).map(verb)
     for seed in UInt64(0)..<1_000 {
       var generator = SeededRNG(seed: seed)
-      let round = QuizDraw.questions(level: .beginner, verbs: verbs, readingIndex: nil, count: Quiz.questionCount, distinctCells: false, mixesVerbs: true, using: &generator)
+      let round = QuizDraw.questions(pool: QuizLevel.beginner.pool, verbs: verbs, readingIndex: nil, count: Quiz.questionCount, distinctCells: false, mixesVerbs: true, using: &generator)
       #expect(round.count == Quiz.questionCount, "seed \(seed)")
       for question in round where !has(question) {
         Issue.record("seed \(seed): \(question.verb.infinitiv) \(question.conjugationgroup)")
@@ -185,7 +185,7 @@ struct DefectiveCellsTests {
     let verbs = try [Self.impersonalVerb(), verb("machen")]
     for seed in UInt64(0)..<1_000 {
       var generator = SeededRNG(seed: seed)
-      let round = QuizDraw.questions(level: .advanced, verbs: verbs, readingIndex: nil, count: Quiz.questionCount, distinctCells: false, using: &generator)
+      let round = QuizDraw.questions(pool: QuizLevel.advanced.pool, verbs: verbs, readingIndex: nil, count: Quiz.questionCount, distinctCells: false, using: &generator)
       #expect(round.count == Quiz.questionCount, "seed \(seed)")
       for question in round where !has(question) {
         Issue.record("seed \(seed): \(question.verb.infinitiv) \(question.conjugationgroup)")
@@ -239,7 +239,7 @@ struct DefectiveCellsTests {
     let können = try verb("können")
     for seed in UInt64(0)..<200 {
       var generator = SeededRNG(seed: seed)
-      let drawn = QuizDraw.questions(level: .advanced, verbs: [können], readingIndex: 0, count: QuizScope.verbPageQuestionCount, distinctCells: true, using: &generator)
+      let drawn = QuizDraw.questions(pool: QuizLevel.advanced.pool, verbs: [können], readingIndex: 0, count: QuizScope.verbPageQuestionCount, distinctCells: true, using: &generator)
       #expect(drawn.count == QuizScope.verbPageQuestionCount)
       #expect(drawn.allSatisfy(has), "seed \(seed)")
     }

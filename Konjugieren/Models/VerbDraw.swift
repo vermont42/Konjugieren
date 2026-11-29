@@ -81,6 +81,6 @@ enum VerbDraw {
 
   private static func dayNumber(of date: Date) -> Int {
     let calendar = WidgetConstants.gregorianCalendar
-    return calendar.dateComponents([.day], from: referenceDate, to: calendar.startOfDay(for: date)).day ?? 0
+    return PracticeRecord.daysBetween(referenceDate, and: date, calendar: calendar) ?? 0
   }
 }

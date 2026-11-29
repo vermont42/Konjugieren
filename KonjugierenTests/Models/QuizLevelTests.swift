@@ -16,7 +16,7 @@ struct QuizLevelTests {
 
   private func draw(_ level: QuizLevel, verbs: [Verb]? = nil, readingIndex: Int? = nil, count: Int = 5_000, distinctCells: Bool = false, seed: UInt64 = 7) -> [QuizDrawnQuestion] {
     var generator = SeededRNG(seed: seed)
-    return QuizDraw.questions(level: level, verbs: verbs ?? allVerbs, readingIndex: readingIndex, count: count, distinctCells: distinctCells, using: &generator)
+    return QuizDraw.questions(pool: level.pool, verbs: verbs ?? allVerbs, readingIndex: readingIndex, count: count, distinctCells: distinctCells, using: &generator)
   }
 
   private func table(of cell: Conjugationgroup) -> ConjugationTable? {

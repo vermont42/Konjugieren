@@ -28,7 +28,7 @@ enum SpeedRound {
   /// process.
   static func masteredItems(in record: PracticeRecord) -> [PracticeItem] {
     record.entries
-      .filter { $0.value.schedule.box >= MasteryState.masteredBox }
+      .filter(\.value.isMastered)
       .keys
       .sorted()
       .compactMap(PracticeItem.init(key:))

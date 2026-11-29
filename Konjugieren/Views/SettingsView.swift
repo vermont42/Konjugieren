@@ -5,7 +5,6 @@ import TipKit
 
 struct SettingsView: View {
   @State private var hasChatHistory = false
-  @State private var hasQuizErrors = false
   @State private var isConfirmingReset = false
   /// Notifications are not allowed, so the reminder cannot appear.
   @State private var areRemindersDenied = false
@@ -254,7 +253,7 @@ struct SettingsView: View {
                   }
                 }
 
-                if !Current.practice.isEmpty || Current.practice.lastResult != nil || !Current.practice.dailyStreak.isEmpty || hasQuizErrors {
+                if Current.hasPracticeToReset {
                   settingsAction(
                     title: L.Settings.resetPractice,
                     systemImage: "arrow.counterclockwise",
@@ -285,7 +284,6 @@ struct SettingsView: View {
         isOnScreen = true
         Current.analytics.signal(name: .viewSettingsView)
         hasChatHistory = !TutorChatHistory.isEmpty(getterSetter: Current.getterSetter)
-        hasQuizErrors = !QuizErrorHistory.load(getterSetter: Current.getterSetter).isEmpty
       }
       // Notifications can be turned off in the Settings app while the reminder is on.
       .task(id: isOnScreen) {
@@ -323,15 +321,8 @@ struct SettingsView: View {
     }
   }
 
-  /// Forgets the practice record and the wrong answers kept for the Tutor, which are practice too
-  /// (Josh, 2026-11-14), and which verbs were ever opened, which collections count as progress
-  /// (Josh, 2026-11-25). Starred and recent verbs stay.
   private func resetPractice() {
-    Current.practice.reset()
-    Current.learnerVerbs.forgetFirstOpens()
-    QuizErrorHistory.clear(getterSetter: Current.getterSetter)
-    hasQuizErrors = false
-    Current.rescheduleReminders()
+    Current.resetPractice()
     Current.analytics.signal(name: .tapResetPractice)
   }
 

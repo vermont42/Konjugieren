@@ -112,18 +112,6 @@ enum QuizDraw {
     return questions
   }
 
-  static func questions(
-    level: QuizLevel,
-    verbs: [Verb],
-    readingIndex: Int?,
-    count: Int,
-    distinctCells: Bool,
-    mixesVerbs: Bool = false, // swiftlint:disable:this function_default_parameter_at_end
-    using generator: inout some RandomNumberGenerator
-  ) -> [QuizDrawnQuestion] {
-    questions(pool: level.pool, verbs: verbs, readingIndex: readingIndex, count: count, distinctCells: distinctCells, mixesVerbs: mixesVerbs, using: &generator)
-  }
-
   /// Whether `questions` would draw any question not `asked`: whether a kind of the pool has a
   /// verb whose reading has one of its cells. A custom quiz of the modals' Imperativ has none, and
   /// neither has a session that has asked all its scope holds.

@@ -49,6 +49,22 @@ struct SpeedRoundTests {
     #expect(SpeedRound.masteredItems(in: record) == [mastered])
   }
 
+  /// The Mastery page and the Speed Round read one test of mastered, so an item the page shows as
+  /// mastered is one the round can ask, and no other.
+  @Test func theMasteryPageAndTheSpeedRoundAgreeOnMastered() {
+    let items = fiveItems
+    var record = PracticeRecord()
+    master(Array(items.prefix(2)), in: &record)
+    record.recordAnswer(items[2], answer: .right, at: now, calendar: calendar)
+    record.recordAnswer(items[3], answer: .wrong, at: now, calendar: calendar)
+
+    let mastered = SpeedRound.masteredItems(in: record)
+    #expect(Set(mastered) == Set(items.prefix(2)))
+    for item in items {
+      #expect((record.masteryState(of: item) == .mastered) == mastered.contains(item), "\(item.key)")
+    }
+  }
+
   @Test func anItemThatCanNoLongerBeAskedIsNotMastered() {
     var record = PracticeRecord()
     master([.keyConjugation(infinitiv: "notaverb", readingIndex: 0, stem: .präsens), .pattern(tableKey: "notatable", person: nil)], in: &record)

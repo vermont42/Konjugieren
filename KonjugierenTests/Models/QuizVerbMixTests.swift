@@ -20,7 +20,7 @@ struct QuizVerbMixTests {
   private static func draw(_ level: QuizLevel, seed: UInt64, count: Int) -> [QuizDrawnQuestion] {
     var generator = SeededRNG(seed: seed)
     return QuizDraw.questions(
-      level: level,
+      pool: level.pool,
       verbs: Quiz.defaultVerbs(for: level),
       readingIndex: nil,
       count: count,

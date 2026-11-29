@@ -68,6 +68,11 @@ final class LearnerVerbStore {
     save()
   }
 
+  /// Whether Reset Practice has first opens to forget, which a collection counts as progress.
+  var hasFirstOpens: Bool {
+    record.hasFirstOpens
+  }
+
   func forgetFirstOpens() {
     record.forgetFirstOpens()
     save()

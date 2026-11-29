@@ -21,7 +21,10 @@ The quiz tests users' knowledge of German verb conjugations with timed, scored g
 | `AnswerSpelling.swift` | Answer normalization, the leading pronouns a cell allows, a cell's spellings as the quiz accepts them (`cellSpellings`), and digraph spellings of umlauts |
 | `Umlaut.swift` | The umlaut and ß maps that grading, the slip check, the correction, and search each fold by |
 | `StandardVariants.swift` | Duden's other standard conjugations of a cell, accepted as right answers |
-| `QuizView.swift` | SwiftUI view for active quiz gameplay |
+| `QuizView.swift` | SwiftUI view for active quiz gameplay, and the Quiz tab's container for the hub |
+| `QuizHubView.swift` | The Quiz tab's practice hub, its rows, and their one card modifier |
+| `QuizHubModel.swift` | What the hub shows of the practice record, computed from one date that a change of day replaces, and what the Custom segment can start |
+| `PracticeReset.swift` | `Current.resetPractice()` and `hasPracticeToReset`, which Settings' Reset Practice calls and asks |
 | `QuizCorrectionView.swift` | The held correction of a wrong answer |
 | `ResultsView.swift` | Modal sheet showing final results |
 | `QuizLevel.swift` | The level setting, each level's pool, `QuizPoolEntry` (a table's cells, their verbs, a weight), `QuizVerbs` (which verbs a restricted cell may ask), and each level's frequency band |
@@ -1200,7 +1203,7 @@ with every leaderboard's ID, names, and settings, is in
 | `GameCenterReal.swift` | Real `GKLocalPlayer`, `GKLeaderboard`, and `GKAchievement` implementation |
 | `GameCenterSpy.swift` | Records submissions, achievement reports, and what was shown, for tests (`World.unitTest`) |
 | `Achievement.swift` | The eight achievements, their permanent IDs and points, their progress computed from the practice record, and `World.reportAchievements()` |
-| `QuizView.swift` | "View Leaderboard", the current level's board, at the foot of the Quiz tab's hub |
+| `QuizHubView.swift` | "View Leaderboard", the current level's board, and "View Achievements", at the foot of the Quiz tab's hub |
 | `SettingsView.swift` | "View Leaderboards", Game Center's list of the app's boards, and "View Achievements" |
 
 These buttons appear only while the player is signed in to Game Center.

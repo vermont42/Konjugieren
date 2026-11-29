@@ -233,6 +233,11 @@ final class PracticeStore {
     dailyStreak.status(at: date, calendar: calendar)
   }
 
+  /// Whether `reset()` would forget anything: each thing it clears, and nothing it keeps.
+  var hasAnythingToReset: Bool {
+    !record.isEmpty || lastResult != nil || speedRoundBest != nil || !dailyStreak.isEmpty || !levelBests.isEmpty || cardDismissal != nil
+  }
+
   /// Settings' Reset Practice, which forgets the last result, the Speed Round's best, the daily
   /// streak, each level's best, and the card's dismissal too.
   func reset() {

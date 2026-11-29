@@ -36,7 +36,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 10 | Done | 2026-11-29 | `0e9396c` | P5, P6, P7, G1 (already done by Phases 6 and 7), G2, G3; and `viewCollection`'s one-verb groups, which the audit raised | None; Josh reads the staged text, and left `viewCollection` to the session (2026-11-29) |
 | 11 | Done | 2026-11-29 | `b30236f` | C4, C5, C8, C9, L18; and the custom quiz's launch crash, which the device check found | D15 |
 | 12 | Done | 2026-11-29 | `e09cc9c` | S1 (the scope, the draw, the prompt, and the files; not one submit path), S3, S6, S8 (but its guard, which Phase 14 adds) | None |
-| 13 | Not started | | | S2, S7, S5 (the rest) | None |
+| 13 | Awaiting Josh | 2026-11-29 | | S2, S7, S5 (the rest), and the rest of C7's stale row | None |
 | 14 | Not started | | | T3, T4, T5, T6, T7, T8, T9, G5 | None |
 | Closing | Not started | | | The audit | None |
 
@@ -770,6 +770,10 @@ everywhere on Earth (UTC+14), not after the learner's today, since a friend acro
 can share a challenge dated the learner's tomorrow. Results are kept one a key, 120 at most, the
 oldest day dropped first, which with that refusal leaves today's whatever links fill.
 
+The stale row's rest, the hub's due counts and streak, which still read `.now` beneath Phase 7's
+redraw at midnight, was settled on `main` 2026-11-29 by Phase 13's `QuizHubModel`, which reads one
+date that a change of day replaces.
+
 <a id="c8"></a>
 ### C8. The cap on a shared list does not keep its QR code coarse (Reviewer, Low)
 
@@ -1111,6 +1115,11 @@ views. The hub does model work in `body`, on every render: `Mastery(level:record
 **Fix.** A `QuizHubView` with a small model that computes the rows from one injected date, and
 one card modifier. The browse fixes did the same for `VerbBrowseView`.
 
+**Fixed on `main` (2026-11-29, Phase 13)**, as suggested. `QuizHubView` holds the hub, and
+`QuizHubModel(practice:level:at:)` computes its rows once a render from the hub's date, which a
+change of day or time zone replaces. `hubCard()` is the one card. `QuizView.swift` went from 1,621
+lines to 775.
+
 <a id="s3"></a>
 ### S3. `QuizScope`'s kind and its stored fields can disagree (Read, Low)
 
@@ -1166,6 +1175,14 @@ and one `diagnosis(of:)` per wrong answer in `Quiz.submitAnswer`.
 ([L17](#l17), Phase 8) asks the same `QuizLevel.asks` through `QuizDraw.askedItems`, which shares
 `recordQuestions`' code, rather than writing a fourth test.
 
+**Mastered, days, and `questions(level:)`: fixed on `main` 2026-11-29 (Phase 13).**
+`PracticeRecord.Entry.isMastered` is the one test, which `MasteryState` and
+`SpeedRound.masteredItems` read. `DailyStreak.dayNumber` and `VerbDraw.dayNumber` count by
+`PracticeRecord.daysBetween`. `QuizDraw.questions(level:…)` is deleted, and its six test callers
+pass `pool: level.pool`. The Speed Round's lock still counts mastered items of every level, by
+design: a mastered item stays mastered when the level changes, and the round asks it whatever the
+level.
+
 <a id="s6"></a>
 ### S6. One set of strings holds three kinds of key (Read, Low)
 
@@ -1186,6 +1203,12 @@ hand what a reset clears. It omits first opens, so a learner who has only opened
 collection progress and no way to reset it.
 
 **Fix.** `Current.resetPractice()` and a `hasPracticeToReset` beside it, owned by the model.
+
+**Fixed on `main` (2026-11-29, Phase 13)**, as suggested, in `Models/PracticeReset.swift`.
+`hasPracticeToReset` asks `PracticeStore.hasAnythingToReset` (each thing its reset forgets),
+`LearnerVerbStore.hasFirstOpens`, and the error history. The row had also missed a Speed Round
+best, a level best, and the card's dismissal held alone, though none of those can arise without a
+record today.
 
 <a id="s8"></a>
 ### S8. Small things (Read, Low)
@@ -2822,6 +2845,61 @@ tested through its model with an injected date, and a learner who has only opene
 reset.
 
 **How it differed:**
+
+- **The hub's date is a day's, kept in state.** Phase 7 had left `QuizView` a `hubDay` that
+  midnight replaced and an `.id(hubDay)` that redrew the practice rows, while the rows themselves
+  still read `.now`. `QuizHubView` now keeps the date in `@State`, sets it again on
+  `significantTimeChangeNotification` (midnight, and a change of time zone) and when the scene
+  becomes active on another day, and hands it to `QuizHubModel(practice:level:at:)`. A stored date
+  is enough because every date the hub shows is a day's: `ReviewSchedule` puts each due date at the
+  start of a day, and the streak, the challenge's key, and "yesterday" count days. The hub is
+  rebuilt after every quiz, so its date is fresh then too. The challenge row's tap still reads
+  `.now`, as Phase 7 made it.
+- **What `QuizView` keeps.** The picker's segment (`tabScope`) stays in `QuizView` and reaches the hub
+  as a binding, since the hub leaves the hierarchy while a quiz runs, and a segment kept in its own
+  state would fall back to All Verbs after each quiz. The navigation stack, the destinations, the
+  links' daily session and challenge, and `DailyChallengeLinkView`'s sheet stay too: a link that
+  arrives during a quiz is cleared there, and moving its handler into the hub, which is not on
+  screen then, would let it start once the quiz ended. `labeledRow`, `SpeedRoundMissLine`,
+  `QuizSheet`, and `dotColor` are the question's and stay.
+- **The model holds more than the dated rows**: the level's best, whether Sentences has any, and
+  the Speed Round's lock, so that the hub's body builds no model of its own. `CustomQuizStatus`
+  (in the same file) is the Custom segment's: the hero's line, Start's state, and Start's hint each
+  computed `asksAnything` or `firstRoundLength` again, up to three draws' worth a render, and now
+  read one value made once, only while that segment shows. `QuizRecordSession.hubDetail` moved to
+  the model's file, since the model calls it.
+- **The card modifier** is `hubCard()`, private to `QuizHubView.swift`: the yellow at 6%, the
+  16-point corner, the 25% rim, and the content shape. The last result's row gained the content
+  shape, which only changes where a tap lands on a row that has no action.
+- **Reset Practice** is `World.resetPractice()` and `World.hasPracticeToReset` in
+  `Models/PracticeReset.swift`. The analytics signal stays in `SettingsView`, since it is the tap's.
+  Settings' `hasQuizErrors` state is gone; the row reads the error history from the defaults each
+  time Settings draws, and a reset redraws it, since it writes the observed stores.
+- **Days.** `VerbDraw.dayNumber` was a third copy of the arithmetic, which the finding did not name,
+  and now calls `PracticeRecord.daysBetween` too. Its reference date is a day's start, so the count
+  is unchanged. `WidgetSnapshot`'s offset is a fourth, in the widget's code, and was left alone.
+- **Tests: 9 new**, 1,185 in 117 suites. `QuizHubModelTests` (five): yesterday's challenge left for
+  today's at the change of day, Review's count and line at two dates, the streak at three, the last
+  result's days with a clock set back, and the Speed Round's lock with Mastery's line. Nested in
+  `QuizTests`, `ResetPracticeTests` (three): a learner who has only opened machen can reset, and
+  afterward machen is unopened and still recent; the error history alone offers a reset; each of six
+  things the store forgets offers one, and a challenge result does not. `SpeedRoundTests` gained
+  `theMasteryPageAndTheSpeedRoundAgreeOnMastered`. **Mutations:** with the model reading `.now` in
+  place of its date, the four dated tests failed (12 issues); with `hasPracticeToReset` written as
+  Settings' old condition, the weak-verb test failed; with the store's check cut back to the old
+  three fields, the six-things test failed three times (the best, the level best, the dismissal);
+  with the Speed Round's threshold a box below Mastery's, the agreement test failed. Each was
+  restored. Six test lines changed from `questions(level:` to `questions(pool: … .pool`.
+- **The full run** passed with 1,185 tests in 117 suites, 2 skipped, in English (serial), with the
+  bridge test's one known issue. SwiftLint: 0 violations. `check_docs.py`: 0 problems, with
+  README's count raised to 1,185.
+- **On the devices.** Before and after, the hub was captured at the top and after three swipes, on
+  the Konjugieren iPhone 17 and the Konjugieren iPad Pro 11, each in English and German (`AppleLanguages`
+  set for the app, then deleted). Aligned for scroll offset and diffed below the status bar, 11 of
+  the 16 pairs matched to the pixel. The other five differed by where a swipe's momentum stopped,
+  the pulsing Start symbol, and two first shots taken while the Verbs tab was still fading out; read
+  side by side, each showed the same hub. The iPhone shows a last result, six due, and one mistake;
+  the iPad has no last result. The iPad was shut down afterward.
 
 ## Phase 14: Tests That Prove What They Claim
 

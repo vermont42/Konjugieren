@@ -18,7 +18,15 @@ enum MasteryState: Equatable {
       self = .notPracticed
       return
     }
-    self = entry.schedule.box >= Self.masteredBox ? .mastered : .learning
+    self = entry.isMastered ? .mastered : .learning
+  }
+}
+
+extension PracticeRecord.Entry {
+  /// Whether the item has reached `MasteryState.masteredBox`, which the Mastery page and the Speed
+  /// Round both read.
+  var isMastered: Bool {
+    schedule.box >= MasteryState.masteredBox
   }
 }
 

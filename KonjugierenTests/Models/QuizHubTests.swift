@@ -74,6 +74,118 @@ struct QuizHubTests {
   }
 }
 
+/// The hub's rows, computed from the date the model is given rather than the wall clock, so that
+/// a hub left open across midnight shows the new day once it is given it.
+@MainActor
+@Suite("The practice hub's model")
+struct QuizHubModelTests {
+  private let calendar = Calendar.current
+
+  /// Noon on 2026-11-20 and the days around it, by the calendar the store and the challenge read.
+  private func day(_ offset: Int) -> Date {
+    let noon = calendar.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: 12)) ?? .distantPast
+    return calendar.date(byAdding: .day, value: offset, to: noon) ?? noon
+  }
+
+  private func freshPractice() -> PracticeStore {
+    PracticeStore(getterSetter: GetterSetterFake(), calendar: calendar)
+  }
+
+  private func row(_ session: QuizRecordSession, in model: QuizHubModel) throws -> QuizHubModel.RecordRow {
+    try #require(model.recordRows.first { $0.session == session })
+  }
+
+  @Test func aHubLeftOpenAcrossMidnightShowsTodaysChallenge() {
+    let practice = freshPractice()
+    let yesterday = DailyChallenge.Key(date: day(-1), level: .beginner)
+    practice.recordChallenge(DailyChallengeResult(key: yesterday, outcomes: [.right, .right, .wrong, .right, .right]))
+
+    let before = QuizHubModel(practice: practice, level: .beginner, at: day(-1))
+    let after = QuizHubModel(practice: practice, level: .beginner, at: day(0))
+
+    #expect(before.challengeKey == yesterday)
+    #expect(before.challengeResult?.key == yesterday)
+    #expect(after.challengeKey == DailyChallenge.Key(date: day(0), level: .beginner))
+    #expect(after.challengeResult == nil)
+    #expect(after.challengeDetail == L.DailyChallenge.description)
+  }
+
+  @Test func reviewCountsWhatIsDueAtTheModelsDate() throws {
+    let practice = freshPractice()
+    let singen = try #require(Verb.verbs["singen"])
+    practice.recordAnswer(verb: singen, conjugationgroup: .präteritumIndikativ(.firstSingular), readingIndex: 0, answer: .wrong, at: day(0))
+
+    let today = QuizHubModel(practice: practice, level: .beginner, at: day(0))
+    let tomorrow = QuizHubModel(practice: practice, level: .beginner, at: day(1))
+
+    let reviewToday = try row(.review, in: today)
+    #expect(reviewToday.askableCount == 0)
+    #expect(!reviewToday.canStart)
+    #expect(reviewToday.detail == L.PracticeSession.reviewNextDue(1))
+    let reviewTomorrow = try row(.review, in: tomorrow)
+    #expect(reviewTomorrow.askableCount == 1)
+    #expect(reviewTomorrow.canStart)
+    #expect(reviewTomorrow.detail == L.PracticeSession.reviewCount(1))
+    #expect(try row(.mistakes, in: today).detail == L.PracticeSession.mistakesCount(1))
+    #expect(today.recordRows.map(\.session) == [.review, .mistakes])
+  }
+
+  @Test func theStreakIsReadAtTheModelsDate() {
+    let practice = freshPractice()
+    practice.recordDailySession(at: day(0))
+
+    let today = QuizHubModel(practice: practice, level: .beginner, at: day(0))
+    let tomorrow = QuizHubModel(practice: practice, level: .beginner, at: day(1))
+    let later = QuizHubModel(practice: practice, level: .beginner, at: day(3))
+
+    #expect(today.streak == .active(length: 1, isDoneToday: true))
+    #expect(today.dailySystemImage == "flame.fill")
+    #expect(tomorrow.streak == .active(length: 1, isDoneToday: false))
+    #expect(later.streak == DailyStreak.Status.none)
+    #expect(later.dailySystemImage == "calendar")
+  }
+
+  @Test func theLastResultsDayIsCountedFromTheModelsDate() {
+    let practice = freshPractice()
+    practice.recordResult(LastQuizResult(kind: .allVerbs, subject: nil, level: .beginner, score: 80, correctCount: 8, secondAttemptCount: 0, questionCount: 10, date: day(0)))
+
+    #expect(QuizHubModel(practice: practice, level: .beginner, at: day(0)).lastResultDaysAgo == 0)
+    #expect(QuizHubModel(practice: practice, level: .beginner, at: day(2)).lastResultDaysAgo == 2)
+    // A clock set back does not make the last quiz tomorrow's.
+    #expect(QuizHubModel(practice: practice, level: .beginner, at: day(-2)).lastResultDaysAgo == 0)
+  }
+
+  @Test func theSpeedRoundOpensAtFiveMasteredItems() throws {
+    let practice = freshPractice()
+    let machen = try #require(Verb.verbs["machen"])
+    let cells: [Conjugationgroup] = [
+      .präsensIndikativ(.firstSingular),
+      .präsensIndikativ(.secondSingular),
+      .präsensIndikativ(.thirdSingular),
+      .präsensIndikativ(.firstPlural),
+      .präsensIndikativ(.secondPlural)
+    ]
+    func master(_ cell: Conjugationgroup) {
+      practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, answer: .right, at: day(0))
+      practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, answer: .right, at: day(4))
+    }
+    cells.dropLast().forEach(master)
+
+    let locked = QuizHubModel(practice: practice, level: .advanced, at: day(4))
+    #expect(locked.speedRoundMasteredCount == SpeedRound.minimumMasteredCount - 1)
+    #expect(!locked.opensSpeedRound)
+    #expect(locked.speedRoundDetail == L.SpeedRound.locked(needed: SpeedRound.minimumMasteredCount, mastered: SpeedRound.minimumMasteredCount - 1))
+
+    master(cells[cells.count - 1])
+    let open = QuizHubModel(practice: practice, level: .advanced, at: day(4))
+    #expect(open.opensSpeedRound)
+    #expect(open.speedRoundDetail == L.SpeedRound.description)
+    let mastery = Mastery(level: .advanced, record: practice.record)
+    #expect(open.masteryDetail == L.Mastery.hubSummary(mastery.masteredPatternCount, mastery.patternCount, mastery.masteredVerbCount, mastery.verbCount))
+    #expect(mastery.masteredPatternCount > 0)
+  }
+}
+
 // Nested in QuizTests so that its .serialized trait keeps these from racing it over Current.
 extension QuizTests {
   @MainActor
@@ -171,6 +283,82 @@ extension QuizTests {
       #expect(result.kind == .verbPage)
       #expect(result.subject == "fahren")
       #expect(result.questionCount == QuizScope.verbPageQuestionCount)
+    }
+  }
+}
+
+// Nested in QuizTests, whose .serialized trait keeps these from racing it over Current.
+extension QuizTests {
+  @MainActor
+  @Suite("Reset Practice")
+  struct ResetPracticeTests {
+    /// Fresh stores for the test, put back by `restore` with `defer`, since the unit-test world's
+    /// are shared.
+    private func freshWorld() -> (practice: PracticeStore, learnerVerbs: LearnerVerbStore, restore: () -> Void) {
+      let (oldPractice, oldLearnerVerbs) = (Current.practice, Current.learnerVerbs)
+      let practice = PracticeStore(getterSetter: GetterSetterFake())
+      let learnerVerbs = LearnerVerbStore(getterSetter: GetterSetterFake())
+      Current.practice = practice
+      Current.learnerVerbs = learnerVerbs
+      QuizErrorHistory.clear(getterSetter: Current.getterSetter)
+      return (practice, learnerVerbs, {
+        Current.practice = oldPractice
+        Current.learnerVerbs = oldLearnerVerbs
+        QuizErrorHistory.clear(getterSetter: Current.getterSetter)
+      })
+    }
+
+    @Test func aLearnerWhoHasOnlyOpenedWeakVerbsCanReset() throws {
+      let world = freshWorld()
+      defer { world.restore() }
+      let machen = try #require(Verb.verbs["machen"])
+      #expect(!Current.hasPracticeToReset)
+
+      world.learnerVerbs.recordOpen(machen)
+      world.practice.recordLookup(machen, reschedules: true, at: .now)
+      #expect(world.practice.isEmpty)
+      #expect(Current.hasPracticeToReset)
+
+      Current.resetPractice()
+      #expect(!world.learnerVerbs.hasOpened(machen))
+      #expect(world.learnerVerbs.recentVerbs.map(\.infinitiv) == ["machen"])
+      #expect(!Current.hasPracticeToReset)
+    }
+
+    @Test func theErrorHistoryAloneOffersAReset() {
+      let world = freshWorld()
+      defer { world.restore() }
+      QuizErrorHistory.record(QuizErrorRecord(infinitiv: "singen", conjugationgroupKey: "präteritumIndikativ", familyDescription: "", userAnswer: "singte", correctAnswer: "sang", timestamp: .now), getterSetter: Current.getterSetter)
+      #expect(Current.hasPracticeToReset)
+
+      Current.resetPractice()
+      #expect(QuizErrorHistory.load(getterSetter: Current.getterSetter).isEmpty)
+      #expect(!Current.hasPracticeToReset)
+    }
+
+    /// Each thing the store's reset forgets offers a reset on its own, and the challenges' results,
+    /// which it keeps, do not.
+    @Test func eachThingResetForgetsOffersAReset() throws {
+      let singen = try #require(Verb.verbs["singen"])
+      let keep: [(String, (PracticeStore) -> Void)] = [
+        ("record", { $0.recordAnswer(verb: singen, conjugationgroup: .präteritumIndikativ(.firstSingular), readingIndex: 0, answer: .right, at: .now) }),
+        ("last result", { $0.recordResult(LastQuizResult(kind: .allVerbs, subject: nil, level: .beginner, score: 10, correctCount: 1, secondAttemptCount: 0, questionCount: 10, date: .now)) }),
+        ("Speed Round best", { $0.recordSpeedRound(7) }),
+        ("streak", { $0.recordDailySession() }),
+        ("level best", { $0.recordRankedScore(50, level: .beginner) }),
+        ("card dismissal", { $0.dismissCard() })
+      ]
+      for (name, write) in keep {
+        let practice = PracticeStore(getterSetter: GetterSetterFake())
+        write(practice)
+        #expect(practice.hasAnythingToReset, "\(name)")
+        practice.reset()
+        #expect(!practice.hasAnythingToReset, "\(name)")
+      }
+
+      let practice = PracticeStore(getterSetter: GetterSetterFake())
+      practice.recordChallenge(DailyChallengeResult(key: DailyChallenge.Key(date: .now, level: .beginner), outcomes: [.right]))
+      #expect(!practice.hasAnythingToReset)
     }
   }
 }

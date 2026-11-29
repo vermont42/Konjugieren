@@ -13836,3 +13836,55 @@ the practice record, the challenge, and the error history; a recognition writes 
 holds whichever way it goes; a Speed Round never holds at all. Folding them into one function
 would trade four short paths for one long switch, and several tests still answer a choice through
 `submitAnswer`, which Phase 14 is to change first. The plan's note says where the next step starts.
+
+## A hub that is told the day (2026-11-29)
+
+Phase 13 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) took the Quiz tab's practice
+hub out of `QuizView`. The file was 1,621 lines: the question, then the hub, then five private
+views. Now it is 775, and the hub is `QuizHubView` with a model, `QuizHubModel`, beside it. The
+phase was meant to change nothing a learner sees, and the screenshots say it did not.
+
+The hub's trouble was less its size than when it did its thinking. Its body built `Mastery`,
+counted Review's due items, counted the Speed Round's mastered items, and read the streak, and
+each of those read the wall clock for itself. Phase 7 had patched the symptom: a `hubDay` that
+midnight replaced, and an `.id(hubDay)` that forced the practice rows to redraw, though the rows
+then read `.now` again. The model takes one date. That makes the hub testable, since a test can say
+"here is yesterday, now here is today" and check that yesterday's challenge gives way to today's.
+It also makes the refresh honest, because the view's date is the only thing that has to change.
+
+Keeping that date in state, rather than reading `.now` on every render, was a choice that needed
+a reason. The reason is in `ReviewSchedule`: every due date lands at the start of a day. The streak
+counts days, the challenge's key is a day, and the last result says "yesterday". Nothing the hub
+shows changes between midnights, so a date refreshed at midnight, at a change of time zone, and on
+returning to the app on another day is exact. If the schedule ever gains due dates in the middle of
+a day, that comment in the model is the one to revisit.
+
+The extraction showed one trap before it could bite. The picker's segment, All Verbs or My Verbs or
+Custom, was `@State` in `QuizView`. The hub is in an `if` that a running quiz replaces, so state
+moved into the hub would be thrown away with it, and a learner who chose My Verbs would come back
+from every quiz to All Verbs. The segment stayed in `QuizView` and reaches the hub as a binding.
+The same reasoning kept the links' handlers in `QuizView`: a challenge link that arrives during a
+quiz is cleared, and a handler living in the hub, which is not on screen then, would instead have
+started it the moment the quiz ended.
+
+Reset Practice moved from a private function in `SettingsView` to `Current.resetPractice()`, with a
+`hasPracticeToReset` beside it. The old row restated by hand what a reset clears, and the hand had
+missed first opens. A learner who had opened only weak verbs had collection progress, no practice
+record (weak verbs have no key conjugations to schedule), and no Reset row. The new check asks each
+store whether its reset would forget anything. Writing that for the practice store turned up three
+more fields the old condition skipped: the Speed Round's best, a level's best, and the card's
+dismissal. None of them can exist without a record today, so the gap was latent, but the new test
+names all six and fails three times against the old condition.
+
+The smaller consolidations were "mastered" and days. The Mastery page and the Speed Round each
+compared a box with `masteredBox`; now `PracticeRecord.Entry.isMastered` is the one test, and a test
+pins that the page and the round agree item by item. `DailyStreak` and `VerbDraw` each had their own
+count of days since a fixed date, and both now call `PracticeRecord.daysBetween`.
+`QuizDraw.questions(level:)`, which only the tests called, is gone.
+
+The before-and-after check was more work than the phase deserved, and it was worth it once. Sixteen
+screenshots a side, two devices and two languages, compared by a script that slid each pair until
+the rows lined up. Eleven pairs matched to the pixel. The other five differed in where a swipe's
+momentum stopped, in the pulse of the Start button's symbol, and in two first shots taken while the
+Verbs tab was still fading out under the hub. A pixel diff that has not been aligned reports scroll
+offsets as layout changes, and one that has been aligned still needs a human look at what is left.

@@ -75,13 +75,15 @@ extension URL {
     ])
   }
 
-  /// `konjugieren://quiz/challenge?date=2026-11-15&level=intermediate&source=challengeLink`, which
-  /// opens that day's challenge at that level. With no key, as the quiz widget sends it, today's at
-  /// the learner's level.
-  static func challengeDeeplink(_ key: DailyChallenge.Key?, source: AnalyticsSource) -> URL? {
+  /// `konjugieren://quiz/challenge?date=2026-11-15&level=intermediate&version=1a2b3c4d&source=challengeLink`,
+  /// which opens that day's challenge at that level. The version is `DailyChallenge.contentVersion`,
+  /// which tells the app that opens the link whether its challenge may ask other questions. With
+  /// no key, as the quiz widget sends it, today's at the learner's level.
+  static func challengeDeeplink(_ key: DailyChallenge.Key?, source: AnalyticsSource, version: String? = nil) -> URL? {
     deeplink(host: quizHost, target: challengeTarget, queryItems: [
       key.map { URLQueryItem(name: dateQueryName, value: $0.day) },
       key.map { URLQueryItem(name: levelQueryName, value: $0.levelKey) },
+      version.map { URLQueryItem(name: versionQueryName, value: $0) },
       URLQueryItem(name: sourceQueryName, value: source.rawValue)
     ])
   }
@@ -132,4 +134,5 @@ extension URL {
   static let challengeTarget = "challenge"
   static let dateQueryName = "date"
   static let levelQueryName = "level"
+  static let versionQueryName = "version"
 }

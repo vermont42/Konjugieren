@@ -196,7 +196,11 @@ class Quiz {
     startDate = now()
   }
 
+  /// Starts no challenge already taken, since a challenge is taken once (Josh, 2026-11-15).
   func start(scope: QuizScope = .allVerbs) {
+    if let challenge = scope.challenge, Current.practice.challengeResult(for: challenge) != nil {
+      return
+    }
     self.scope = scope
     level = scope.level ?? Current.settings.quizLevel
     questions = generateQuestions(forTenMore: false)
@@ -298,6 +302,7 @@ class Quiz {
     if !isCorrect, !isSecondAttempt, diagnosis != nil || questions[currentIndex].isSlip(answer) {
       questions[currentIndex].firstAttempt = answer
       questions[currentIndex].firstAttemptDiagnosis = diagnosis
+      recordChallengeProgress()
       awaitSecondAttempt(prompt: questions[currentIndex].secondAttemptPrompt)
       return
     }
@@ -305,6 +310,7 @@ class Quiz {
     questions[currentIndex].userAnswer = answer
     questions[currentIndex].isCorrect = isCorrect
     recordPractice(of: questions[currentIndex])
+    recordChallengeProgress()
 
     if isCorrect {
       acceptAnswer(preferredSpelling: questions[currentIndex].preferredSpelling(of: answer))
@@ -466,6 +472,17 @@ class Quiz {
     )
   }
 
+  /// A challenge is taken from its first answer, a first attempt that earns a second included,
+  /// since the learner has seen how it went. Its result is kept at every answer, with the
+  /// questions not yet answered counted wrong, so that a quit, or a launch after the app was left
+  /// during it, finds it taken (Josh, 2026-11-27).
+  private func recordChallengeProgress() {
+    guard let challenge = scope.challenge else {
+      return
+    }
+    Current.practice.recordChallenge(DailyChallengeResult(key: challenge, questions: questions))
+  }
+
   /// Leaves a held correction for the next question, or for the results after the last.
   func continueAfterCorrection() {
     guard isInProgress, isHeld else {
@@ -528,7 +545,7 @@ class Quiz {
       parameters[ParameterKey.questionNumber.rawValue] = "\(questionNumber)"
     }
     Current.analytics.signal(name: .quitQuiz, parameters: parameters)
-    // The answers given before quitting are in the record already.
+    // The answers given before quitting are in the record already, and so is a challenge's result.
     Current.reportAchievements()
   }
 
@@ -1200,7 +1217,9 @@ class Quiz {
     }
     Current.analytics.signal(name: .completeQuiz, parameters: parameters)
     if let challenge = scope.challenge {
-      challengeResult = Current.practice.recordChallenge(DailyChallengeResult(key: challenge, questions: questions))
+      let result = DailyChallengeResult(key: challenge, questions: questions)
+      Current.practice.recordChallenge(result)
+      challengeResult = result
     }
     Current.practice.recordResult(LastQuizResult(quiz: self, date: now()))
     let isFirstRound = roundCount == 1

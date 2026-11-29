@@ -30,7 +30,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 4 | Done | 2026-11-28 | `b9cf1ee` | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro, and the Speed Round's) | D6, D7 |
 | 5 | Done | 2026-11-28 | `f7179a4`, `5e91b6b` (the impersonal marks) | L1 | D1. Josh ruled on the list the same day ([`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md)) |
 | 6 | Done | 2026-11-28 | `27e4343` | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
-| 7 | Not started | | | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
+| 7 | Awaiting Josh | 2026-11-29 | | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
 | 8 | Not started | | | L15, L17, C1, C2, C3 | D13 |
 | 9 | Not started | | | P1, P2, P3, P4, P8, P10 | D14 |
 | 10 | Not started | | | P5, P6, P7, G1, G2, G3 | None; Josh reads the staged text |
@@ -475,6 +475,10 @@ the challenge's invitation, and choosing among three is not typing.
 
 **Fix.** See [D11](#d11).
 
+**Fixed on `main` (2026-11-29, Phase 7).** Every answer keeps the challenge's result, with the
+questions not yet answered counted wrong, and `Quiz.start` starts no challenge already taken. A
+challenge quit before any answer is not taken.
+
 <a id="l13"></a>
 ### L13. "The same on every device" holds within one build and one corpus (Read, Medium)
 
@@ -495,6 +499,11 @@ link says which corpus it came from.
 element pick over `SeededRNG.next()` and use them on the challenge's path, so that a toolchain
 cannot move the draw.
 
+**Fixed on `main` (2026-11-29, Phase 7).** `Shared/SeededRNG.swift` holds the generator and
+`Int.stableRandom`, `stableRandomElement`, and `stableShuffled`, which all of `QuizDraw`'s core
+draw now uses. The link carries `DailyChallenge.contentVersion(for:)`, a hash of what the draw
+reads, and a link from another version says so before Start. The report says "within one version".
+
 <a id="l14"></a>
 ### L14. The choice question: a coin flip in the ranked score, and English that answers it (Read, Low)
 
@@ -511,6 +520,11 @@ cannot move the draw.
 - **What was checked and is fine.** The probe looked for a choice card showing the answer to a
   question typed later in its round. Of 900 rounds, 50 asked the choice's verb again, and none
   asked either of its two cells.
+
+**Fixed on `main` (2026-11-29, Phase 7), the English.** It shows below the reason once a sentence
+is chosen. `lesen.perfekt.1` now asks "Hast du das Buch am Wochenende gelesen?" over "Last du das
+Buch am Wochenende?", "Did you read the book over the weekend?", the same question in another
+register. The points stay ([D10](#d10)).
 
 <a id="l15"></a>
 ### L15. The Speed Round's clock counts ticks, not time (Read; the scrolling part Suspected, Medium)
@@ -711,6 +725,11 @@ date.
 today. Compute the key at the tap, and refresh the hub when the day changes. Show a taken
 challenge's result when its link is opened.
 
+**Fixed on `main` (2026-11-29, Phase 7)**, with one change: the date refused is one after today
+everywhere on Earth (UTC+14), not after the learner's today, since a friend across the date line
+can share a challenge dated the learner's tomorrow. Results are kept one a key, 120 at most, the
+oldest day dropped first, which with that refusal leaves today's whatever links fill.
+
 <a id="c8"></a>
 ### C8. The cap on a shared list does not keep its QR code coarse (Reviewer, Low)
 
@@ -910,7 +929,8 @@ not wait for the release.
   due review by a Ten More at 00:01.
 - `DailyChallenge.questions(for:)`'s comment (`DailyChallenge.swift:129-132`) says
   `DailyChallengeTests` pins the draw against a toolchain's change. The test cannot
-  ([T2](#t2)).
+  ([T2](#t2)). **Fixed on `main` (2026-11-29, Phase 7)**: the comment names the stable sampling
+  and the pins, and says two devices agree within one content version.
 - `recordPractice`'s comment gives the slip's reason for a rule that now covers diagnoses
   ([L3](#l3)).
 - `Mastery.intro` (the string) says an item is mastered "once its next review is a week or more
@@ -1101,6 +1121,10 @@ calls.
 
 Then pin one challenge's draw over a small made-up corpus, as `AblautPracticeTests`' `madeGroup`
 builds one, so that a verb import does not break it.
+
+**Fixed on `main` (2026-11-29, Phase 7).** The second pin is of the replacement sampling, its
+values computed apart from Swift, in Python. The draw is pinned over a made-up pool as well as a
+made-up corpus, so that only the draw's code can move it.
 
 <a id="t3"></a>
 ### T3. Five single-seed tests would pass with their guarantee deleted (Run, Medium)
@@ -2133,6 +2157,71 @@ is recognized; the generator's outputs; the replacement sampling's outputs; a pi
 the made-up corpus; a choice card shows no English until a sentence is chosen.
 
 **How it differed:**
+
+- **"Left during one" read as the existing abandonment.** Josh's D11 says leaving the app during
+  a challenge counts as quitting it. The phase wrote that as "the next launch after the app was
+  left during one", the words `QuizAbandonment` uses for a process that ended mid-quiz, and that
+  is what was built: the result is kept at every answer, so a challenge whose process ends is
+  found taken at the next launch with nothing more to do. A challenge sent to the background and
+  resumed in the same process carries on, as every quiz but the Speed Round does (Phase 8's D13).
+  If Josh meant that backgrounding itself ends a challenge, that is a scene-phase hook in
+  `QuizView` on top of this.
+- **What takes a challenge.** Any answer, a first attempt that earns a second included, since the
+  "almost" line has told the learner something. The result's outcomes count an unanswered question,
+  and one awaiting its second attempt, as wrong. `Quiz.start` refuses a taken key, so the store's
+  `recordChallenge` simply replaces a key's result: only the challenge in progress can have
+  written it. The hub's description now says so: "It counts from your first answer, even if you
+  quit." / "Sie zählt ab deiner ersten Antwort, auch wenn du abbrichst."
+- **The content version** is eight hex digits of FNV-1a over `drawVersion`, the level's pool
+  (tables, restrictions, weights, cells), and for each verb of the band in order the infinitive,
+  whether it is core, whether it is in the frequent-derivative band, and each reading's family,
+  prefix, and defect. That is more than the phase's "the band's infinitives in order", because a
+  reclassified reading or a re-ranked derivative moves the draw without changing an infinitive.
+  It is computed per level, so an import that leaves Beginner's band alone leaves Beginner's links
+  alone. `drawVersion` is the one number kept by hand; `aDrawOverAMadeUpCorpusIsPinned` fails
+  when the draw's code changes and its message says to raise it. A link without `version`
+  (hand-made, or from before this phase) is treated as this version's.
+- **A taken challenge's link, and another version's.** Both open `DailyChallengeLinkView`, a sheet
+  over the Quiz tab with the date and level, the version note when it applies, and then the result
+  with Share, or Start. The decision is `DailyChallengeRequest.action(level:practice:now:)`, so
+  that a test can call it. The widget's request, which has no key, is unchanged: it starts today's,
+  or leaves the hub showing today's result. A link to today's own challenge, once taken, shows the
+  sheet too, which repeats the hub's row but is what a link should do.
+- **The date refused** is one that has begun nowhere (UTC+14), not one after the learner's today.
+  Refusing the learner's tomorrow would refuse a friend in Auckland's honest link for most of the
+  learner's day. With that rule, at most two days a level can be on or after today, so keeping 120
+  results by key, oldest day first, cannot lose today's; the cap is a month of all four levels.
+- **The stable sampling covers all of `QuizDraw`'s core draw**, not the challenge alone, since the
+  challenge is that draw. The default quiz's rounds therefore changed for a given seed. The extension
+  draws (the choice, due items, Verb Essentials, the Speed Round) keep the standard library's,
+  since nothing compares them across devices. `SeededRNG` moved to `Shared/SeededRNG.swift` with the
+  sampling; the widget's answer shuffle still uses the standard library's `shuffle(using:)`, since
+  the widget and the app run the same build.
+- **The choice's English** moved below the reason, shown once a sentence is chosen
+  (`ChoiceQuestionView.english(of:chosenOption:)`). VoiceOver reaches it after the reason, where
+  focus lands, in an English voice. `lesen.perfekt.1` was reworded, not replaced, and keeps
+  `reviewed: true`; **Josh should read the new pair**: "Hast du das Buch am Wochenende gelesen?" over
+  "Last du das Buch am Wochenende?", "Did you read the book over the weekend?".
+  `plans/choice_questions_batch_1.md` records the change.
+- **Tests.** 15 new test functions, 2 replaced (`aQuitChallengeKeepsNothing`, whose rule
+  changed, and `theStoreKeepsTheLatestResults`), and `finishingKeepsTheResultOnceAndRanksNothing`
+  now expects a second start to be refused. With the old behavior emulated in seven places (no
+  result kept before the end, no refused start, insertion-order cap of 12, every date accepted,
+  versions ignored, English before the choice, the standard library's sampling), every new test of
+  behavior failed; `aChallengeQuitBeforeAnyAnswerIsNotTaken` passed, as it should, since the old
+  code met that half of the rule. The pins of the generator and the sampling hold values computed in
+  Python; the generator's matched the review's probe.
+- **The full run** passed with 1,143 tests in 114 suites, 2 skipped, in English (serial, 147 s of
+  testing; the parallel run, 393 s overall, also passed). SwiftLint: 0 violations. `check_docs.py`:
+  0 problems, with README's count raised to 1,143.
+- **Devices.** Konjugieren iPhone 17, English: the `choices` fixture's first card showed no English,
+  and after a tap, "What did you do last weekend?" under the reason. A link dated 2026-11-28 at
+  Beginner with `version=00000000` showed the note and Start; Start, one wrong answer, and Quit;
+  the same link then showed "You took this challenge.", five red dots, 0 / 50, and Share Result. The
+  hub's row reads the new description. German: the same sheet, the note and "Diese Herausforderung
+  hast du bereits angenommen." fit. Konjugieren iPad Pro 11, English: the note sheet. The fixture and
+  `AppleLanguages` were deleted from the iPhone and its level set back to Beginner; it keeps the
+  2026-11-28 Beginner result. The iPad was shut down.
 
 ## Phase 8: Clocks, Calendars, and the Reminder
 

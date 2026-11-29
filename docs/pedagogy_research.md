@@ -1046,10 +1046,15 @@ the 2027 release.
 
 **Built on `main` 2026-11-15** by [Phase 24](../plans/pedagogy_implementation.md#phase-24-the-daily-challenge)
 of the pedagogy plan: the daily shared challenge. Five questions a day at each level, the same on
-every device on the same date, seeded by the date and the level, taken once. The result is shared
-as a short text: the date, the level, a dot per question in the quiz's colors, the points out of
-50, a link that opens the same challenge, and the App Store link. The quiz widget's daily question
-is now the challenge's first. As this table rates it, the evidence is speculative.
+every device on the same date within one version of the app, seeded by the date and the level,
+taken once. A verb import changes the bands the draw reads, so two versions can ask different
+questions; the shared link carries a content version, and a link from another version says so
+before its challenge starts (2026-11-29, [`pedagogy_fixes.md`](../plans/pedagogy_fixes.md)
+Phase 7). A challenge is taken from its first answer, and a quit one counts its unanswered
+questions wrong. The result is shared as a short text: the date, the level, a dot per question in
+the quiz's colors, the points out of 50, a link that opens the same challenge, and the App Store
+link. The quiz widget's daily question is now the challenge's first. As this table rates it, the
+evidence is speculative.
 
 A warning about this tier. Meta-analysis finds the effects of gamification on learning small, and
 its effects on motivation and behavior less stable than its effects on test scores (Sailer & Homner

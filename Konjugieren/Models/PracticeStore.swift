@@ -16,7 +16,7 @@ final class PracticeStore {
   /// The best ranked score at each level, by `QuizLevel.rawValue`: the first ten questions of a
   /// default quiz, what the level's leaderboard takes. Kept on the device and sent nowhere.
   private(set) var levelBests: [String: Int] = [:]
-  /// The challenges finished lately, the newest last, kept on the device and sent nowhere. Reset
+  /// The challenges taken lately, one result a key, kept on the device and sent nowhere. Reset
   /// Practice keeps them, since each is a day's result rather than a record of what is known, and
   /// forgetting one would let its challenge be taken again.
   private(set) var challengeResults: [DailyChallengeResult] = []
@@ -172,16 +172,19 @@ final class PracticeStore {
     challengeResults.last { $0.key == key }
   }
 
-  /// A finished challenge, kept unless its key was finished before, since a challenge is taken
-  /// once (Josh, 2026-11-15). Returns the result the challenge keeps.
-  @discardableResult
-  func recordChallenge(_ result: DailyChallengeResult) -> DailyChallengeResult {
-    if let kept = challengeResult(for: result.key) {
-      return kept
+  /// A challenge's result as it stands, kept from its first answer, so that a challenge quit or
+  /// left part way is taken (Josh, 2026-11-27). It replaces the result its key holds, which only
+  /// the challenge in progress can have written, since `Quiz.start` starts no challenge already
+  /// taken. Past `DailyChallengeResult.keptCount`, the results of the oldest days go first, so
+  /// that links to challenges of other days cannot push out today's.
+  func recordChallenge(_ result: DailyChallengeResult) {
+    var results = challengeResults.filter { $0.key != result.key }
+    results.append(result)
+    while results.count > DailyChallengeResult.keptCount, let oldest = results.indices.min(by: { results[$0].key.day < results[$1].key.day }) {
+      results.remove(at: oldest)
     }
-    challengeResults = Array((challengeResults + [result]).suffix(DailyChallengeResult.keptCount))
+    challengeResults = results
     getterSetter.setCodable(key: DailyChallengeResult.storageKey, value: challengeResults)
-    return result
   }
 
   /// A daily session was finished. Returns the streak it leaves.

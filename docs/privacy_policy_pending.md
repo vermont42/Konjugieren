@@ -1193,3 +1193,37 @@ Der erste Punkt über das Quiz in Abschnitt 2 lautet nun:
 ```
 - Quiz-Lebenszyklus-Ereignisse (Starten, Abbrechen, Abschließen einer Fragerunde und wie viele Fragen seine Runden gestellt haben) und wo das Quiz begonnen wurde: auf dem Quiz-Bildschirm, mit Ihren eigenen Verben, auf der Seite eines Verbs, in einer Sammlung, samt der Angabe, welche Sammlung, in einem selbst zusammengestellten Quiz, samt der Angabe, ob Sie Conjugationgroups, Verben oder beides gewählt haben (nicht aber, welche), in einem Übungsset, das jemand mit Ihnen geteilt hat, samt der Angabe, ob es als Link oder als QR-Code kam, bei der Wiederholung Ihrer anstehenden Fragen oder Ihrer Fehler, in der Übung „Verb-Grundlagen“, in der Übung einer Ablautgruppe, allein oder gemischt, samt der Angabe, welche Gruppe, in der Übung „Konjugationen bestimmen“, in der Übung „Lückensätze“, in der „Blitzrunde“, in der täglichen Übung, samt der Angabe, ob Sie diese über ihre Erinnerung begonnen haben, in der täglichen Herausforderung, samt der Angabe, ob Sie diese auf dem Quiz-Bildschirm, über einen Link, den jemand mit Ihnen geteilt hat, oder über das Quiz-Widget begonnen haben, oder über einen Link von außerhalb der App. Wenn Sie eine tägliche Übung abschließen, ungefähr, an wie vielen Tagen in Folge Sie eine abgeschlossen haben (1, 2 bis 6, 7 bis 29 oder 30 und mehr)
 ```
+
+## The daily challenge's link, and a challenge taken from its first answer (2026-11-29)
+
+No new signal or parameter. Phase 7 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md)
+changes two things the daily challenge section describes.
+
+- **The shared link gains `version`**, eight hexadecimal digits such as `3d37d11b`, so that the app
+  that opens a friend's link can say when its own challenge may ask other questions (Josh's D11,
+  2026-11-27). The digits are a hash of the app's verbs and the draw's code at the challenge's
+  level, the same on every device with the same version of the app, and say nothing about the
+  learner, the result, or the device. The shared text goes only where the learner sends it, as
+  before, and the link is never sent as a signal.
+- **A challenge is taken from its first answer**, and its result is kept from then on, with the
+  questions not yet answered counted wrong, so that a challenge quit or left part way cannot be
+  taken again with its answers seen. What is kept is the same five outcomes as before, on the
+  device only. The practice-record paragraph's last sentence said the results of the challenges
+  "you finished lately", which a quit challenge's result makes untrue, so that sentence, as the
+  daily challenge section gives it, changes in those words alone and replaces that version.
+
+### English
+
+The last sentence of the practice-record paragraph now reads:
+
+```
+The results of the daily challenges you took lately, counted from your first answer, are kept on your device too, so that the app can show today's and let you share it, and are never sent unless you share them yourself.
+```
+
+### German
+
+Der letzte Satz des Absatzes über den Übungsstand lautet nun:
+
+```
+Die Ergebnisse der täglichen Herausforderungen, die Sie zuletzt angenommen haben, gezählt ab Ihrer ersten Antwort, bleiben ebenfalls auf Ihrem Gerät, damit die App das heutige zeigen und Sie es teilen können, und werden nie gesendet, es sei denn, Sie teilen sie selbst.
+```

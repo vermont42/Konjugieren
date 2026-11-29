@@ -549,13 +549,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fünf Fragen auf deiner Stufe, heute für alle dieselben. Einmal lösen, dann dein Ergebnis teilen."
+            "value" : "Fünf Fragen auf deiner Stufe, heute für alle dieselben. Sie zählt ab deiner ersten Antwort, auch wenn du abbrichst. Dann dein Ergebnis teilen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Five questions at your level, the same for everyone today. Take it once, then share how you did."
+            "value" : "Five questions at your level, the same for everyone today. It counts from your first answer, even if you quit. Then share how you did."
           }
         }
       }
@@ -573,6 +573,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Done today: %@"
+          }
+        }
+      }
+    },
+    "DailyChallenge.otherVersion" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Link stammt aus einer anderen Version von Konjugieren, deren Verben abweichen können. Deine Fragen sind also vielleicht nicht die, zu denen das geteilte Ergebnis gehört."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This link comes from another version of Konjugieren, whose verbs may differ. Your questions may not be the ones behind the shared result."
           }
         }
       }
@@ -624,6 +641,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld of %3$lld right on the first try, %2$lld on the second. %4$lld of %5$lld points."
+          }
+        }
+      }
+    },
+    "DailyChallenge.taken" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Herausforderung hast du bereits angenommen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You took this challenge."
           }
         }
       }

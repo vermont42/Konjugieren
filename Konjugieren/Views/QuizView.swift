@@ -33,6 +33,12 @@ struct QuizView: View {
   @State private var isShowingQRCode = false
   @State private var shareButtonFrame = CGRect.zero
   @State private var challengeRowFrame = CGRect.zero
+  /// A challenge from a link that is shown rather than started: taken already, or from another
+  /// content version.
+  @State private var challengeLink: DailyChallengeLink?
+  /// When the hub last learned the day, which a day's change refreshes, so that a hub left open
+  /// across midnight shows today's challenge, due counts, and streak.
+  @State private var hubDay = Date.now
 
   var body: some View {
     @Bindable var quiz = quiz
@@ -182,6 +188,14 @@ struct QuizView: View {
     }
     .onChange(of: Current.challengeRequest) {
       startRequestedChallenge()
+    }
+    .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+      hubDay = .now
+    }
+    .sheet(item: $challengeLink) { link in
+      DailyChallengeLinkView(link: link) {
+        quiz.start(scope: .challenge(link.key, source: link.source))
+      }
     }
     .onChange(of: quiz.currentIndex) {
       answerBlanks = []
@@ -656,7 +670,9 @@ struct QuizView: View {
   }
 
   /// A shared link's or the quiz widget's challenge, unless a quiz is under way or showing its
-  /// results, or the challenge was taken already, which leaves the hub showing today's result.
+  /// results. A link to a challenge taken already shows its result, and one from another content
+  /// version says so before Start. The widget's request for a taken challenge leaves the hub
+  /// showing today's result.
   private func startRequestedChallenge() {
     guard sheetScope == nil, let request = Current.challengeRequest else {
       return
@@ -666,11 +682,14 @@ struct QuizView: View {
       return
     }
     navigationPath = NavigationPath()
-    let key = request.key ?? DailyChallenge.Key(date: .now, level: level)
-    guard Current.practice.challengeResult(for: key) == nil else {
-      return
+    switch request.action(level: level, practice: Current.practice) {
+    case .none:
+      break
+    case .show(let link):
+      challengeLink = link
+    case .start(let key):
+      quiz.start(scope: .challenge(key, source: request.source))
     }
-    quiz.start(scope: .challenge(key, source: request.source))
   }
 
   /// A Review, My Mistakes, or Verb Essentials session names itself in the tab's bar, since its
@@ -773,6 +792,7 @@ struct QuizView: View {
           }
 
           practiceSection
+            .id(hubDay)
 
           exercisesSection
 
@@ -1122,7 +1142,8 @@ struct QuizView: View {
   }
 
   /// Today's challenge at the learner's level, which starts it, or, once it is taken, shows its
-  /// result and shares it.
+  /// result and shares it. The tap finds the day again, since the row may have been drawn before
+  /// midnight.
   private var challengeRow: some View {
     let key = DailyChallenge.Key(date: .now, level: level)
     let result = Current.practice.challengeResult(for: key)
@@ -1137,7 +1158,8 @@ struct QuizView: View {
       isLarge: isLarge,
       trailingSystemImage: result == nil ? "play.circle.fill" : "arrowshape.turn.up.right.circle.fill"
     ) {
-      if let result {
+      let key = DailyChallenge.Key(date: .now, level: level)
+      if let result = Current.practice.challengeResult(for: key) {
         result.share(anchorRect: challengeRowFrame)
       } else {
         quiz.start(scope: .challenge(key))

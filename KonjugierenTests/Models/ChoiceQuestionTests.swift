@@ -32,6 +32,15 @@ struct ChoiceQuestionTests {
     return ChoiceQuestions.decode(data)[0]
   }
 
+  /// The English waits for the choice, since for several items it points at the answer (Josh,
+  /// 2026-11-27), and then shows with the reason.
+  @Test(arguments: [0, 1])
+  func aChoiceCardShowsNoEnglishUntilASentenceIsChosen(chosen: Int) throws {
+    let choice = ChoicePrompt(question: try Self.item("lesen.perfekt.1"), rightIndex: 1)
+    #expect(ChoiceQuestionView.english(of: choice, chosenOption: nil) == nil)
+    #expect(ChoiceQuestionView.english(of: choice, chosenOption: chosen) == "Did you read the book over the weekend?")
+  }
+
   /// The first batch, as Josh chose on 2026-11-15: about forty.
   @Test func theBundleHoldsTheItems() {
     #expect(ChoiceQuestions.all.count >= 40)

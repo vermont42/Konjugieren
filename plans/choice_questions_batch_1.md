@@ -30,10 +30,13 @@ in either order.
   - *On Saturday the kids played soccer in the park.*
   - Reason: In conversation, most verbs take the Perfekt Indikativ.
 - `lesen.perfekt.1` · In conversation
-  - ✓ **Hast** du das Buch schon **gelesen**? (Perfekt Indikativ)
-  - ✗ **Last** du das Buch schon? (Präteritum Indikativ)
-  - *Have you read the book yet?*
+  - ✓ **Hast** du das Buch am Wochenende **gelesen**? (Perfekt Indikativ)
+  - ✗ **Last** du das Buch am Wochenende? (Präteritum Indikativ)
+  - *Did you read the book over the weekend?*
   - Reason: In conversation, most verbs take the Perfekt Indikativ.
+  - Reworded 2026-11-29 ([`pedagogy_fixes.md`](pedagogy_fixes.md) Phase 7): "Last du das Buch
+    schon?" asked something else ("Were you already reading it?"), not the same question in
+    another register.
 - `treffen.perfekt.1` · In conversation
   - ✓ Heute Morgen **habe** ich Anna im Supermarkt **getroffen**. (Perfekt Indikativ)
   - ✗ Heute Morgen **traf** ich Anna im Supermarkt. (Präteritum Indikativ)

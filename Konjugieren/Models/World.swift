@@ -150,7 +150,7 @@ class World {
         dailySessionRequest = DailySessionRequest(source: source)
         selectedTab = .quiz
       } else if target == URL.challengeTarget {
-        challengeRequest = DailyChallengeRequest(key: Self.challengeKey(in: url, level: settings.quizLevel), source: source)
+        challengeRequest = Self.challengeRequest(in: url, level: settings.quizLevel, source: source)
         selectedTab = .quiz
       } else {
         selectedTab = .quiz
@@ -191,6 +191,16 @@ extension World {
     }
     let linkedLevel = url.deeplinkQueryValue(named: URL.levelQueryName).flatMap(QuizLevel.init(rawValue:)) ?? level
     return DailyChallenge.Key(dayString: day, level: linkedLevel)
+  }
+
+  /// What a `quiz/challenge` link asks the Quiz tab to start, with the version of the app that made
+  /// it. Nil for a day that has begun nowhere, which only a hand-made link can name.
+  static func challengeRequest(in url: URL, level: QuizLevel, source: AnalyticsSource, now: Date = .now) -> DailyChallengeRequest? {
+    let key = challengeKey(in: url, level: level)
+    if let key, !key.hasBegun(at: now) {
+      return nil
+    }
+    return DailyChallengeRequest(key: key, source: source, version: url.deeplinkQueryValue(named: URL.versionQueryName))
   }
 }
 

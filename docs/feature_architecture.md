@@ -880,9 +880,11 @@ default round, Ten More's included, from Elementary up (Josh, 2026-11-13 and 202
   ranked first round still scores out of 100.
 - **The answer** (`Quiz.submitChoice`): 10 points if right, none if wrong, with no second attempt
   and no re-ask, since a choice of two would then be known. Right or wrong, the card holds, with the
-  clock stopped, showing the right sentence in green, a wrong choice in red, the reason, and
-  Continue (`Quiz.isHoldingChoice`, `Quiz.isHeld`; Josh, 2026-11-15), because a right choice of two
-  can be a guess and the reason is the lesson. Choosing a sentence is not producing its
+  clock stopped, showing the right sentence in green, a wrong choice in red, the reason, the
+  English, and Continue (`Quiz.isHoldingChoice`, `Quiz.isHeld`; Josh, 2026-11-15), because a right
+  choice of two can be a guess and the reason is the lesson. The English shows only after the
+  choice (`ChoiceQuestionView.english(of:chosenOption:)`; Josh's D12, 2026-11-27), since for
+  several items it pointed at the answer: "Have you read the book yet?" at the Perfekt. Choosing a sentence is not producing its
   conjugation, so the practice record and `QuizErrorHistory` are untouched, as for Name the
   Conjugation. The results row shows the right sentence's conjugation, and the chosen one in red
   when wrong. `ChoiceQuestionView` draws the card.
@@ -891,7 +893,8 @@ default round, Ten More's included, from Elementary up (Josh, 2026-11-13 and 202
 - **VoiceOver.** Each sentence is a button read as its sentence and conjugationgroup, under the
   header "Which fits here?"; once chosen, its value says "Your choice" and "The right choice". The
   answer is announced ("Correct. In conversation, most verbs take the Perfekt Indikativ." or
-  "Incorrect. The right choice: … ") and focus moves to the reason. Magic Tap continues.
+  "Incorrect. The right choice: … ") and focus moves to the reason, after which the English is
+  read in an English voice. Magic Tap continues.
 - **The fixture** `KONJUGIEREN_QUIZ_FIXTURE choices` asks ten choice questions, one per reason, when
   the default quiz is started.
 
@@ -996,8 +999,9 @@ Practice, with a flame once there is a streak.
 
 ### The Daily Challenge
 
-The daily challenge is five questions a day at each level, the same on every device on the same
-date, taken once and shared as text (Josh, 2026-11-13 and 2026-11-15). "Daily Challenge" / "Tägliche
+The daily challenge is five questions a day at each level, the same on every device of one content
+version on the same date, taken once from its first answer and shared as text (Josh, 2026-11-13,
+2026-11-15, and 2026-11-27). "Daily Challenge" / "Tägliche
 Herausforderung", the hub's row under the Daily Session.
 
 - **The key** (`Models/DailyChallenge.swift`). `DailyChallenge.Key` is a day, `yyyy-MM-dd` in the
@@ -1008,35 +1012,61 @@ Herausforderung", the hub's row under the Daily Session.
   (`QuizDraw.questions(mixesVerbs: true)`) from the level's pool and `Quiz.defaultVerbs` (sorted),
   five questions, drawn again with the same generator until no verb repeats (at most 20 tries).
   Nothing on the device enters it: not the practice record, My Verbs, the settings, or the quiz's
-  random source. Memoized per key, since the widget's ten days draw at every activation. **Two
-  devices agree when they run the same corpus and the same build**: `QuizDraw` uses the standard
-  library's `randomElement` and `shuffled`, inlined at compile time, so a toolchain could change
-  them, and a corpus that gains verbs changes the band. A challenge shared across app versions may
-  differ; nothing ships before 2027, and the test pins determinism within a build rather than a
-  golden list that every verb import would break.
+  random source. Memoized per key, since the widget's ten days draw at every activation.
+  `QuizDraw` samples with `Int.stableRandom`, `stableRandomElement`, and `stableShuffled`
+  (`Shared/SeededRNG.swift`), whose use of the generator is fixed in the app, rather than the
+  standard library's, which a toolchain could change (2026-11-29). `DailyChallengeTests` pins
+  `SeededRNG`'s outputs, the sampling's, `Quiz.defaultVerbs` sorted at every level, and one draw
+  over a made-up pool and corpus (`aDrawOverAMadeUpCorpusIsPinned`), which only a change to the
+  draw's code can break; that change must raise `DailyChallenge.drawVersion`.
+- **The content version** (Josh's D11, 2026-11-27). A verb import changes the bands, so **two
+  devices agree within one content version**. `DailyChallenge.contentVersion(for:)` is eight hex
+  digits of FNV-1a over everything the draw reads at the level: `drawVersion`, the pool's tables,
+  restrictions, weights, and cells, and for each verb of the band in order its infinitive, whether
+  it is core, whether it is in `QuizDraw.frequentDerivativeBand`, and each reading's family,
+  prefix, and defect. It is derived rather than kept by hand, since a number someone must remember
+  to raise would be forgotten at an import, and an import that leaves a level's band alone leaves
+  its version alone.
 - **The scope.** `QuizScope.challenge(_:source:)`, of kind `.challenge(key)` and with `level` the
   key's, so that a friend's link asks the friend's questions at any level. Never ranked or
   continued, no Live Activity, and **no re-ask**, so that the results are the five questions the shared text reports;
   the correction still holds a wrong answer, and a slip still earns its second attempt at half
   points. Answers move the practice record as in any quiz. `LastQuizResult.Kind.challenge`.
-- **Once a day per level** (Josh, 2026-11-15). `Quiz.finishQuiz` keeps a `DailyChallengeResult` (the
-  key and five outcomes: right, second try, wrong) through `PracticeStore.recordChallenge`, under
-  `dailyChallengeResults` in the App Group, the last 12. A key finished already keeps its first
-  result. A quit challenge keeps nothing and can be started again. Reset Practice keeps them, since
-  each is a day's result rather than part of the record, and forgetting one would reopen it.
-- **The hub and the results.** Not yet taken, the row says what it is and starts it. Taken, it says
-  "Done today: 35 / 50" over the five dots, and shares. The results show the dots under the score
+- **Once a day per level** (Josh, 2026-11-15), **taken from the first answer** (Josh, 2026-11-27).
+  Every answer, a first attempt that earns a second included, keeps the challenge's
+  `DailyChallengeResult` (the key and five outcomes: right, second try, wrong, with a question not
+  yet answered counted wrong) through `PracticeStore.recordChallenge`, under
+  `dailyChallengeResults` in the App Group. A quit therefore leaves the challenge taken with the
+  rest wrong, and so does an app left during one, at its next launch. A challenge quit before any
+  answer is not taken. `Quiz.start` starts no challenge whose key has a result. Results are kept
+  one a key, at most 120, the oldest day dropped first; since no link opens a day that has begun
+  nowhere (below), no number of links can push out today's. Reset Practice keeps them, since each
+  is a day's result rather than part of the record, and forgetting one would reopen it.
+- **The hub and the results.** Not yet taken, the row says what it is, and that it counts from the
+  first answer, and starts it. Taken, it says "Done today: 35 / 50" over the five dots, and shares.
+  The tap finds the day again, and the hub's practice section is redrawn at
+  `UIApplication.significantTimeChangeNotification`, so a hub left open across midnight offers
+  today's challenge, due counts, and streak. The results show the dots under the score
   and Share Result in Ten More's place. In the app the dots are drawn as circles in the quiz's dot
   colors (`ChallengeDots`), not as the shared text's emoji, which the iOS 26 simulator draws as
   tofu (see [`emoji_assets.md`](emoji_assets.md)).
 - **The shared text** (`DailyChallengeResult.shareText`, approved by Josh on 2026-11-15): the title,
   the date in the app's language and the level, the dots in the quiz's dot colors (🟡 right, 🟠 right
   on the second try, 🔴 wrong) with the points out of 50, a link that opens the same challenge
-  (`konjugieren://quiz/challenge?date=…&level=…&source=challengeLink`), and the App Store link.
-- **The links.** `quiz/challenge` sets `World.challengeRequest`, which the Quiz tab starts unless a
-  quiz is under way or showing results, or the key is taken already, which leaves the hub showing
-  today's result. A link without a valid date asks for today's, and one without a known level asks
-  at the learner's (`World.challengeKey(in:level:)`).
+  (`konjugieren://quiz/challenge?date=…&level=…&version=…&source=challengeLink`, the version the
+  level's content version), and the App Store link.
+- **The links.** `quiz/challenge` sets `World.challengeRequest` (`World.challengeRequest(in:level:source:now:)`),
+  unless its date has begun nowhere on Earth (`DailyChallenge.Key.hasBegun(at:)`, which reads the
+  date at UTC+14, so that a friend's today across the date line still opens); such a link opens the
+  Quiz tab and starts nothing. A link without a valid date asks for today's, and one without a known
+  level asks at the learner's (`World.challengeKey(in:level:)`). Unless a quiz is under way or
+  showing results, the Quiz tab does what `DailyChallengeRequest.action(level:practice:now:)` says.
+  A link to a taken challenge, or one whose `version` differs from the app's, shows
+  `DailyChallengeLinkView`: the date and level, a note when the version differs ("This link comes
+  from another version of Konjugieren, whose verbs may differ…"), and then the result with Share
+  for a taken challenge, or Start for the learner's own challenge of that day and level. Any other
+  link starts the challenge. The widget's request, which has no key, starts today's at the
+  learner's level, or leaves the hub showing today's result once it is taken.
 - **The quiz widget** asks the challenge's first question. See [Quiz Widget](#quiz-widget).
 - **Signals.** `source` `challenge`, `challengeLink`, or `challengeWidget` on the quiz signals
   (`deeplink` for a `quiz/challenge` link without a `source`), with
@@ -1265,7 +1295,7 @@ konjugieren://<route>[/<target>][?<item>=<value>&…]
 | `search` | None | `q`, the text; `source` | The verb list with its search field. With text, the results show with the keyboard down; with none (or `q` empty), the field is cleared and focused for typing |
 | `info` | A `stableKey`, or a legacy position | None | The article |
 | `family` | A `BrowseableFamily` raw value | None | The family's page |
-| `quiz` | `set`, `daily`, `challenge`, or any other (today `start`) | For `set`: `groups`, `verbs` or `infinitives`, `level`, `source`; for `daily`, `source`; for `challenge`, `date`, `level`, `source` | `set` shows a practice set in a sheet over the open tab; `daily` opens the Quiz tab and starts a daily session unless a quiz is under way or showing results (`World.dailySessionRequest`), which the reminder taps (`quiz/daily?source=reminder`); `challenge` opens the Quiz tab and starts that day's challenge at that level, or today's at the learner's level without a date, unless a quiz is under way or the challenge was taken (`World.challengeRequest`); any other target, the Quiz tab |
+| `quiz` | `set`, `daily`, `challenge`, or any other (today `start`) | For `set`: `groups`, `verbs` or `infinitives`, `level`, `source`; for `daily`, `source`; for `challenge`, `date`, `level`, `version`, `source` | `set` shows a practice set in a sheet over the open tab; `daily` opens the Quiz tab and starts a daily session unless a quiz is under way or showing results (`World.dailySessionRequest`), which the reminder taps (`quiz/daily?source=reminder`); `challenge` opens the Quiz tab and starts that day's challenge at that level, or today's at the learner's level without a date, unless a quiz is under way; a link to a taken challenge shows its result, one from another content version says so before Start, and one dated after every time zone's today starts nothing (`World.challengeRequest`, [The Daily Challenge](#the-daily-challenge)); any other target, the Quiz tab |
 | `list` | A collection's key: `top100`, `modals`, `sein`, or `ablaut-<exemplar>` (`ablaut-hängen`, percent-encoded) | `source` | The Families tab, on the collection's page, or for an ablaut group, the Ablaut page with that group expanded |
 
 **Collections.** A collection is `list/<key>`. No quiz link names a collection: a shared

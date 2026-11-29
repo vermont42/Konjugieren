@@ -1406,6 +1406,10 @@ enum L {
       String(localized: "DailyChallenge.doneToday \(result)")
     }
 
+    static var otherVersion: String {
+      String(localized: "DailyChallenge.otherVersion")
+    }
+
     static var share: String {
       String(localized: "DailyChallenge.share")
     }
@@ -1416,6 +1420,10 @@ enum L {
 
     static func spokenResult(right: Int, secondTry: Int, count: Int, score: Int, maximum: Int) -> String {
       String(localized: "DailyChallenge.spokenResult \(right) \(secondTry) \(count) \(score) \(maximum)")
+    }
+
+    static var taken: String {
+      String(localized: "DailyChallenge.taken")
     }
 
     static var title: String {

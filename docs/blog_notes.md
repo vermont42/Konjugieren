@@ -13520,3 +13520,63 @@ exact five matters only in the first round, where it always holds.
 
 The full suite passed with 1,130 tests. Its testing took 245 seconds, against 257 for the code
 before the phase, measured the same evening, so the phase costs the run nothing.
+
+## The Daily Challenge, Taken From Its First Answer (2026-11-29)
+
+Phase 7 of `plans/pedagogy_fixes.md` closed the holes the review found in the daily challenge, and
+moved the choice question's English to where it no longer gives the answer away.
+
+The worst hole was the simplest. A challenge's result was kept only when the challenge finished,
+so a learner could answer four questions wrong, read each correction, quit, and start again with
+the same four questions in the same order, then share a perfect score. Josh ruled that a challenge
+is taken from its first answer, and that leaving the app during one counts as quitting it. The fix
+is to keep the result at every answer, with the questions not yet answered counted wrong. A quit
+then needs nothing of its own, and neither does a process that dies mid-challenge: the next launch
+simply finds the result there. `Quiz.start` refuses a key that has a result, which made the store's
+side trivial, since only the challenge in progress can have written its own key. I read "leaving
+the app" as the codebase's own word for a process that ended during a quiz, the one
+`QuizAbandonment` uses, and noted in the plan that if Josh meant backgrounding, that is one more
+hook on top.
+
+The subtler hole was the promise "the same on every device on the same date". It held only within
+one build and one corpus. The challenge's draw used the standard library's `Int.random`,
+`randomElement`, and `shuffled`, whose use of the generator Swift does not document, and
+`VerbDraw` had already avoided them for exactly that reason. So the two daily draws followed
+different policies. `SeededRNG` now lives in its own file with a bounded pick by rejection
+sampling, an element pick, and a Fisher-Yates shuffle, all over `next()`, and `QuizDraw`'s core
+uses them. The pins that test them were computed in Python, apart from Swift, so a test cannot
+merely agree with itself. The old determinism test drew twice in one process, which can catch
+nothing a toolchain or a launch changes.
+
+A corpus import still moves the bands, and Josh chose to accept "the same within a version" and
+say so. The link now carries a content version, and a friend's link from another version says,
+before Start, that the questions may differ. The plan suggested hashing the band's infinitives,
+and I hashed a little more: whether each verb is core, whether it is in the frequent-derivative
+band, and each reading's family, prefix, and defect, because a reclassified reading moves the
+draw without changing a single infinitive. The pool goes in too. What cannot be derived is the
+draw's own code, so there is one hand-kept number, `drawVersion`, and a pinned draw over a made-up
+pool and corpus whose failure message says to raise it. A test that cannot be broken by an import
+but is broken by exactly the change that needs the bump is the closest thing to a reminder that
+works.
+
+One place I departed from the plan on purpose: it said to refuse a link dated after today. But a
+friend in Auckland is on the learner's tomorrow for most of a California day, and their link is
+honest. The rule is now "a day that has begun nowhere", the date at UTC+14. That bound also makes
+the results' cap safe by construction. At most two days per level can be on or after today, so
+keeping results one per key and dropping the oldest day first means no number of links can push
+today's out. The old list of twelve, newest last, could be emptied by twelve taps.
+
+The choice question's English used to sit under the two sentences before the learner chose, and
+"Have you read the book yet?" all but names the Perfekt. It now appears under the reason, after
+the choice. One item's distractor, "Last du das Buch schon?", asked a different question ("Were
+you already reading it?"), not the same one in another register, so the pair became "Hast du das
+Buch am Wochenende gelesen?" over "Last du das Buch am Wochenende?". Josh has not yet read the
+new wording.
+
+The emulation check again showed which tests mean something. With the old behavior put back in
+seven places, every new test of behavior failed, and the one that passed, a challenge quit before
+any answer, is the half of the rule that the old code already met.
+
+The full suite passed with 1,143 tests in 114 suites, SwiftLint found nothing, and on the
+simulator a quit challenge's link showed its five red dots where it used to offer the questions
+again.

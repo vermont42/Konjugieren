@@ -3,7 +3,9 @@
 import SwiftUI
 
 /// A choice question's two sentences, each with its conjugation highlighted and its
-/// conjugationgroup named beneath, and, once one is chosen, the reason and Continue.
+/// conjugationgroup named beneath, and, once one is chosen, the reason, the English, and Continue.
+/// The English waits for the choice, since "Have you read the book yet?" points at the Perfekt
+/// (Josh, 2026-11-27).
 struct ChoiceQuestionView: View {
   let choice: ChoicePrompt
   /// The chosen sentence, once the learner has chosen.
@@ -24,14 +26,6 @@ struct ChoiceQuestionView: View {
         optionButton(option, index: index)
       }
 
-      Text(verbatim: choice.question.english)
-        .font(.subheadline)
-        .italic()
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-        .englishPronunciation()
-        .accessibilityIdentifier("choice_english")
-
       if chosenOption != nil {
         Label(choice.question.reasonLine(lang: lang), systemImage: "lightbulb.fill")
           .font(.subheadline)
@@ -39,7 +33,19 @@ struct ChoiceQuestionView: View {
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityFocused(reasonIsFocused)
           .accessibilityIdentifier("choice_reason")
+      }
 
+      if let english = Self.english(of: choice, chosenOption: chosenOption) {
+        Text(verbatim: english)
+          .font(.subheadline)
+          .italic()
+          .foregroundStyle(.secondary)
+          .fixedSize(horizontal: false, vertical: true)
+          .englishPronunciation()
+          .accessibilityIdentifier("choice_english")
+      }
+
+      if chosenOption != nil {
         Button(action: onContinue) {
           Label(L.Quiz.continueAfterCorrection, systemImage: "arrow.right")
             .frame(maxWidth: 400)
@@ -104,6 +110,11 @@ struct ChoiceQuestionView: View {
     .accessibilityHint(isAnswered ? "" : L.Accessibility.choiceOptionHint)
     .accessibilityAddTraits(.isButton)
     .accessibilityIdentifier("choice_option_\(index)")
+  }
+
+  /// The sentence's English, once a sentence is chosen.
+  static func english(of choice: ChoicePrompt, chosenOption: Int?) -> String? {
+    chosenOption == nil ? nil : choice.question.english
   }
 
   private static func accessibilityValue(isRight: Bool, isChosen: Bool, isAnswered: Bool) -> String {

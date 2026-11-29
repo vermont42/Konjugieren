@@ -25,7 +25,8 @@ struct QuizQuestionKey: Hashable {
 /// no verb of the scope fits is left out. No cell is asked that its reading lacks
 /// (`Reading.has`), such as a modal's Imperativ or ich regne. No question is drawn twice, so a
 /// scope with fewer distinct questions than `count` gets fewer: a one-verb group at Beginner has
-/// nine.
+/// nine. It samples with `stableRandom`, `stableRandomElement`, and `stableShuffled`, since the
+/// daily challenge is this draw and must not move with a toolchain.
 enum QuizDraw {
   /// Half of a mixed quiz's questions, rounded down, ask a strong or mixed reading.
   static let strongShareDivisor = 2
@@ -284,7 +285,7 @@ enum QuizDraw {
     guard totalWeight > 0 else {
       return nil
     }
-    var roll = Int.random(in: 0..<totalWeight, using: &generator)
+    var roll = Int.stableRandom(in: 0..<totalWeight, using: &generator)
     return kinds.firstIndex { kind in
       if roll < kind.entry.weight {
         return true
@@ -318,7 +319,7 @@ enum QuizDraw {
     admitsCell: (Conjugationgroup) -> Bool = { _ in true },
     using generator: inout some RandomNumberGenerator
   ) -> QuizDrawnQuestion? {
-    while let position = matches.indices.randomElement(using: &generator) {
+    while let position = matches.indices.stableRandomElement(using: &generator) {
       let match = matches[position]
       let open: [(readingIndex: Int, cells: [Conjugationgroup])] = match.readingIndices.compactMap { readingIndex in
         guard let reading = match.verb.reading(at: readingIndex) else {
@@ -329,7 +330,7 @@ enum QuizDraw {
         }
         return cells.isEmpty ? nil : (readingIndex, cells)
       }
-      if let reading = open.randomElement(using: &generator), let cell = reading.cells.randomElement(using: &generator) {
+      if let reading = open.stableRandomElement(using: &generator), let cell = reading.cells.stableRandomElement(using: &generator) {
         return QuizDrawnQuestion(verb: match.verb, conjugationgroup: cell, readingIndex: reading.readingIndex)
       }
       matches.remove(at: position)
@@ -377,11 +378,11 @@ enum QuizDraw {
     let coreOnly = slots.indices.filter { !kinds[slots[$0].kindIndex].hasCandidate(where: { verb, _ in !isCore(verb) }) }
     var roleNeeds: [(role: Role, count: Int)] = [(.core, max(0, minimumCoreQuestions - coreOnly.count - joined(.core)))]
     if reachesRareDerivatives {
-      roleNeeds.append((.rareDerivative, max(0, Int.random(in: rareDerivativeRange, using: &generator) - joined(.rareDerivative))))
+      roleNeeds.append((.rareDerivative, max(0, Int.stableRandom(in: rareDerivativeRange, using: &generator) - joined(.rareDerivative))))
     } else {
       roleNeeds.append((.derivative, max(0, 1 - joined(.derivative))))
     }
-    var unassigned = slots.indices.filter { !coreOnly.contains($0) }.shuffled(using: &generator)
+    var unassigned = slots.indices.filter { !coreOnly.contains($0) }.stableShuffled(using: &generator)
     for (role, needed) in roleNeeds {
       for _ in 0..<needed {
         guard let position = unassigned.firstIndex(where: { kinds[slots[$0].kindIndex].hasCandidate(where: fits(role)) }) else {
@@ -404,7 +405,7 @@ enum QuizDraw {
     }
     let joinedStrong = fixed.filter { isStrong($0.verb.reading(at: $0.readingIndex) ?? $0.verb.primaryReading) }.count
     let strongNeeded = (count + fixed.count) / strongShareDivisor - joinedStrong - slots.filter { $0.isStrong == true }.count
-    for (offset, index) in flexible.shuffled(using: &generator).enumerated() {
+    for (offset, index) in flexible.stableShuffled(using: &generator).enumerated() {
       slots[index].isStrong = offset < strongNeeded
     }
 
@@ -432,7 +433,7 @@ enum QuizDraw {
           return question
         }
       }
-      for other in kinds.indices.filter({ $0 != slot.kindIndex }).shuffled(using: &generator) {
+      for other in kinds.indices.filter({ $0 != slot.kindIndex }).stableShuffled(using: &generator) {
         if let question = question(for: Slot(kindIndex: other, isAnyVerb: true)) {
           return question
         }

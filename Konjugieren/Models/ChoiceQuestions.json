@@ -80,13 +80,13 @@
     "reason": "perfekt_in_conversation",
     "right": {
       "table": "perfekt_indikativ",
-      "de": "{Hast} du das Buch schon {gelesen}?"
+      "de": "{Hast} du das Buch am Wochenende {gelesen}?"
     },
     "other": {
       "table": "praeteritum_indikativ",
-      "de": "{Last} du das Buch schon?"
+      "de": "{Last} du das Buch am Wochenende?"
     },
-    "en": "Have you read the book yet?",
+    "en": "Did you read the book over the weekend?",
     "reviewed": true
   },
   {

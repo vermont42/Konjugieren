@@ -3,11 +3,16 @@
 import Foundation
 import UIKit
 
-/// The daily challenge: five questions a day at each level,
-/// the same on every device on the same date, taken once and shared as a short text (Josh,
-/// 2026-11-13 and 2026-11-15).
+/// The daily challenge: five questions a day at each level, the same on every device of one
+/// content version on the same date, taken from its first answer and shared as a short text
+/// (Josh, 2026-11-13, 2026-11-15, and 2026-11-27).
 enum DailyChallenge {
   static let questionCount = 5
+
+  /// The version of the draw's own code, which `contentVersion` folds in. Raise it whenever a
+  /// change to `QuizDraw`'s mixed draw or to `draw(for:verbs:)` changes what a seed draws, as
+  /// `DailyChallengeTests.aDrawOverAMadeUpCorpusIsPinned` will show.
+  static let drawVersion = 1
 
   /// Draws repeat until no verb is asked twice, since five questions are few enough that two on
   /// sein would be a fifth of the challenge each. The limit keeps a corpus that cannot comply from
@@ -41,6 +46,13 @@ enum DailyChallenge {
       self.init(day: dayString, level: level)
     }
 
+    /// Whether the day has begun somewhere on Earth by `now`. A friend's today can be the learner's
+    /// tomorrow across the date line, but a day that has begun nowhere is one no friend has taken,
+    /// and opening it would preview tomorrow's challenge and the widget's question with it.
+    func hasBegun(at now: Date) -> Bool {
+      day <= DailyChallenge.earliestTimeZoneDayFormatter.string(from: now)
+    }
+
     /// The text the seed is made from. Changing it changes every challenge on every device.
     var seedText: String {
       "challenge-\(day)-\(levelKey)"
@@ -55,6 +67,15 @@ enum DailyChallenge {
     /// Noon of the day, which no time-zone change moves to another date.
     var date: Date {
       DailyChallenge.date(fromDayString: day) ?? .now
+    }
+
+    /// "November 15, 2026", in the app's language rather than the region's.
+    func longDate(locale: Locale = DailyChallenge.appLocale) -> String {
+      let formatter = DateFormatter()
+      formatter.locale = locale
+      formatter.dateStyle = .long
+      formatter.timeStyle = .none
+      return formatter.string(from: date)
     }
   }
 
@@ -121,15 +142,22 @@ enum DailyChallenge {
     return formatter
   }
 
+  // Kiribati's Line Islands, UTC+14, begin each day first.
+  private static var earliestTimeZoneDayFormatter: DateFormatter {
+    let formatter = dayFormatter
+    formatter.timeZone = TimeZone(secondsFromGMT: 14 * 3_600)
+    return formatter
+  }
+
   private static var cache: [Key: [QuizDrawnQuestion]] = [:]
 
   /// The challenge's five questions: the default quiz's balanced draw from the level's pool and
   /// band, seeded by the key alone, so that nothing on the device (the practice record, My Verbs,
   /// the settings) enters it. The corpus is sorted first, as `Quiz.defaultVerbs` does, since a
-  /// dictionary's order changes from launch to launch. Two devices agree as long as they run the
-  /// same corpus and the same build: `QuizDraw` uses the standard library's `randomElement` and
-  /// `shuffled`, whose use of the generator a new toolchain could change, so `DailyChallengeTests`
-  /// pins the seed and the draw's determinism.
+  /// dictionary's order changes from launch to launch. `QuizDraw` samples with `SeededRNG`'s
+  /// stable sampling rather than the standard library's, so a toolchain cannot move the draw, and
+  /// `DailyChallengeTests` pins the generator, the sampling, and a draw over a made-up corpus. A
+  /// verb import still changes the bands, so two devices agree within one `contentVersion`.
   static func questions(for key: Key) -> [QuizDrawnQuestion] {
     if let cached = cache[key] {
       return cached
@@ -140,28 +168,67 @@ enum DailyChallenge {
   }
 
   /// `questions(for:)` without the cache, which the widget's ten days and the hub would otherwise
-  /// draw again at every launch.
-  static func draw(for key: Key) -> [QuizDrawnQuestion] {
-    let level = key.level
-    let verbs = Quiz.defaultVerbs(for: level)
+  /// draw again at every launch. A test passes its own pool and verbs, so that a pinned draw
+  /// changes only with the draw's code.
+  static func draw(for key: Key, pool: [QuizPoolEntry]? = nil, verbs: [Verb]? = nil) -> [QuizDrawnQuestion] {
+    let pool = pool ?? key.level.pool
+    let verbs = verbs ?? Quiz.defaultVerbs(for: key.level)
     var generator = SeededRNG(seed: key.seed)
     var drawn: [QuizDrawnQuestion] = []
     for _ in 0..<distinctVerbAttempts {
-      drawn = QuizDraw.questions(pool: level.pool, verbs: verbs, readingIndex: nil, count: questionCount, distinctCells: false, mixesVerbs: true, using: &generator)
+      drawn = QuizDraw.questions(pool: pool, verbs: verbs, readingIndex: nil, count: questionCount, distinctCells: false, mixesVerbs: true, using: &generator)
       if Set(drawn.map(\.verb.infinitiv)).count == drawn.count {
         break
       }
     }
     return drawn
   }
+
+  private static var contentVersions: [QuizLevel: String] = [:]
+
+  /// What a shared link carries, so that a link from an app whose challenge at the level differs
+  /// can say so: eight hex digits of FNV-1a over everything the draw reads, the level's pool and
+  /// its band's verbs in order, with `drawVersion`. A verb import that changes the band changes
+  /// it, and one that leaves the band alone does not. Derived rather than kept by hand, since a
+  /// number someone must remember to raise would be forgotten at an import.
+  static func contentVersion(for level: QuizLevel) -> String {
+    if let cached = contentVersions[level] {
+      return cached
+    }
+    let version = contentVersion(pool: level.pool, verbs: Quiz.defaultVerbs(for: level))
+    contentVersions[level] = version
+    return version
+  }
+
+  static func contentVersion(pool: [QuizPoolEntry], verbs: [Verb]) -> String {
+    var text = "draw \(drawVersion)\n"
+    for entry in pool {
+      text += "\(entry.table.articleKey) \(entry.verbs) \(entry.weight) \(entry.cells.map { String(describing: $0) }.joined(separator: ","))\n"
+    }
+    for verb in verbs {
+      text += "\(verb.infinitiv) \(QuizDraw.isCore(verb)) \(verb.isIn(QuizDraw.frequentDerivativeBand))"
+      for reading in verb.readings {
+        text += " \(reading.family) \(QuizDraw.isDerivative(reading)) \(reading.defect.map { String(describing: $0) } ?? "-")"
+      }
+      text += "\n"
+    }
+    return String(WidgetQuizQuestion.stableSeed(for: text) & 0xFFFF_FFFF, radix: 16).leftPadded(to: 8)
+  }
 }
 
-/// A finished challenge, kept on the device and sent nowhere, so that the hub can show the day's
-/// result and share it, and so that a challenge is taken once.
+private extension String {
+  func leftPadded(to length: Int) -> String {
+    String(repeating: "0", count: max(0, length - count)) + self
+  }
+}
+
+/// A challenge's result, kept on the device from its first answer and sent nowhere, so that the
+/// hub can show the day's result and share it, and so that a challenge is taken once.
 struct DailyChallengeResult: Codable, Equatable {
   static let storageKey = "dailyChallengeResults"
-  /// Enough for a week's challenges at a level, and a few opened from links.
-  static let keptCount = 12
+  /// A month of challenges at every level. The oldest day goes first, and no link opens a day that
+  /// has begun nowhere, so no number of links can push today's out.
+  static let keptCount = 120
 
   let key: DailyChallenge.Key
   let outcomes: [DailyChallenge.Outcome]
@@ -186,7 +253,9 @@ struct DailyChallengeResult: Codable, Equatable {
     return L.DailyChallenge.spokenResult(right: right, secondTry: secondTry, count: outcomes.count, score: score, maximum: DailyChallenge.maximumScore)
   }
 
-  /// The challenge's five questions as first asked, a slip's second attempt included.
+  /// The challenge's five questions as first asked, a slip's second attempt included. A question
+  /// not yet answered counts as wrong, so that a challenge quit or left part way is taken with
+  /// the rest wrong (Josh, 2026-11-27).
   init(key: DailyChallenge.Key, questions: [QuizItem]) {
     self.key = key
     outcomes = questions.filter { !$0.isReask }.prefix(DailyChallenge.questionCount).map { DailyChallenge.Outcome($0.state) }
@@ -198,19 +267,16 @@ struct DailyChallengeResult: Codable, Equatable {
   }
 
   /// The text the results and the hub share, as Josh approved it on 2026-11-15: the date, the
-  /// level, the dots, the points, a link that opens the same challenge, and the App Store.
+  /// level, the dots, the points, a link that opens the same challenge, and the App Store. The
+  /// link carries the level's `contentVersion`.
   func shareText(locale: Locale = DailyChallenge.appLocale) -> String {
-    let formatter = DateFormatter()
-    formatter.locale = locale
-    formatter.dateStyle = .long
-    formatter.timeStyle = .none
-    return L.DailyChallenge.shareText(
-      date: formatter.string(from: key.date),
+    L.DailyChallenge.shareText(
+      date: key.longDate(locale: locale),
       level: key.level.localizedName,
       dots: dots,
       score: score,
       maximum: DailyChallenge.maximumScore,
-      link: URL.challengeDeeplink(key, source: .challengeLink)?.absoluteString ?? "",
+      link: URL.challengeDeeplink(key, source: .challengeLink, version: DailyChallenge.contentVersion(for: key.level))?.absoluteString ?? "",
       appStoreLink: URL.appStore.absoluteString
     )
   }
@@ -253,10 +319,53 @@ extension QuizScope {
   }
 }
 
+/// A challenge a link named that the Quiz tab shows rather than starts: one taken already, whose
+/// result it shows, or one from another content version, whose note comes before Start.
+struct DailyChallengeLink: Identifiable, Equatable {
+  let key: DailyChallenge.Key
+  let source: AnalyticsSource
+  let isFromAnotherVersion: Bool
+
+  var id: DailyChallenge.Key {
+    key
+  }
+}
+
+extension DailyChallengeRequest {
+  /// What the Quiz tab does with the request: shows a link that names a taken challenge or comes
+  /// from another version, starts one it can, and otherwise leaves the hub as it is. A request
+  /// without a key, the widget's, never shows a link, since the hub shows today's result.
+  enum Action: Equatable {
+    case none
+    case show(DailyChallengeLink)
+    case start(DailyChallenge.Key)
+  }
+
+  func action(level: QuizLevel, practice: PracticeStore, now: Date = .now) -> Action {
+    let key = key ?? DailyChallenge.Key(date: now, level: level)
+    let isTaken = practice.challengeResult(for: key) != nil
+    if self.key != nil, isTaken || isFromAnotherVersion {
+      return .show(DailyChallengeLink(key: key, source: source, isFromAnotherVersion: isFromAnotherVersion))
+    }
+    return isTaken ? .none : .start(key)
+  }
+}
+
 /// A request, from a shared link or the quiz widget, that the Quiz tab start a challenge.
 struct DailyChallengeRequest: Equatable {
   let id = UUID()
   /// Nil asks for today's at the learner's level.
   let key: DailyChallenge.Key?
   let source: AnalyticsSource
+  /// The `contentVersion` of the app that made the link. Nil for the widget, and for a link made
+  /// without one.
+  var version: String?
+
+  /// Whether the link comes from an app whose challenge at its level may ask other questions.
+  var isFromAnotherVersion: Bool {
+    guard let key, let version else {
+      return false
+    }
+    return version != DailyChallenge.contentVersion(for: key.level)
+  }
 }

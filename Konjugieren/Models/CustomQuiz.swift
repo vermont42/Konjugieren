@@ -23,12 +23,14 @@ struct CustomQuiz: Equatable {
   }
 
   /// What the quiz asks. A table's kind is Advanced's, the fullest, so that the Präteritum is
-  /// asked of every verb and the Imperativ of wir too.
+  /// asked of every verb and the Imperativ of wir too, and it is marked chosen. With no tables the
+  /// level's own kinds are asked, restrictions and all: singen's group at Elementary asks no
+  /// Präteritum, which Elementary keeps to sein, haben, and the modals.
   func pool(level: QuizLevel) -> [QuizPoolEntry] {
     guard !tables.isEmpty else {
       return level.pool
     }
-    return QuizLevel.advanced.pool.filter { tables.contains($0.table) }
+    return QuizLevel.advanced.pool.filter { tables.contains($0.table) }.map { $0.chosen() }
   }
 
   /// What `startQuiz` says the learner chose, without saying what.
@@ -197,17 +199,24 @@ enum QuizVerbSet: Hashable {
 
 extension QuizScope {
   /// Whether a quiz drawn from its pool, as a custom quiz and a practice set are, has a question
-  /// to ask. One of only cells its verbs lack, such as the modals' Imperativ, has none, and the
-  /// screen with its Start says why.
-  func asksAnything(level: QuizLevel) -> Bool {
+  /// to ask beyond those `asked`. One of only cells its verbs lack, such as the modals' Imperativ,
+  /// has none, and the screen with its Start says why. A session whose rounds have asked every
+  /// question its scope holds has none left, and its results offer no Ten More.
+  func asksAnything(level: QuizLevel, excluding asked: Set<QuizQuestionKey> = []) -> Bool {
     QuizDraw.asksAnything(
       pool: pool(level: level),
       verbs: verbs ?? Quiz.defaultVerbs(for: level),
       readingIndex: readingIndex,
       distinctCells: !continues,
-      relaxesRestrictions: custom != nil,
+      excluding: asked,
       admitsReading: { admits($0) }
     )
+  }
+
+  /// How many questions a first round asks: ten, or fewer for a scope that holds fewer, since a
+  /// round asks no question twice. A one-verb ablaut group at Beginner holds nine.
+  func firstRoundLength(level: QuizLevel) -> Int {
+    QuizDraw.questionCount(pool: pool(level: level), verbs: verbs ?? Quiz.defaultVerbs(for: level), readingIndex: readingIndex, limit: questionCount, admitsReading: { admits($0) })
   }
 
   /// A custom quiz from the Quiz tab: ten questions, then Ten More, never ranked.

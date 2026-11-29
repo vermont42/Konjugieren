@@ -21,9 +21,17 @@ struct CustomQuizTests {
     infinitives.map { Verb.verbs[$0]! }
   }
 
-  private func draw(pool: [QuizPoolEntry], verbs: [Verb], relaxesRestrictions: Bool = false, seed: UInt64 = 7) -> [QuizDrawnQuestion] {
-    var generator = SeededRNG(seed: seed)
-    return QuizDraw.questions(pool: pool, verbs: verbs, readingIndex: nil, count: 200, distinctCells: false, relaxesRestrictions: relaxesRestrictions, using: &generator)
+  /// Twenty rounds of ten, since a round asks no question twice.
+  private func draw(pool: [QuizPoolEntry], verbs: [Verb]) -> [QuizDrawnQuestion] {
+    (UInt64(1)...20).flatMap { seed in
+      var generator = SeededRNG(seed: seed)
+      return QuizDraw.questions(pool: pool, verbs: verbs, readingIndex: nil, count: Quiz.questionCount, distinctCells: false, using: &generator)
+    }
+  }
+
+  /// The same kinds, as a level's own, which the learner did not choose.
+  private func unchosen(_ pool: [QuizPoolEntry]) -> [QuizPoolEntry] {
+    QuizLevel.advanced.pool.filter { entry in pool.contains { $0.table == entry.table } }
   }
 
   // The cases are looped rather than passed as arguments, which Swift Testing builds off the main
@@ -94,15 +102,16 @@ struct CustomQuizTests {
   @Test func aChosenRestrictedTableFallsBackToEveryVerb() {
     let pool = CustomQuiz(tables: [.präteritumKonjunktivII]).pool(level: .beginner)
     let weak = verbs(["machen", "sagen", "spielen"])
-    #expect(draw(pool: pool, verbs: weak).isEmpty)
-    let relaxed = draw(pool: pool, verbs: weak, relaxesRestrictions: true)
+    #expect(pool.allSatisfy { $0.isChosen })
+    #expect(draw(pool: unchosen(pool), verbs: weak).isEmpty)
+    let relaxed = draw(pool: pool, verbs: weak)
     #expect(relaxed.count == 200)
     #expect(relaxed.allSatisfy { $0.conjugationgroup.table == .präteritumKonjunktivII })
   }
 
   @Test func theRestrictionHoldsWhereAVerbFitsIt() {
     let pool = CustomQuiz(tables: [.präteritumKonjunktivII]).pool(level: .beginner)
-    let questions = draw(pool: pool, verbs: verbs(["machen", "sagen", "singen"]), relaxesRestrictions: true)
+    let questions = draw(pool: pool, verbs: verbs(["machen", "sagen", "singen"]))
     #expect(questions.allSatisfy { $0.verb.infinitiv == "singen" })
   }
 

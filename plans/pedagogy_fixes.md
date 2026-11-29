@@ -29,7 +29,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 3 | Done | 2026-11-28 | `852649d` | L2, L3, L5, C6 | D2, D3, D5 |
 | 4 | Done | 2026-11-28 | `b9cf1ee` | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro, and the Speed Round's) | D6, D7 |
 | 5 | Done | 2026-11-28 | `f7179a4`, `5e91b6b` (the impersonal marks) | L1 | D1. Josh ruled on the list the same day ([`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md)) |
-| 6 | Not started | | | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
+| 6 | Awaiting Josh | 2026-11-28 | | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
 | 7 | Not started | | | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
 | 8 | Not started | | | L15, L17, C1, C2, C3 | D13 |
 | 9 | Not started | | | P1, P2, P3, P4, P8, P10 | D14 |
@@ -409,6 +409,8 @@ as a defect where it noticed one.
 session's rounds while unasked questions remain. What a scope with fewer than ten distinct
 questions should do is [D9](#d9).
 
+**Fixed on `main` 2026-11-28 (Phase 6)** as suggested, with D9 (a): `QuizDraw.questions` draws without replacement over `QuizQuestionKey`, Ten More passes the session's questions as `excluding`, and `canContinue` asks `QuizScope.asksAnything(level:excluding:)`. The daily session's draw also avoids its own due questions.
+
 <a id="l10"></a>
 ### L10. A custom quiz that chooses only verbs still lifts the level's restrictions (Run, Medium)
 
@@ -426,6 +428,8 @@ inherit it. `aVerbSetAloneAsksTheLevelsTables` runs only at Beginner, which rest
 **Fix.** Relax only where the learner chose the conjugationgroup:
 `scope.custom?.tables.isEmpty == false`. Better, mark the relaxation on the `QuizPoolEntry` that
 `CustomQuiz.pool` builds from a chosen table, so the draw takes no flag.
+
+**Fixed on `main` 2026-11-28 (Phase 6)** by the better of the two fixes: `CustomQuiz.pool` marks each chosen table's kind (`QuizPoolEntry.isChosen`), and the draw relaxes only a chosen kind, so `relaxesRestrictions` is gone. `asksAnything` relaxes by the same rule.
 
 <a id="l11"></a>
 ### L11. The mix is guaranteed for the questions drawn, not for the round (Run, Medium)
@@ -448,6 +452,8 @@ questions ask a strong or mixed reading and that exactly one to three ask a rare
 Two tests assert the five ([T1](#t1)).
 
 **Fix.** See [D10](#d10), then correct the report's paragraph to say what holds.
+
+**Fixed on `main` 2026-11-28 (Phase 6)**, with D10 (a), by counting the joined questions before the slots get their roles rather than letting them take slots afterward: see Phase 6's note. `QuizDraw.defaultRound` composes the round, and the report's paragraph now says what holds.
 
 <a id="l12"></a>
 ### L12. A quit challenge can be taken again with its answers seen (Run, Medium)
@@ -536,6 +542,8 @@ with three items due answers three of her own weak points in place of three bala
 the round that posts to the level's board and sets her best. The comment at `Quiz.swift:655-656`
 says the choice question is always there "so that every ranked round of a level asks the same
 mix". See [D10](#d10).
+
+**Fixed on `main` 2026-11-28 (Phase 6)**, with D10 (b): a default quiz's first round asks no due items, and Ten More asks up to three, none the session has exercised.
 
 <a id="l17"></a>
 ### L17. The reminder counts items its session will not ask (Run, Low)
@@ -1008,6 +1016,8 @@ and one `diagnosis(of:)` per wrong answer in `Quiz.submitAnswer`.
   same arithmetic.
 - `QuizDraw.questions(level:…)` (`QuizDraw.swift:93-103`) has no caller outside the tests.
 
+**What a level asks: fixed on `main` 2026-11-28 (Phase 6).** `QuizLevel.asks(_:of:reading:withinBand:)` answers it, looked up by cell, and `recordQuestions`, `GapSentence.isAskable(at:)`, and `Mastery.stems(askedAt:)` (by each stem's key conjugation) call it. Mastered, days, and the unused `questions(level:)` remain for Phase 13.
+
 <a id="s6"></a>
 ### S6. One set of strings holds three kinds of key (Read, Low)
 
@@ -1066,6 +1076,8 @@ no change to the code.
 
 **Fix.** After [D10](#d10): assert what is guaranteed, over many seeds, on rounds from
 `Quiz.start`.
+
+**Fixed on `main` 2026-11-28 (Phase 6).** Both tests and `aTenQuestionQuizMixesToo` are deleted, and `RoundMixTests` asserts the mix on rounds from `Quiz.start` and on Ten More rounds, over 12 seeds rather than 40 (Josh, 2026-11-28: keep the run short).
 
 <a id="t2"></a>
 ### T2. The determinism tests cannot see what they are said to guard (Run, Medium)
@@ -2010,6 +2022,74 @@ choice included, with at least two core and the level's prefixed-verb rule intac
 with items due asks none of them, and its Ten More asks up to three.
 
 **How it differed:**
+
+- **The mix counts the joined questions before the roles, not after.** The phase asked for ten
+  slots to be drawn and then the choice and due items to take matching ones. Counting them first
+  is the same promise and has no case where a joined question finds no slot: `mixedQuestions`
+  takes them as `joining`, and a core verb among them lowers the core slots needed, a rare
+  derivative the rare ones, a strong reading the strong half. A weak choice therefore leaves five
+  strong slots of nine, and a strong one four. `QuizDraw.defaultRound` is the pure function, and
+  `Quiz.generateQuestions` calls it for the default quiz alone. A choice whose question is also due
+  gives way to the due item. The daily session joins its due questions the same way.
+- **"Where they can" has a limit with due items.** A core slot is always strong, since every core
+  verb is strong or mixed. Three strong due items, the two core slots, and Elementary's Präteritum
+  make six strong questions in a Ten More round. The first test run caught it at seed 28, through
+  items an earlier test had left due in the shared record. The first round has no due items, so
+  the ranked round's five strong of ten always hold. Josh may want Ten More to take fewer strong
+  due items when that happens; nothing here does so.
+- **Distinct questions** (D9). `QuizDraw.questions` draws without replacement over
+  `QuizQuestionKey` (verb, cell, reading). A candidate with no unasked cell leaves the kind's
+  matches, and a kind with none left leaves the draw, so a small scope gives every question it has
+  rather than about as many. A slot of the mixed draw falls back to its role alone, then its kind,
+  then any kind. Ten More passes the session's questions, choices included, as `excluding`, and
+  skips due items the session has exercised. `canContinue` asks
+  `QuizScope.asksAnything(level:excluding:)` for the scopes drawn from a pool
+  (`QuizScope.drawsFromPool`). The Speed Round keeps its own rule (no question twice in a row),
+  since its few mastered items must come round again. Sentences were already distinct.
+- **L10 by the better fix.** `QuizPoolEntry.isChosen`, set by `CustomQuiz.pool`, replaces
+  `relaxesRestrictions`, and `asksAnything` relaxes by the draw's own rule (only when the
+  restriction admits no verb at all).
+- **`QuizLevel.asks` is looked up by cell**, from a table built once a level, and `pool` is built
+  once a level too. The first version searched the pool, and the Mastery page's stems, which the
+  achievements recompute at every finished quiz, made it hot.
+- **What the screen says of a short round.** A custom quiz's hero and a practice set's sheet said
+  "Ten questions, and ten more whenever you like", and their Start hints "ten questions", which a
+  short round makes untrue. When `QuizScope.firstRoundLength(level:)` (through
+  `QuizDraw.questionCount`) is below ten, both show the new `CustomQuiz.fewQuestions`, with plural
+  forms, in place of the description, and VoiceOver reads it as Start's hint: "These verbs and
+  conjugationgroups hold only 9 questions, and the quiz asks each of them once." / "Diese Verben
+  und Conjugationgroups enthalten nur 9 Fragen, und das Quiz stellt jede davon einmal." On the
+  practice set it replaces "Someone shared this choice…" too. **Josh may reword it.** The
+  collection page's Quiz hint, which said a 10-question quiz whatever the collection held, now
+  gives the same length. The default quiz, the Daily Session, and the other modes never run short
+  and keep their strings.
+- **The signal.** `completeQuiz`'s `questionCount` can be 9, or 36 for the modals at Beginner. The
+  staged policy's first quiz bullet said the signal tells how many rounds the quiz has reached, so
+  "Shorter rounds for a small quiz (2026-11-28)" in `privacy_policy_pending.md` replaces those
+  words in both languages. `feature_architecture.md` § Analytics says the same.
+- **Tests, and the run's length.** `RoundMixTests` (12 functions, 27 cases, nested in `QuizTests`) pins the Done-when
+  over 12 seeds, not 40, and the modals' session over 3: Josh asked mid-phase that the run not grow
+  much, since the first full set of seeds made the touched suites take about ten minutes. The
+  large draws that measured proportions in one call (`QuizLevelTests`' 40,000-question weights
+  test, `CustomQuizTests`' 200-question draws) now draw many rounds, since one call is one round,
+  and Elementary's Präteritum holds only 48 questions. The weights test draws 400 rounds of 100
+  over the top 100. `aKindThatNoVerbOfTheScopeFitsIsLeftOut` now expects machen's 17 Elementary
+  questions, each once, where it expected 500. `aDefaultSessionMixesInDueItems` became
+  `…FromTenMore`. With the old behavior emulated (asked questions ignored, every kind relaxed,
+  nothing joined counted, due items in the first round), 10 of the 12 new test functions failed;
+  the two that passed check that `QuizLevel.asks` agrees with Mastery and that some choice asks a
+  weak verb.
+- **The full run** passed with 1,130 tests in 114 suites, 2 skipped, in English: 12 new, 3
+  deleted. Testing took 245 s, and 190 s in the final run after the screen change, against 257 s
+  for `HEAD` measured the same evening on a stash, so the phase adds no run time; the lookup in `QuizLevel.asks` paid for the new suite. SwiftLint: 0
+  violations. `check_docs.py`: 0 problems, with README's count raised to 1,130 and its files to
+  seventy-five.
+- **Devices.** Konjugieren iPhone 17, English: the link
+  `quiz/set?verbs=ablaut-bitten&level=beginner` opens the practice set with the short-round line in
+  two lines; Start begins "Question 1 of 9" with nine dots. German: the line in two lines. Konjugieren
+  iPad Pro 11, English: the same sheet, the line in two lines. The results' missing Ten More was
+  left to `RoundMixTests` rather than typed through. `AppleLanguages` was deleted from the iPhone
+  afterward, and the iPad was shut down.
 
 ## Phase 7: The Daily Challenge and the Choice Question
 

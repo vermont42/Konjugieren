@@ -1,7 +1,9 @@
 // Copyright © 2026 Josh Adams. All rights reserved.
 
 /// How a default session mixes in items the practice record says are due, so that a learner who
-/// never opens Review still relearns (Josh, 2026-11-13).
+/// never opens Review still relearns (Josh, 2026-11-13). They join from Ten More on, never the
+/// first round, so that every ranked round is its level's own mix (Josh, 2026-11-27). The daily
+/// session asks them in its one round.
 extension QuizDraw {
   /// At most this many of a round's questions come from the record.
   static let dueItemLimit = 3
@@ -13,38 +15,31 @@ extension QuizDraw {
   /// so that the default quiz stays within its level.
   static func dueQuestions(
     for items: [PracticeItem],
-    pool: [QuizPoolEntry],
+    level: QuizLevel,
     verbs: [Verb],
     limit: Int = dueItemLimit, // swiftlint:disable:this function_default_parameter_at_end
     using generator: inout some RandomNumberGenerator
   ) -> [QuizDrawnQuestion] {
-    recordQuestions(for: items, pool: pool, verbs: verbs, limit: limit, using: &generator).map(\.question)
+    recordQuestions(for: items, level: level, verbs: verbs, limit: limit, using: &generator).map(\.question)
   }
 
   /// A question for each item that can be asked, in the items' order, and at most `limit`. With a
-  /// `pool`, as for the default quiz, an item must be one the pool asks, and a key conjugation's
-  /// verb must be in `verbs`. Without one, as for Review, any item is asked whose verb is still in
+  /// `level`, as for the default quiz, an item must be one the level asks, and a key conjugation's
+  /// verb must be in its band. Without one, as for Review, any item is asked whose verb is still in
   /// the corpus. A pattern always asks its cell of a weak verb from `verbs`. An item is skipped
   /// whose cell its verb lacks, and a pattern never asks a weak verb that lacks its cell.
   static func recordQuestions(
     for items: [PracticeItem],
-    pool: [QuizPoolEntry]?,
+    level: QuizLevel?,
     verbs: [Verb],
     limit: Int,
     using generator: inout some RandomNumberGenerator
   ) -> [(item: PracticeItem, question: QuizDrawnQuestion)] {
-    let bandInfinitives = Set(verbs.map(\.infinitiv))
     var weakVerbs: [(verb: Verb, readingIndices: [Int])]?
     var drawn: [(item: PracticeItem, question: QuizDrawnQuestion)] = []
 
-    func admits(_ cell: Conjugationgroup, _ verb: Verb, _ reading: Reading) -> Bool {
-      guard reading.has(cell) else {
-        return false
-      }
-      guard let pool else {
-        return true
-      }
-      return pool.contains { $0.cells.contains(cell) && $0.verbs.admits(verb, reading: reading) }
+    func admits(_ cell: Conjugationgroup, _ verb: Verb, _ reading: Reading, withinBand: Bool) -> Bool {
+      level.map { $0.asks(cell, of: verb, reading: reading, withinBand: withinBand) } ?? reading.has(cell)
     }
 
     for item in items where drawn.count < limit {
@@ -54,9 +49,8 @@ extension QuizDraw {
       switch item {
       case let .keyConjugation(_, readingIndex, _):
         guard let verb = item.verb,
-              pool == nil || bandInfinitives.contains(verb.infinitiv),
               let reading = verb.reading(at: readingIndex),
-              admits(cell, verb, reading) else {
+              admits(cell, verb, reading, withinBand: true) else {
           continue
         }
         drawn.append((item, QuizDrawnQuestion(verb: verb, conjugationgroup: cell, readingIndex: readingIndex)))
@@ -70,7 +64,7 @@ extension QuizDraw {
         weakVerbs = candidates
         let fitting = candidates.compactMap { candidate -> (verb: Verb, readingIndices: [Int])? in
           let indices = candidate.readingIndices.filter { index in
-            candidate.verb.reading(at: index).map { admits(cell, candidate.verb, $0) } ?? false
+            candidate.verb.reading(at: index).map { admits(cell, candidate.verb, $0, withinBand: false) } ?? false
           }
           return indices.isEmpty ? nil : (candidate.verb, indices)
         }

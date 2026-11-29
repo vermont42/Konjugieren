@@ -80,7 +80,7 @@ extension QuizTests {
       ]
       var generator = SeededRNG(seed: 5)
 
-      let questions = QuizDraw.dueQuestions(for: items, pool: QuizLevel.elementary.pool, verbs: Quiz.defaultVerbs(for: .elementary), using: &generator)
+      let questions = QuizDraw.dueQuestions(for: items, level: .elementary, verbs: Quiz.defaultVerbs(for: .elementary), using: &generator)
 
       // Elementary asks the Präteritum only of sein, haben, and the modals, and no Futur; the rare
       // verb is beyond its band.
@@ -92,7 +92,9 @@ extension QuizTests {
       #expect(questions.map { PracticeItem.exercised(by: $0.conjugationgroup, of: $0.verb, readingIndex: $0.readingIndex) } == [items[3], items[4], items[5]])
     }
 
-    @Test func aDefaultSessionMixesInDueItems() throws {
+    // Due items join from Ten More on, so that the first round is the level's own mix (Josh,
+    // 2026-11-27). `RoundMixTests` checks the first round over many seeds.
+    @Test func aDefaultSessionMixesInDueItemsFromTenMore() throws {
       let practice = freshPractice()
       defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let verb = try strongBandVerb()
@@ -103,7 +105,15 @@ extension QuizTests {
         let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed))
         quiz.start()
         #expect(quiz.questions.count == Quiz.questionCount)
-        #expect(quiz.questions.contains { $0.verb == verb && $0.conjugationgroup == .präsensIndikativ(.thirdSingular) })
+        let askedTheVerb = quiz.questions.contains { $0.verb == verb }
+        while quiz.isInProgress, let question = quiz.currentQuestion {
+          quiz.submitAnswer(question.correctAnswer)
+        }
+        let start = quiz.questions.count
+        quiz.continueSession()
+        // A first round that asked the verb's Präsens has exercised the item, which Ten More then
+        // leaves alone.
+        #expect(askedTheVerb || quiz.questions.dropFirst(start).contains { $0.verb == verb && $0.conjugationgroup == .präsensIndikativ(.thirdSingular) }, "seed \(seed)")
         quiz.quit()
       }
     }
@@ -124,7 +134,7 @@ extension QuizTests {
       #expect(quiz.questions.count == Quiz.questionCount)
       quiz.quit()
       var generator = SeededRNG(seed: 1)
-      let due = QuizDraw.dueQuestions(for: practice.dueItems(), pool: QuizLevel.elementary.pool, verbs: Quiz.defaultVerbs(for: .elementary), using: &generator)
+      let due = QuizDraw.dueQuestions(for: practice.dueItems(), level: .elementary, verbs: Quiz.defaultVerbs(for: .elementary), using: &generator)
       #expect(due.count == QuizDraw.dueItemLimit)
     }
 

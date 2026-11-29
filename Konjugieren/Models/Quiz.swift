@@ -109,22 +109,29 @@ class Quiz {
     questions.filter { $0.isReask && $0.isCorrect == true }.count
   }
 
-  /// Whether the results offer Ten More. A verb page's three questions do not continue, and a
-  /// Review or My Mistakes session continues only while the record has items it has not asked.
+  /// Whether the results offer Ten More. A verb page's three questions do not continue, a Review
+  /// or My Mistakes session continues only while the record has items it has not asked, and a
+  /// quiz drawn from its pool only while the scope has a question the session has not asked.
   var canContinue: Bool {
     guard scope.continues else {
       return false
     }
-    guard let session = scope.recordSession else {
-      return true
+    if let session = scope.recordSession {
+      let asked = askedItemKeys
+      return session.items(from: Current.practice, at: now()).contains { $0.isAskable && !asked.contains($0.key) }
     }
-    let asked = askedItemKeys
-    return session.items(from: Current.practice, at: now()).contains { $0.isAskable && !asked.contains($0.key) }
+    return !scope.drawsFromPool || scope.asksAnything(level: level, excluding: askedQuestionKeys)
   }
 
-  /// The record's items this session has asked, which a record session's Ten More skips.
+  /// The record's items this session has asked, which a record session's Ten More skips, and
+  /// which a default quiz's Ten More does not ask again as due items.
   private var askedItemKeys: Set<String> {
     Set(questions.filter { $0.choice == nil }.map { PracticeItem.exercised(by: $0.conjugationgroup, of: $0.verb, readingIndex: $0.readingIndex).key })
+  }
+
+  /// The questions this session has asked, the choices' included, which Ten More does not draw.
+  private var askedQuestionKeys: Set<QuizQuestionKey> {
+    Set(questions.map(\.questionKey))
   }
 
   private var timer: Timer?
@@ -192,7 +199,7 @@ class Quiz {
   func start(scope: QuizScope = .allVerbs) {
     self.scope = scope
     level = scope.level ?? Current.settings.quizLevel
-    questions = generateQuestions(excluding: [])
+    questions = generateQuestions(forTenMore: false)
     guard !questions.isEmpty else {
       return
     }
@@ -222,12 +229,13 @@ class Quiz {
 
   /// Ten More: another round in the same session, offered by the results. The score, the clock,
   /// and the questions so far carry on, and the new questions are a fresh draw, so that every
-  /// round has the default quiz's mix of verbs.
+  /// round has the default quiz's mix of verbs. It asks none of the session's questions while
+  /// the scope has others, and fewer than ten when it has fewer left.
   func continueSession() {
     guard shouldShowResults, !isInProgress, canContinue else {
       return
     }
-    let more = generateQuestions(excluding: askedItemKeys.union(questions.compactMap(\.sentence?.id)).union(questions.compactMap(\.choice?.question.id)))
+    let more = generateQuestions(forTenMore: true)
     guard !more.isEmpty else {
       return
     }
@@ -475,7 +483,7 @@ class Quiz {
     currentIndex += 1
     // A Speed Round draws its next batch as it reaches the last question of this one.
     if scope.isSpeedRound, currentIndex >= questions.count - 1 {
-      questions += generateQuestions(excluding: [])
+      questions += generateQuestions(forTenMore: false)
     }
 
     if let liveActivity {
@@ -551,7 +559,11 @@ class Quiz {
 
   /// `excluded` names the record's items the session has already asked, which a Review, My
   /// Mistakes, or Verb Essentials round reads.
-  private func generateQuestions(excluding excluded: Set<String>) -> [QuizItem] {
+  /// A round's questions. `forTenMore` draws a round after the first, which skips what the
+  /// session has asked.
+  private func generateQuestions(forTenMore: Bool) -> [QuizItem] {
+    let excluded = forTenMore ? askedItemKeys.union(questions.compactMap(\.sentence?.id)).union(questions.compactMap(\.choice?.question.id)) : []
+    let asked = forTenMore ? askedQuestionKeys : []
     #if DEBUG
     switch UserDefaults.standard.string(forKey: "KONJUGIEREN_QUIZ_FIXTURE") {
     case "screenshot":
@@ -625,7 +637,7 @@ class Quiz {
     }
 
     if scope.isDaily {
-      return QuizDraw.dailyQuestions(for: Current.practice.dueItems(at: now()), pool: level.pool, verbs: verbs, count: scope.questionCount, using: &randomSource)
+      return QuizDraw.dailyQuestions(for: Current.practice.dueItems(at: now()), level: level, verbs: verbs, count: scope.questionCount, using: &randomSource)
         .map { question in
           makeQuizItem(verb: question.verb, conjugationgroup: question.conjugationgroup, readingIndex: question.readingIndex)
         }
@@ -648,38 +660,48 @@ class Quiz {
         count: scope.questionCount,
         distinctCells: false,
         mixesVerbs: true,
+        excluding: asked,
         using: &randomSource
       )
       .map { question in
         makeRecognitionItem(verb: question.verb, conjugationgroup: question.conjugationgroup, readingIndex: question.readingIndex, tables: tables)
       }
     }
-    let due = scope.mixesDueItems
-      ? QuizDraw.dueQuestions(for: Current.practice.dueItems(at: now()), pool: pool, verbs: verbs, using: &randomSource)
-      : []
-    // One question of each default round asks a choice from Elementary up (Josh, 2026-11-15), so
-    // that every ranked round of a level asks the same mix.
-    let choice = scope.mixesChoiceQuestions
-      ? QuizDraw.choice(from: ChoiceQuestions.askable(at: level), excluded: excluded, using: &randomSource).flatMap(makeChoiceItem)
-      : nil
-    let drawn = QuizDraw.questions(
+    if scope.mixesDueItems || scope.mixesChoiceQuestions {
+      // Due items join from Ten More on, so that the first round, the ranked one, is the level's
+      // own mix (Josh, 2026-11-27). An item this session has asked is not asked again as due.
+      let due = forTenMore && scope.mixesDueItems
+        ? QuizDraw.dueQuestions(for: Current.practice.dueItems(at: now()).filter { !excluded.contains($0.key) }, level: level, verbs: verbs, using: &randomSource)
+        : []
+      // One question of each default round asks a choice from Elementary up (Josh, 2026-11-15),
+      // and the round's mix counts it.
+      let choice = scope.mixesChoiceQuestions
+        ? QuizDraw.choice(from: ChoiceQuestions.askable(at: level), excluded: excluded, using: &randomSource)
+        : nil
+      return QuizDraw.defaultRound(pool: pool, verbs: verbs, count: scope.questionCount, due: due, choice: choice, excluding: asked, using: &randomSource)
+        .compactMap { question in
+          switch question {
+          case .choice(let choice):
+            return makeChoiceItem(choice)
+          case .drawn(let question):
+            return makeQuizItem(verb: question.verb, conjugationgroup: question.conjugationgroup, readingIndex: question.readingIndex)
+          }
+        }
+    }
+    return QuizDraw.questions(
       pool: pool,
       verbs: verbs,
       readingIndex: scope.readingIndex,
-      count: scope.questionCount - due.count - (choice == nil ? 0 : 1),
+      count: scope.questionCount,
       distinctCells: !scope.continues,
       mixesVerbs: scope.mixesVerbs,
-      relaxesRestrictions: scope.custom != nil,
+      excluding: asked,
       admitsReading: { scope.admits($0) },
       using: &randomSource
     )
-    var items = QuizDraw.mixing(due, into: drawn, using: &randomSource).map { question in
+    .map { question in
       makeQuizItem(verb: question.verb, conjugationgroup: question.conjugationgroup, readingIndex: question.readingIndex)
     }
-    if let choice {
-      items.insert(choice, at: QuizDraw.choicePosition(in: items.count, using: &randomSource))
-    }
-    return items
   }
 
   /// The verbs of the level's band. Sorted so that a seeded random source draws the same quiz in
@@ -756,11 +778,10 @@ class Quiz {
   /// sentence's word order, the results show as the answer. Nil for an item this version cannot
   /// read.
   func makeChoiceItem(_ choice: ChoicePrompt) -> QuizItem? {
-    let right = choice.question.rightSentence
-    guard let verb = Verb.verbs[right.verb], verb.reading(at: right.readingIndex) != nil, let conjugationgroup = right.conjugationgroup, choice.question.otherSentence.conjugationgroup != nil else {
+    guard let question = choice.question.rightQuestion else {
       return nil
     }
-    return makeQuizItem(verb: verb, conjugationgroup: conjugationgroup, readingIndex: right.readingIndex, clauses: [right.clause], choice: choice)
+    return makeQuizItem(verb: question.verb, conjugationgroup: question.conjugationgroup, readingIndex: question.readingIndex, clauses: [choice.question.rightSentence.clause], choice: choice)
   }
 
   /// A Sentences question: the sentence's verb and cell, graded in the sentence's own word order.
@@ -1473,14 +1494,15 @@ struct QuizScope {
 
   /// Only a default quiz posts, to the leaderboard of its level, as Josh decided on 2026-11-13: a
   /// score over a learner's own verbs or conjugationgroups, or over three questions, compares with
-  /// nothing. Only its first round posts.
+  /// nothing. Only its first round posts, and it holds no due items, so every ranked round is the
+  /// level's own mix.
   var isRanked: Bool {
     isDefaultQuiz
   }
 
   /// Only the default quiz mixes in items the practice record says are due, up to
-  /// `QuizDraw.dueItemLimit` a round. A quiz over chosen verbs or conjugationgroups asks
-  /// what was chosen.
+  /// `QuizDraw.dueItemLimit` a round, from Ten More on (Josh, 2026-11-27). A quiz over chosen
+  /// verbs or conjugationgroups asks what was chosen.
   var mixesDueItems: Bool {
     isDefaultQuiz
   }
@@ -1527,6 +1549,17 @@ struct QuizScope {
   /// A Review, My Mistakes, or ablaut-group session asks the same whatever the level.
   var asksByLevel: Bool {
     recordSession == nil && ablautPractice == nil
+  }
+
+  /// Whether the quiz draws from its pool, as the default quiz, a custom quiz, a practice set, a
+  /// collection's, My Verbs', and Test Me do, so that it can run out of questions to ask.
+  var drawsFromPool: Bool {
+    switch kind {
+    case .allVerbs, .collection, .custom, .myVerbs, .practiceSet, .verbPage:
+      return true
+    case .ablautPractice, .challenge, .daily, .recognition, .recordSession, .sentences, .speedRound, .verbEssentials:
+      return false
+    }
   }
 
   /// A quiz whose verbs the learner did not list is balanced as the default quiz is.
@@ -1680,6 +1713,10 @@ struct QuizItem: Identifiable {
     acceptableAnswers = Set(standardSpellings.map { $0.lowercased() })
     self.regionalSpellings = regionalSpellings ?? [correctAnswer]
     acceptedSpellings = AnswerSpelling.gradedSpellings(of: standardSpellings)
+  }
+
+  var questionKey: QuizQuestionKey {
+    QuizQuestionKey(infinitiv: verb.infinitiv, conjugationgroup: conjugationgroup, readingIndex: readingIndex)
   }
 
   /// Whether an answer as typed is right. Case is ignored, and so is spacing, which matters

@@ -19,18 +19,19 @@ extension QuizScope {
 
 extension QuizDraw {
   /// A daily session's questions: the due items that the level asks and the band holds, most
-  /// overdue first, up to `count`, and the default quiz's balanced draw for the rest, with the due
-  /// questions placed among them at random. An item the level does not ask waits for Review, as in
+  /// overdue first, up to `count`, and the default quiz's balanced draw for the rest, balanced over
+  /// the whole session with the due questions counted, and the due questions placed among them at
+  /// random. An item the level does not ask waits for Review, as in
   /// the default quiz.
   static func dailyQuestions(
     for dueItems: [PracticeItem],
-    pool: [QuizPoolEntry],
+    level: QuizLevel,
     verbs: [Verb],
     count: Int = DailySession.questionCount, // swiftlint:disable:this function_default_parameter_at_end
     using generator: inout some RandomNumberGenerator
   ) -> [QuizDrawnQuestion] {
-    let due = dueQuestions(for: dueItems, pool: pool, verbs: verbs, limit: count, using: &generator)
-    let drawn = questions(pool: pool, verbs: verbs, readingIndex: nil, count: count - due.count, distinctCells: false, mixesVerbs: true, using: &generator)
+    let due = dueQuestions(for: dueItems, level: level, verbs: verbs, limit: count, using: &generator)
+    let drawn = questions(pool: level.pool, verbs: verbs, readingIndex: nil, count: count - due.count, distinctCells: false, mixesVerbs: true, joining: due, using: &generator)
     return mixing(due, into: drawn, using: &generator)
   }
 }

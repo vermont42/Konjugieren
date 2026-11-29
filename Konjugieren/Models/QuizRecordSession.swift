@@ -74,7 +74,7 @@ extension QuizDraw {
     using generator: inout some RandomNumberGenerator
   ) -> [QuizDrawnQuestion] {
     let available = items.filter { !excluded.contains($0.key) }
-    let drawn = recordQuestions(for: available, pool: nil, verbs: verbs, limit: limit, using: &generator)
+    let drawn = recordQuestions(for: available, level: nil, verbs: verbs, limit: limit, using: &generator)
     var groupOrder: [String] = []
     var groups: [String: [(item: PracticeItem, question: QuizDrawnQuestion)]] = [:]
     for entry in drawn {

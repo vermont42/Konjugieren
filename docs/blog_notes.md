@@ -13451,3 +13451,67 @@ Nothing else had to change. The draw, the tests, and the screens were all built 
 sitting against a reading's mark rather than a list of verbs, so the ruling was data: one script
 added an attribute to 68 lines of `Verbs.xml`. No existing test had relied on *ich gelinge*. The
 suite passed with 1,121 tests.
+
+## No Question Twice, and a Mix of the Whole Round (2026-11-28)
+
+Phase 6 of the pedagogy fixes was about the draw, and four findings turned out to share a root:
+the draw was built to pick questions, not to build rounds. Each question chose a kind by weight,
+then a verb, then a cell, independently of the others, so nothing kept two of them apart. A
+quiz over the modal verbs repeated a question in 65 of 100 rounds, and a quiz over bitten's
+one-verb ablaut group repeated one in every round, because bitten at Beginner has nine questions
+and the round asked ten. Josh ruled (D9) that a small scope gets a short round, and that Ten More
+avoid the session's earlier questions while any remain. The draw now works without replacement
+over a question's identity (its verb, cell, and reading). A verb whose cells are all asked leaves
+the kind's candidates, and a kind with nothing left leaves the draw. That is what makes the short
+round exact rather than approximate: bitten asks its nine, the modals ask 36 over four rounds of
+10, 10, 10, and 6, and the results then stop offering Ten More.
+
+The second root was the mix. Since the choice question arrived, a default round had been nine
+drawn questions plus the choice, and the guarantee of "half strong" applied to the nine, which
+rounds down to four. Due items sat outside the mix entirely. Josh's D10 made the mix a promise
+about the whole round. The plan suggested drawing ten slots and letting the choice and the due
+items claim matching ones. I went the other way: count the joined questions before the slots get
+their roles. A strong choice then leaves four strong slots for the nine, and a weak one five. It
+is the same promise without the case where a joined question finds no slot to match.
+
+There is still a case the promise cannot keep, and the first test run found it through what
+looked like a flaky test. A Ten More round at seed 28 asked six strong questions. The test had
+inherited the shared practice record, where earlier tests had left missed strong verbs due. Three
+strong due items joined the round, and a core slot is always strong, since sein, haben, werden,
+and the modals are all strong or mixed. Three due, two core, and Elementary's Präteritum make
+six. The first round, the one that is ranked, now has no due items at all (the other half of
+D10), so the guarantee holds where it matters for the leaderboard. In Ten More it holds where it
+can, and the plan says so.
+
+The custom quiz's finding was a flag in the wrong place. A custom quiz relaxed every level
+restriction whenever none of its verbs fit, so that a learner who chose the Präteritum Konjunktiv
+II over weak verbs got *machte* rather than nothing. But the flag was "is this a custom quiz",
+not "did the learner choose this conjugationgroup", so a custom quiz of singen's group alone got
+Elementary's Präteritum, which Elementary keeps to sein, haben, and the modals. The mark now
+lives on the kind itself: a table the learner chose is marked when the custom pool is built, and
+only a marked kind relaxes.
+
+Two things went wrong in the tests before anything went wrong in the code. Old tests measured
+proportions by drawing 40,000 questions in one call, which was fine when a call was a stream of
+independent picks. Under the new rule, one call is one round, so Elementary's Präteritum, which
+holds 48 questions, ran dry. Those tests now draw many rounds. The other was time. Rounds from
+`Quiz.start`, finished and continued, are expensive in a debug build, and the first version of
+the new suite made the touched suites take about ten minutes. Josh asked mid-phase that the run
+not grow much, and that less than total exhaustiveness was fine. The new suite uses 12 seeds
+rather than 40. A profile showed that the other cost was `QuizLevel.asks`, the new single answer
+to "does this level ask this cell of this reading". The Mastery page's stems call it for every
+strong reading, and the achievements recompute Mastery at every finished quiz. It now looks the
+cell up in a table built once per level.
+
+The emulation check earned its keep again. With the old behavior put back in four places (asked
+questions ignored, every kind relaxed, joined questions uncounted, due items in the first round),
+10 of the 12 new test functions failed. The two that passed check that `QuizLevel.asks` agrees
+with Mastery and that some choice asks a weak verb, which no emulation was meant to break.
+Looking at the screen found one more untrue sentence. A practice set over bitten's group said
+"Ten questions, and ten more whenever you like", and it now asks nine and offers nothing more.
+A custom quiz or practice set whose choice holds fewer than ten questions now says so in place of
+that line ("These verbs and conjugationgroups hold only 9 questions, and the quiz asks each of them
+once."), and VoiceOver reads it as Start's hint. Josh may reword it.
+
+The full suite passed with 1,130 tests. Its testing took 245 seconds, against 257 for the code
+before the phase, measured the same evening, so the phase costs the run nothing.

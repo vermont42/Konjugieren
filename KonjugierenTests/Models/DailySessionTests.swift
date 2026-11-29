@@ -132,7 +132,7 @@ struct DailySessionTests {
     ]
     var generator = SeededRNG(seed: 3)
     let level = QuizLevel.elementary
-    let questions = QuizDraw.dailyQuestions(for: due, pool: level.pool, verbs: Quiz.defaultVerbs(for: level), using: &generator)
+    let questions = QuizDraw.dailyQuestions(for: due, level: level, verbs: Quiz.defaultVerbs(for: level), using: &generator)
 
     #expect(questions.count == DailySession.questionCount)
     for dueItem in due {
@@ -147,7 +147,7 @@ struct DailySessionTests {
       + PersonNumber.allCases.map { PracticeItem.pattern(of: .perfektIndikativ($0)) }
     var generator = SeededRNG(seed: 4)
     let level = QuizLevel.elementary
-    let questions = QuizDraw.dailyQuestions(for: due, pool: level.pool, verbs: Quiz.defaultVerbs(for: level), using: &generator)
+    let questions = QuizDraw.dailyQuestions(for: due, level: level, verbs: Quiz.defaultVerbs(for: level), using: &generator)
 
     #expect(questions.count == DailySession.questionCount)
     #expect(Set(questions.map(item(of:))) == Set(due.prefix(DailySession.questionCount)))
@@ -158,7 +158,7 @@ struct DailySessionTests {
     let beyond = PracticeItem.keyConjugation(infinitiv: "kommen", readingIndex: 0, stem: .präteritum)
     var generator = SeededRNG(seed: 5)
     let level = QuizLevel.elementary
-    let questions = QuizDraw.dailyQuestions(for: [beyond], pool: level.pool, verbs: Quiz.defaultVerbs(for: level), using: &generator)
+    let questions = QuizDraw.dailyQuestions(for: [beyond], level: level, verbs: Quiz.defaultVerbs(for: level), using: &generator)
 
     #expect(questions.count == DailySession.questionCount)
     #expect(!questions.contains { item(of: $0) == beyond })

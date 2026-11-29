@@ -1646,6 +1646,10 @@ enum L {
       String(localized: "CustomQuiz.asksNothing")
     }
 
+    static func fewQuestions(_ count: Int) -> String {
+      String(localized: "CustomQuiz.fewQuestions \(count)")
+    }
+
     static func band(_ count: String) -> String {
       String(localized: "CustomQuiz.band \(count)")
     }

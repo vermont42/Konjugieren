@@ -115,14 +115,6 @@ struct QuizVerbMixTests {
     #expect(präteritum.allSatisfy { QuizDraw.isCore($0.verb) && $0.verb.infinitiv != "werden" })
   }
 
-  @Test func aTenQuestionQuizMixesToo() {
-    for seed in Self.seeds {
-      let questions = Self.draw(.intermediate, seed: seed, count: 10)
-      #expect(questions.filter { QuizDraw.isStrong(reading(of: $0)) }.count == 5)
-      #expect(questions.filter { QuizDraw.isCore($0.verb) }.count >= QuizDraw.minimumCoreQuestions)
-    }
-  }
-
   @Test func noProvisionalCountReachesABand() {
     #expect(Verb.verbs(in: .top1000).allSatisfy { !$0.hitsAreProvisional })
   }

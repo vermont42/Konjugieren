@@ -90,6 +90,16 @@ struct ChoiceQuestion: Decodable, Identifiable, Equatable {
     return rightSentence.isAskable(at: level)
   }
 
+  /// What the choice asks, as a typed question would: the right sentence's verb, cell, and
+  /// reading. Nil for an item this version cannot read.
+  var rightQuestion: QuizDrawnQuestion? {
+    let right = rightSentence
+    guard let verb = Verb.verbs[right.verb], verb.reading(at: right.readingIndex) != nil, let conjugationgroup = right.conjugationgroup, otherSentence.conjugationgroup != nil else {
+      return nil
+    }
+    return QuizDrawnQuestion(verb: verb, conjugationgroup: conjugationgroup, readingIndex: right.readingIndex)
+  }
+
   /// The one-line reason the card shows after the choice, naming both conjugationgroups in the
   /// learner's chosen language for their names.
   func reasonLine(lang: ConjugationgroupLang) -> String {

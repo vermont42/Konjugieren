@@ -940,7 +940,7 @@ struct QuizView: View {
       if customQuizLacksMyVerbs {
         return L.Quiz.myVerbsEmpty
       }
-      return customQuizAsksNothing ? L.CustomQuiz.asksNothing : L.CustomQuiz.description
+      return customQuizAsksNothing ? L.CustomQuiz.asksNothing : customQuizShortRound.map(L.CustomQuiz.fewQuestions) ?? L.CustomQuiz.description
     case .myVerbs:
       return myVerbs.isEmpty ? L.Quiz.myVerbsEmpty : L.Quiz.myVerbsCount(myVerbs.count)
     }
@@ -960,11 +960,18 @@ struct QuizView: View {
     !QuizScope.custom(customQuiz, myVerbs: myVerbs).asksAnything(level: level)
   }
 
+  /// The length of a custom quiz whose choice holds fewer than ten questions, which it asks once
+  /// each in a shorter round. Nil for a full round.
+  private var customQuizShortRound: Int? {
+    let length = QuizScope.custom(customQuiz, myVerbs: myVerbs).firstRoundLength(level: level)
+    return length < Quiz.questionCount ? length : nil
+  }
+
   private var startHint: String {
     guard tabScope == .custom else {
       return L.Accessibility.quizStartHint
     }
-    return customQuizAsksNothing ? L.CustomQuiz.asksNothing : L.Accessibility.customQuizStartHint
+    return customQuizAsksNothing ? L.CustomQuiz.asksNothing : customQuizShortRound.map(L.CustomQuiz.fewQuestions) ?? L.Accessibility.customQuizStartHint
   }
 
   private var canStart: Bool {

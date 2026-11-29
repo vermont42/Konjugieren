@@ -253,15 +253,15 @@ struct DefectiveCellsTests {
     let er = PracticeItem.exercised(by: .präsensIndikativ(.thirdSingular), of: machen, readingIndex: 0)
     var generator = SeededRNG(seed: 1)
 
-    let review = QuizDraw.recordQuestions(for: [ich, er], pool: nil, verbs: [regnen], limit: 10, using: &generator)
+    let review = QuizDraw.recordQuestions(for: [ich, er], level: nil, verbs: [regnen], limit: 10, using: &generator)
     #expect(review.map { $0.item } == [er])
 
-    let due = QuizDraw.dueQuestions(for: [ich], pool: QuizLevel.beginner.pool, verbs: [regnen], using: &generator)
+    let due = QuizDraw.dueQuestions(for: [ich], level: .beginner, verbs: [regnen], using: &generator)
     #expect(due.isEmpty)
 
     for seed in UInt64(0)..<100 {
       var generator = SeededRNG(seed: seed)
-      let drawn = QuizDraw.recordQuestions(for: [ich], pool: nil, verbs: [regnen, machen], limit: 10, using: &generator)
+      let drawn = QuizDraw.recordQuestions(for: [ich], level: nil, verbs: [regnen, machen], limit: 10, using: &generator)
       #expect(drawn.map { $0.question.verb.infinitiv } == ["machen"], "seed \(seed)")
     }
 
@@ -293,7 +293,6 @@ struct DefectiveCellsTests {
       readingIndex: nil,
       count: Quiz.questionCount,
       distinctCells: false,
-      relaxesRestrictions: true,
       using: &generator
     )
     #expect(drawn.isEmpty)

@@ -49,7 +49,40 @@ enum QuizLevel: String, CaseIterable {
     }
   }
 
+  /// Built once a level, since `asks` reads it for every verb a pattern might be asked of.
   var pool: [QuizPoolEntry] {
+    Self.pools[self] ?? []
+  }
+
+  /// Whether the level asks this cell of the verb's reading: a kind of its pool has the cell and
+  /// admits the verb, and the reading has the cell. `withinBand` holds the verb to the level's
+  /// band as well, as a sentence and a due key conjugation are held. Without it, the answer is what
+  /// the level would ask of the verb wherever it came from, as a verb's mastery and a pattern's
+  /// weak verb, chosen from verbs already given, need.
+  func asks(_ cell: Conjugationgroup, of verb: Verb, reading: Reading, withinBand: Bool) -> Bool {
+    guard reading.has(cell) else {
+      return false
+    }
+    if withinBand, let band, !verb.isIn(band) {
+      return false
+    }
+    return Self.verbsAskedByCell[self]?[cell]?.contains { $0.admits(verb, reading: reading) } ?? false
+  }
+
+  private static let pools = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.makePool()) })
+
+  /// Each level's cells with the verbs each kind that has the cell may ask, so that `asks`, which
+  /// the Mastery page and the achievements call for every strong reading, looks a cell up rather
+  /// than searching the pool.
+  private static let verbsAskedByCell: [QuizLevel: [Conjugationgroup: [QuizVerbs]]] = Dictionary(uniqueKeysWithValues: allCases.map { level in
+    (level, (pools[level] ?? []).reduce(into: [Conjugationgroup: [QuizVerbs]]()) { byCell, entry in
+      for cell in entry.cells {
+        byCell[cell, default: []].append(entry.verbs)
+      }
+    })
+  })
+
+  private func makePool() -> [QuizPoolEntry] {
     switch self {
     case .beginner:
       return [
@@ -106,6 +139,11 @@ struct QuizPoolEntry: Equatable {
   let table: ConjugationTable
   let cells: [Conjugationgroup]
   let verbs: QuizVerbs
+  /// A kind the learner chose in a custom quiz. Where none of the quiz's verbs is one `verbs`
+  /// admits, every verb is asked it instead, since the learner asked for it: a chosen Präteritum
+  /// Konjunktiv II over weak verbs alone asks machte rather than nothing. A level's own kind is
+  /// never chosen, so a custom quiz of verbs alone keeps the level's restrictions.
+  private(set) var isChosen = false
 
   init(_ table: ConjugationTable, persons: [PersonNumber]? = nil, verbs: QuizVerbs = .all) {
     self.table = table
@@ -116,6 +154,12 @@ struct QuizPoolEntry: Equatable {
       return persons.contains(personNumber)
     }
     self.verbs = verbs
+  }
+
+  func chosen() -> QuizPoolEntry {
+    var entry = self
+    entry.isChosen = true
+    return entry
   }
 
   // Josh chose these on 2026-11-13. Each kind is weighted as a whole, whatever its number of

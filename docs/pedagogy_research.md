@@ -756,7 +756,11 @@ The ladder's verbs column became each level's band, superseding the verdict's "t
 now describes Elementary. Half of each quiz's questions ask a strong or mixed reading, and at
 least two ask sein, haben, werden, or a modal. A prefixed verb in the top 300 draws as freely as a
 base verb, by Josh's reading of the derivative verdict; beyond the top 300, exactly one to three
-questions ask a prefixed verb, and at the two lower levels at least one question does. The 83
+questions ask a prefixed verb, and at the two lower levels at least one question does. These hold
+of the whole round of ten, its choice question and any due items counted by their verbs, since
+Phase 6 of [`pedagogy_fixes.md`](../plans/pedagogy_fixes.md#phase-6-the-draw) (2026-11-28). From
+Phase 19 until then they held of the questions drawn, which a choice question made nine, so a round
+could ask four strong verbs, and due items sat outside the mix. The 83
 placeholder counts the first row warns of were checked, and 56 sat in the top 1,000. Their
 estimates were moved beside measured verbs of similar use, so none of them reaches a band, the
 widget's verb, or the top 1,000 of the frequency sort.
@@ -815,7 +819,9 @@ verb. A right answer raises an item a box when it is due, and a wrong one sends 
 first. The record lives on the device, in the App Group, and is never sent. Browse Phase 15's
 per-verb schedule was folded in: a lookup now puts a strong verb's key conjugations in the first
 box, and the review card offers strong verbs only. A default quiz asks up to three due items in
-each round of ten, within its level, so a learner who never opens Review still relearns. Settings
+each round of ten, within its level, so a learner who never opens Review still relearns. Since
+2026-11-28 the first round asks none, so that every ranked round is its level's own mix, and the
+due items join from Ten More on (Josh's D10 in [`pedagogy_fixes.md`](../plans/pedagogy_fixes.md)). Settings
 has Reset Practice.
 
 **Built on `main` 2026-11-14** by [Phase 12](../plans/pedagogy_implementation.md#phase-12-review-and-my-mistakes)

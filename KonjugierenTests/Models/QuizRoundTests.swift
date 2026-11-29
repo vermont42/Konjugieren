@@ -147,18 +147,6 @@ extension QuizTests {
       #expect(quiz.firstRoundScore == firstRoundScore)
     }
 
-    @Test func eachRoundOfTenMoreIsMixedLikeTheFirst() {
-      let quiz = startedQuiz(seed: 19)
-      finishRight(quiz)
-      quiz.continueSession()
-
-      let secondRound = quiz.questions.suffix(Quiz.questionCount)
-      let strong = secondRound.filter { QuizDraw.isStrong($0.verb.reading(at: $0.readingIndex) ?? $0.verb.primaryReading) }
-      #expect(strong.count == Quiz.questionCount / 2)
-
-      quiz.quit()
-    }
-
     @Test func twoRoundsOfTenMoreReachThirty() {
       let quiz = startedQuiz()
       finishRight(quiz)

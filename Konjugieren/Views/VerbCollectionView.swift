@@ -91,7 +91,7 @@ struct VerbCollectionBar: View {
           } label: {
             Label(L.Navigation.quiz, systemImage: "pencil.and.list.clipboard")
           }
-          .accessibilityHint(L.VerbCollection.quizHint(questionCount: Quiz.questionCount))
+          .accessibilityHint(L.VerbCollection.quizHint(questionCount: QuizScope.collection(collection).firstRoundLength(level: Current.settings.quizLevel)))
           .accessibilityIdentifier("collection_quiz_button")
         }
 

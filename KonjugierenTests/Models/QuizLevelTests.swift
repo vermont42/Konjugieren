@@ -8,8 +8,10 @@ import Testing
 struct QuizLevelTests {
   private static let seinHabenModals: Set<String> = ["dürfen", "haben", "können", "mögen", "müssen", "sein", "sollen", "wollen"]
 
+  private static let allVerbs = Verb.verbs.values.sorted { $0.infinitiv < $1.infinitiv }
+
   private var allVerbs: [Verb] {
-    Verb.verbs.values.sorted { $0.infinitiv < $1.infinitiv }
+    Self.allVerbs
   }
 
   private func draw(_ level: QuizLevel, verbs: [Verb]? = nil, readingIndex: Int? = nil, count: Int = 5_000, distinctCells: Bool = false, seed: UInt64 = 7) -> [QuizDrawnQuestion] {
@@ -96,10 +98,13 @@ struct QuizLevelTests {
     })
   }
 
+  // Elementary asks machen six Präsens cells, four Imperativ, six Perfekt, and the participle, and
+  // a draw asks each once.
   @Test func aKindThatNoVerbOfTheScopeFitsIsLeftOut() throws {
     let machen = try #require(Verb.verbs["machen"])
     let questions = draw(.elementary, verbs: [machen], count: 500)
-    #expect(questions.count == 500)
+    #expect(questions.count == 17)
+    #expect(Set(questions.map(\.conjugationgroup)).count == 17)
     #expect(!questions.contains { table(of: $0.conjugationgroup) == .präteritumIndikativ })
   }
 
@@ -124,15 +129,20 @@ struct QuizLevelTests {
   }
 
   // Each kind's share of 40,000 seeded draws should sit near its weight's share of the pool, and
-  // the three Futurs, weighted 1, well below the ordinary weight of 2.
+  // the three Futurs, weighted 1, well below the ordinary weight of 2. A draw asks no question
+  // twice, so one draw of 40,000 would exhaust Elementary's Präteritum, 48 questions of sein,
+  // haben, and the modals, and the weights are measured over 400 draws of 100 instead, from the
+  // top 100, which holds sein, haben, and the modals, since each draw filters its verbs anew.
   @Test(arguments: QuizLevel.allCases)
   func eachKindIsDrawnByItsWeight(level: QuizLevel) {
-    let count = 40_000
+    let rounds = 400
+    let count = rounds * 100
     let tableOfCell = Dictionary(uniqueKeysWithValues: ConjugationTable.allCases.flatMap { table in
       table.cells.map { ($0, table) }
     })
     var counts: [ConjugationTable: Int] = [:]
-    for question in draw(level, count: count) {
+    let verbs = Quiz.defaultVerbs(for: .beginner)
+    for question in (0..<UInt64(rounds)).flatMap({ draw(level, verbs: verbs, count: count / rounds, seed: $0) }) {
       if let table = tableOfCell[question.conjugationgroup] {
         counts[table, default: 0] += 1
       }

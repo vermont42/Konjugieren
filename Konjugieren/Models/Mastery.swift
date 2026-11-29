@@ -158,15 +158,14 @@ struct Mastery {
   }
 
   /// The stems the level asks of a strong reading: the Präsens at Beginner, and the Präteritum
-  /// at Elementary only for sein, haben, and the modals.
+  /// at Elementary only for sein, haben, and the modals. A stem is asked where its key
+  /// conjugation is, the cell a due item of it asks.
   static func stems(askedAt level: QuizLevel, of verb: Verb, readingIndex: Int) -> [PracticeItem.Stem] {
     guard let reading = verb.reading(at: readingIndex) else {
       return []
     }
     return PracticeItem.Stem.allCases.filter { stem in
-      level.pool.contains { entry in
-        PracticeItem.Stem(entry.table) == stem && entry.verbs.admits(verb, reading: reading)
-      }
+      level.asks(stem.keyConjugationgroup, of: verb, reading: reading, withinBand: false)
     }
   }
 

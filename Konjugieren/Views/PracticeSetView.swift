@@ -64,7 +64,11 @@ struct PracticeSetView: View {
 
   private func content(_ practiceSet: PracticeSet) -> some View {
     let level = practiceSet.level ?? settings.quizLevel
-    let asksAnything = practiceSet.scope(source: request.source).asksAnything(level: level)
+    let scope = practiceSet.scope(source: request.source)
+    let asksAnything = scope.asksAnything(level: level)
+    let roundLength = scope.firstRoundLength(level: level)
+    // A set that holds fewer than ten questions asks each once, in one short round.
+    let shortRound = asksAnything && roundLength < Quiz.questionCount ? L.CustomQuiz.fewQuestions(roundLength) : nil
 
     return ScrollView {
       VStack(spacing: isLarge ? Layout.tripleDefaultSpacing * 2 : Layout.tripleDefaultSpacing) {
@@ -82,7 +86,7 @@ struct PracticeSetView: View {
             .foregroundStyle(.customForeground)
             .accessibilityAddTraits(.isHeader)
 
-          Text(L.PracticeSet.description)
+          Text(shortRound ?? L.PracticeSet.description)
             .font(isLarge ? .title3 : .subheadline)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)
@@ -99,7 +103,7 @@ struct PracticeSetView: View {
         .scaleEffect(isLarge ? 1.4 : 1)
         .padding(.vertical, isLarge ? Layout.defaultSpacing : 0)
         .disabled(!asksAnything)
-        .accessibilityHint(asksAnything ? L.Accessibility.practiceSetStartHint : L.CustomQuiz.asksNothing)
+        .accessibilityHint(asksAnything ? shortRound ?? L.Accessibility.practiceSetStartHint : L.CustomQuiz.asksNothing)
         .accessibilityIdentifier("practice_set_start_button")
 
         if !asksAnything {

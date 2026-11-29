@@ -5,13 +5,27 @@ struct QuizDrawnQuestion: Equatable {
   let verb: Verb
   let conjugationgroup: Conjugationgroup
   let readingIndex: Int
+
+  var key: QuizQuestionKey {
+    QuizQuestionKey(infinitiv: verb.infinitiv, conjugationgroup: conjugationgroup, readingIndex: readingIndex)
+  }
+}
+
+/// What makes two questions one: the verb, the cell, and the reading. A round asks no question
+/// twice, and Ten More asks none that the session has asked while others remain (Josh, 2026-11-27).
+struct QuizQuestionKey: Hashable {
+  let infinitiv: String
+  let conjugationgroup: Conjugationgroup
+  let readingIndex: Int
 }
 
 /// Chooses a quiz's questions from a level's pool. Each question draws a kind by its weight, then
 /// a verb that fits the kind, then one of its cells, so that a cell restricted to a few verbs, such
 /// as the Präteritum of sein, haben, and the modals, is never asked of another verb. A kind that
 /// no verb of the scope fits is left out. No cell is asked that its reading lacks
-/// (`Reading.has`), such as a modal's Imperativ or ich regne.
+/// (`Reading.has`), such as a modal's Imperativ or ich regne. No question is drawn twice, so a
+/// scope with fewer distinct questions than `count` gets fewer: a one-verb group at Beginner has
+/// nine.
 enum QuizDraw {
   /// Half of a mixed quiz's questions, rounded down, ask a strong or mixed reading.
   static let strongShareDivisor = 2
@@ -25,18 +39,19 @@ enum QuizDraw {
   /// asked twice and no participle is asked, since every Perfekt among the questions tests the
   /// participle anyway.
   ///
-  /// With `mixesVerbs`, for the default quiz, whose verbs the learner did not choose, the
-  /// questions are balanced: half ask a strong or mixed reading, at least two ask sein, haben,
+  /// With `mixesVerbs`, for the default quiz, whose verbs the learner did not choose, the round
+  /// is balanced: half its questions ask a strong or mixed reading, at least two ask sein, haben,
   /// werden, or a modal, and at least one asks a prefixed verb. Where `verbs` reaches past
   /// `frequentDerivativeBand`, one to three questions ask a prefixed verb from beyond it, and no
-  /// other question does.
+  /// other question does. The round is the drawn questions and those they `join`, a due item or a
+  /// choice that is in the round already, so the shares count the joined questions too.
   ///
-  /// With `relaxesRestrictions`, for a custom quiz, a restricted kind that no verb of the scope
-  /// admits is asked of every verb instead of being left out, since the learner chose it: a custom
-  /// Präteritum Konjunktiv II of weak verbs alone asks machte rather than nothing.
+  /// A kind the learner chose (`QuizPoolEntry.isChosen`) that no verb of the scope admits is asked
+  /// of every verb instead of being left out.
   ///
-  /// `admitsReading` narrows the readings a question may ask, as a collection's quiz does. Every
-  /// verb must keep at least one, or it is never asked.
+  /// `asked` holds questions not to draw, the session's earlier rounds'. `admitsReading` narrows
+  /// the readings a question may ask, as a collection's quiz does. Every verb must keep at least
+  /// one, or it is never asked.
   static func questions(
     pool: [QuizPoolEntry],
     verbs: [Verb],
@@ -44,7 +59,8 @@ enum QuizDraw {
     count: Int,
     distinctCells: Bool,
     mixesVerbs: Bool = false,
-    relaxesRestrictions: Bool = false, // swiftlint:disable:this function_default_parameter_at_end
+    joining fixed: [QuizDrawnQuestion] = [],
+    excluding asked: Set<QuizQuestionKey> = [], // swiftlint:disable:this function_default_parameter_at_end
     admitsReading: (Reading) -> Bool = { _ in true },
     using generator: inout some RandomNumberGenerator
   ) -> [QuizDrawnQuestion] {
@@ -60,7 +76,7 @@ enum QuizDraw {
         return nil
       }
       var candidates = admitted(by: entry.verbs, cells: entry.cells)
-      if candidates.isEmpty, relaxesRestrictions {
+      if candidates.isEmpty, entry.isChosen {
         candidates = admitted(by: .all, cells: entry.cells)
       }
       return candidates.isEmpty ? nil : Kind(entry: entry, candidates: candidates)
@@ -69,25 +85,28 @@ enum QuizDraw {
       return []
     }
 
+    var used = asked.union(fixed.map(\.key))
     if mixesVerbs {
-      return mixedQuestions(from: kinds, count: count, using: &generator)
+      return mixedQuestions(from: kinds, count: count, joining: fixed, used: &used, using: &generator)
     }
 
-    guard distinctCells else {
-      return (0..<count).compactMap { _ in
-        kindIndex(from: kinds, using: &generator).flatMap { question(from: kinds[$0], using: &generator) }
-      }
-    }
-
+    // A kind leaves `open` once it has no question left to ask, so the draw ends when every kind
+    // has given what it has.
+    var open = Array(kinds.indices)
+    var matchesByKind: [Int: [Match]] = [:]
     var questions: [QuizDrawnQuestion] = []
-    var attempts = 0
-    while questions.count < count, attempts < count * 20 {
-      if let index = kindIndex(from: kinds, using: &generator),
-         let question = question(from: kinds[index], using: &generator),
-         !questions.contains(where: { $0.conjugationgroup == question.conjugationgroup }) {
+    while questions.count < count, let position = kindIndex(from: open.map { kinds[$0] }, using: &generator) {
+      let index = open[position]
+      let askedCells = distinctCells ? Set(questions.map(\.conjugationgroup)) : []
+      var matches = matchesByKind[index] ?? allMatches(of: kinds[index])
+      let question = unaskedQuestion(from: kinds[index], matches: &matches, used: used, admitsCell: { !askedCells.contains($0) }, using: &generator)
+      matchesByKind[index] = matches
+      if let question {
         questions.append(question)
+        used.insert(question.key)
+      } else {
+        open.remove(at: position)
       }
-      attempts += 1
     }
     return questions
   }
@@ -104,28 +123,73 @@ enum QuizDraw {
     questions(pool: level.pool, verbs: verbs, readingIndex: readingIndex, count: count, distinctCells: distinctCells, mixesVerbs: mixesVerbs, using: &generator)
   }
 
-  /// Whether `questions` would draw any question at all: whether a kind of the pool has a verb
-  /// whose reading has one of its cells. A custom quiz of the modals' Imperativ has none.
+  /// Whether `questions` would draw any question not `asked`: whether a kind of the pool has a
+  /// verb whose reading has one of its cells. A custom quiz of the modals' Imperativ has none, and
+  /// neither has a session that has asked all its scope holds.
   static func asksAnything(
     pool: [QuizPoolEntry],
     verbs: [Verb],
     readingIndex: Int?,
     distinctCells: Bool,
-    relaxesRestrictions: Bool,
+    excluding asked: Set<QuizQuestionKey> = [],
     admitsReading: (Reading) -> Bool
   ) -> Bool {
     pool.contains { entry in
       guard !distinctCells || !entry.isParticiple else {
         return false
       }
-      return verbs.contains { verb in
-        (readingIndex.map { [$0] } ?? Array(verb.readings.indices)).contains { index in
-          guard let reading = verb.reading(at: index) else {
-            return false
+      if hasQuestion(entry, verbs: verbs, readingIndex: readingIndex, relaxed: false, excluding: asked, admitsReading: admitsReading) {
+        return true
+      }
+      // As in the draw, a chosen kind is relaxed only when its restriction admits no verb at all.
+      return entry.isChosen
+        && !hasQuestion(entry, verbs: verbs, readingIndex: readingIndex, relaxed: false, excluding: [], admitsReading: admitsReading)
+        && hasQuestion(entry, verbs: verbs, readingIndex: readingIndex, relaxed: true, excluding: asked, admitsReading: admitsReading)
+    }
+  }
+
+  /// How many distinct questions `questions` could draw, counted no further than `limit`: a first
+  /// round's length, which is ten unless the scope holds fewer.
+  static func questionCount(
+    pool: [QuizPoolEntry],
+    verbs: [Verb],
+    readingIndex: Int?,
+    limit: Int,
+    admitsReading: (Reading) -> Bool
+  ) -> Int {
+    var count = 0
+    for entry in pool {
+      let relaxed = entry.isChosen && !hasQuestion(entry, verbs: verbs, readingIndex: readingIndex, relaxed: false, excluding: [], admitsReading: admitsReading)
+      for verb in verbs {
+        for index in readingIndex.map({ [$0] }) ?? Array(verb.readings.indices) {
+          guard let reading = verb.reading(at: index), admitsReading(reading), relaxed || entry.verbs.admits(verb, reading: reading) else {
+            continue
           }
-          return admitsReading(reading)
-            && (relaxesRestrictions || entry.verbs.admits(verb, reading: reading))
-            && entry.cells.contains(where: reading.has)
+          count += entry.cells.filter(reading.has).count
+          if count >= limit {
+            return limit
+          }
+        }
+      }
+    }
+    return count
+  }
+
+  private static func hasQuestion(
+    _ entry: QuizPoolEntry,
+    verbs: [Verb],
+    readingIndex: Int?,
+    relaxed: Bool,
+    excluding asked: Set<QuizQuestionKey>,
+    admitsReading: (Reading) -> Bool
+  ) -> Bool {
+    verbs.contains { verb in
+      (readingIndex.map { [$0] } ?? Array(verb.readings.indices)).contains { index in
+        guard let reading = verb.reading(at: index), admitsReading(reading), relaxed || entry.verbs.admits(verb, reading: reading) else {
+          return false
+        }
+        return entry.cells.contains { cell in
+          reading.has(cell) && !asked.contains(QuizQuestionKey(infinitiv: verb.infinitiv, conjugationgroup: cell, readingIndex: index))
         }
       }
     }
@@ -197,6 +261,8 @@ enum QuizDraw {
     let kindIndex: Int
     var role = Role.free
     var isStrong: Bool?
+    /// A fallback's key: any of the kind's verbs, whatever the role and strength.
+    var isAnyVerb = false
   }
 
   private static func candidates(of verbs: [Verb], admittedBy admission: Admission, readingIndex: Int?, admitsReading: (Reading) -> Bool) -> [Candidate] {
@@ -230,18 +296,8 @@ enum QuizDraw {
 
   private typealias Match = (verb: Verb, readingIndices: [Int])
 
-  private static func question(from kind: Kind, using generator: inout some RandomNumberGenerator) -> QuizDrawnQuestion? {
-    question(from: kind, choosingFrom: kind.candidates.randomElement(using: &generator).map { ($0.verb, $0.readings.map(\.index)) }, using: &generator)
-  }
-
-  private static func question(from kind: Kind, choosingFrom match: Match?, using generator: inout some RandomNumberGenerator) -> QuizDrawnQuestion? {
-    guard let match,
-          let readingIndex = match.readingIndices.randomElement(using: &generator),
-          let reading = match.verb.reading(at: readingIndex),
-          let conjugationgroup = kind.entry.cells.filter(reading.has).randomElement(using: &generator) else {
-      return nil
-    }
-    return QuizDrawnQuestion(verb: match.verb, conjugationgroup: conjugationgroup, readingIndex: readingIndex)
+  private static func allMatches(of kind: Kind) -> [Match] {
+    kind.candidates.map { ($0.verb, $0.readings.map(\.index)) }
   }
 
   private static func matches(of kind: Kind, where predicate: (Verb, Reading) -> Bool) -> [Match] {
@@ -251,11 +307,48 @@ enum QuizDraw {
     }
   }
 
+  /// A question of the kind, from a random one of `matches`, that `used` does not hold and whose
+  /// cell `admitsCell`. A match found to have no such question is removed, which is sound because
+  /// `used` only grows within a session, so a pool small enough to run out gives every question it
+  /// has rather than about as many. Nil once no match has one.
+  private static func unaskedQuestion(
+    from kind: Kind,
+    matches: inout [Match],
+    used: Set<QuizQuestionKey>,
+    admitsCell: (Conjugationgroup) -> Bool = { _ in true },
+    using generator: inout some RandomNumberGenerator
+  ) -> QuizDrawnQuestion? {
+    while let position = matches.indices.randomElement(using: &generator) {
+      let match = matches[position]
+      let open: [(readingIndex: Int, cells: [Conjugationgroup])] = match.readingIndices.compactMap { readingIndex in
+        guard let reading = match.verb.reading(at: readingIndex) else {
+          return nil
+        }
+        let cells = kind.entry.cells.filter { cell in
+          reading.has(cell) && admitsCell(cell) && !used.contains(QuizQuestionKey(infinitiv: match.verb.infinitiv, conjugationgroup: cell, readingIndex: readingIndex))
+        }
+        return cells.isEmpty ? nil : (readingIndex, cells)
+      }
+      if let reading = open.randomElement(using: &generator), let cell = reading.cells.randomElement(using: &generator) {
+        return QuizDrawnQuestion(verb: match.verb, conjugationgroup: cell, readingIndex: reading.readingIndex)
+      }
+      matches.remove(at: position)
+    }
+    return nil
+  }
+
   /// Draws every slot's kind first, then gives the slots their roles and their strong-or-weak
   /// share, and only then a verb that fits all three, so that the counts come out exact rather
   /// than about right. A kind whose verbs are all core, such as Elementary's Präteritum, already
-  /// counts toward the core questions.
-  private static func mixedQuestions(from kinds: [Kind], count: Int, using generator: inout some RandomNumberGenerator) -> [QuizDrawnQuestion] {
+  /// counts toward the core questions, and so does a joined question that fits a role or is
+  /// strong: the shares are of the whole round (Josh, 2026-11-27).
+  private static func mixedQuestions(
+    from kinds: [Kind],
+    count: Int,
+    joining fixed: [QuizDrawnQuestion],
+    used: inout Set<QuizQuestionKey>,
+    using generator: inout some RandomNumberGenerator
+  ) -> [QuizDrawnQuestion] {
     var slots = (0..<count).compactMap { _ in
       kindIndex(from: kinds, using: &generator).map { Slot(kindIndex: $0) }
     }
@@ -274,14 +367,19 @@ enum QuizDraw {
       }
     }
 
+    func joined(_ role: Role) -> Int {
+      let roleFits = fits(role)
+      return fixed.filter { roleFits($0.verb, $0.verb.reading(at: $0.readingIndex) ?? $0.verb.primaryReading) }.count
+    }
+
     // A core-only slot takes no role: it is a core question already, and giving it the core
     // role would count it twice.
     let coreOnly = slots.indices.filter { !kinds[slots[$0].kindIndex].hasCandidate(where: { verb, _ in !isCore(verb) }) }
-    var roleNeeds: [(role: Role, count: Int)] = [(.core, max(0, minimumCoreQuestions - coreOnly.count))]
+    var roleNeeds: [(role: Role, count: Int)] = [(.core, max(0, minimumCoreQuestions - coreOnly.count - joined(.core)))]
     if reachesRareDerivatives {
-      roleNeeds.append((.rareDerivative, Int.random(in: rareDerivativeRange, using: &generator)))
+      roleNeeds.append((.rareDerivative, max(0, Int.random(in: rareDerivativeRange, using: &generator) - joined(.rareDerivative))))
     } else {
-      roleNeeds.append((.derivative, 1))
+      roleNeeds.append((.derivative, max(0, 1 - joined(.derivative))))
     }
     var unassigned = slots.indices.filter { !coreOnly.contains($0) }.shuffled(using: &generator)
     for (role, needed) in roleNeeds {
@@ -304,25 +402,95 @@ enum QuizDraw {
         slots[index].isStrong = admitsStrong
       }
     }
-    let strongNeeded = count / strongShareDivisor - slots.filter { $0.isStrong == true }.count
+    let joinedStrong = fixed.filter { isStrong($0.verb.reading(at: $0.readingIndex) ?? $0.verb.primaryReading) }.count
+    let strongNeeded = (count + fixed.count) / strongShareDivisor - joinedStrong - slots.filter { $0.isStrong == true }.count
     for (offset, index) in flexible.shuffled(using: &generator).enumerated() {
       slots[index].isStrong = offset < strongNeeded
     }
 
-    // Slots alike in kind, role, and strength share one filtering pass over the band.
+    // Slots alike in kind, role, and strength share one filtering pass over the band. A slot
+    // whose matches are all asked falls back to its role alone, then to its kind, then to any
+    // kind, so that a round falls short only when the scope has nothing left to ask.
     var matchesBySlot: [Slot: [Match]] = [:]
-    return slots.compactMap { slot in
+    func question(for slot: Slot) -> QuizDrawnQuestion? {
       let kind = kinds[slot.kindIndex]
-      let roleFits = fits(slot.role)
-      let strongFits: (Reading) -> Bool = { reading in slot.isStrong.map { $0 == isStrong(reading) } ?? true }
-      let matches = matchesBySlot[slot] ?? Self.matches(of: kind) { roleFits($0, $1) && strongFits($1) }
+      var matches = matchesBySlot[slot] ?? {
+        guard !slot.isAnyVerb else {
+          return allMatches(of: kind)
+        }
+        let roleFits = fits(slot.role)
+        return Self.matches(of: kind) { verb, reading in roleFits(verb, reading) && (slot.isStrong.map { $0 == isStrong(reading) } ?? true) }
+      }()
+      let question = unaskedQuestion(from: kind, matches: &matches, used: used, using: &generator)
       matchesBySlot[slot] = matches
-      if let match = matches.randomElement(using: &generator) {
-        return question(from: kind, choosingFrom: match, using: &generator)
-      }
-      return question(from: kind, choosingFrom: Self.matches(of: kind, where: roleFits).randomElement(using: &generator), using: &generator)
-        ?? question(from: kind, using: &generator)
+      return question
     }
+
+    func question(fallingBackFrom slot: Slot) -> QuizDrawnQuestion? {
+      for fallback in [slot, Slot(kindIndex: slot.kindIndex, role: slot.role), Slot(kindIndex: slot.kindIndex, isAnyVerb: true)] {
+        if let question = question(for: fallback) {
+          return question
+        }
+      }
+      for other in kinds.indices.filter({ $0 != slot.kindIndex }).shuffled(using: &generator) {
+        if let question = question(for: Slot(kindIndex: other, isAnyVerb: true)) {
+          return question
+        }
+      }
+      return nil
+    }
+
+    var questions: [QuizDrawnQuestion] = []
+    for slot in slots {
+      if let question = question(fallingBackFrom: slot) {
+        questions.append(question)
+        used.insert(question.key)
+      }
+    }
+    return questions
+  }
+}
+
+/// One question of a default round: a typed question, or the choice between two sentences.
+enum QuizRoundQuestion {
+  case choice(ChoicePrompt)
+  case drawn(QuizDrawnQuestion)
+}
+
+extension QuizDraw {
+  /// A round of the default quiz: the choice, at the levels that have one, from Ten More on the
+  /// due items, and a balanced draw for the rest, `count` in all. The mix is of the whole round,
+  /// so the choice and the due items count toward its strong half, its core questions, and its
+  /// prefixed verbs (Josh, 2026-11-27). No question repeats another of the round or one `asked`.
+  /// A choice whose question is also due gives way to the due item.
+  static func defaultRound(
+    pool: [QuizPoolEntry],
+    verbs: [Verb],
+    count: Int,
+    due: [QuizDrawnQuestion],
+    choice: ChoicePrompt?,
+    excluding asked: Set<QuizQuestionKey>,
+    using generator: inout some RandomNumberGenerator
+  ) -> [QuizRoundQuestion] {
+    let dueKeys = Set(due.map(\.key))
+    let choiceQuestion = choice?.question.rightQuestion.flatMap { dueKeys.contains($0.key) ? nil : $0 }
+    let fixed = due + [choiceQuestion].compactMap { $0 }
+    let drawn = questions(
+      pool: pool,
+      verbs: verbs,
+      readingIndex: nil,
+      count: max(0, count - fixed.count),
+      distinctCells: false,
+      mixesVerbs: true,
+      joining: fixed,
+      excluding: asked,
+      using: &generator
+    )
+    var round = mixing(due, into: drawn, using: &generator).map(QuizRoundQuestion.drawn)
+    if let choice, choiceQuestion != nil {
+      round.insert(.choice(choice), at: choicePosition(in: round.count, using: &generator))
+    }
+    return round
   }
 }
 

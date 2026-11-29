@@ -3671,6 +3671,47 @@
         }
       }
     },
+    "CustomQuiz.fewQuestions %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Diese Verben und Conjugationgroups enthalten nur 1 Frage, die das Quiz einmal stellt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Diese Verben und Conjugationgroups enthalten nur %lld Fragen, und das Quiz stellt jede davon einmal."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "These verbs and conjugationgroups hold only 1 question, which the quiz asks once."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "These verbs and conjugationgroups hold only %lld questions, and the quiz asks each of them once."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "CustomQuiz.segment" : {
       "extractionState" : "manual",
       "localizations" : {

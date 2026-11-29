@@ -85,17 +85,39 @@ map keep every cell. `DefectiveCellsTests` pins it, with 25 default rounds a lev
 challenge days in an ordinary run, and 1,000 rounds and 60 days with
 `TEST_RUNNER_KONJUGIEREN_DRAW_SWEEP=1`.
 
+**No round asks a question twice** (Josh's D9, 2026-11-27). A question is its verb, cell, and
+reading (`QuizQuestionKey`), and `QuizDraw.questions` draws without replacement: a candidate whose
+cells are all asked leaves the kind's matches, and a kind with none left leaves the draw, so a
+scope with fewer than ten questions gets a shorter round (bitten's one-verb group at Beginner asks
+its nine) rather than a repeat. `Quiz.continueSession` passes the session's questions as
+`excluding`, so Ten More asks none of them while others remain, and `canContinue` asks
+`QuizScope.asksAnything(level:excluding:)`, so Ten More is not offered once a scope drawn from its
+pool has nothing left: the modal verbs at Beginner hold 36 questions, four rounds of 10, 10, 10,
+and 6. Results, progress dots, and the Live Activity already counted a short Review. The challenge,
+the daily session, and Name the Conjugation share the draw. The Speed Round, whose few mastered
+items must come round again, keeps its own rule of no question twice in a row.
+
+**What a level asks** has one answer, `QuizLevel.asks(_:of:reading:withinBand:)`: the reading has
+the cell, and a kind of the level's pool has the cell and admits the verb, and with `withinBand`
+the verb is in the level's band. A due item in the default quiz (`recordQuestions`), a sentence
+(`GapSentence.isAskable(at:)`), and a strong reading's stems on the Mastery page
+(`Mastery.stems(askedAt:)`, by each stem's key conjugation) all ask it. `QuizLevel.pool` is built
+once a level, since a pattern's weak verbs ask it verb by verb.
+
 `Quiz(randomSource:)` takes any `RandomNumberGenerator`, so a test can pass `SeededRNG` and draw the
 same quiz every time. `Quiz` sorts the verbs by infinitive before drawing, since a dictionary's
 order changes between launches. `QuizLevelTests` pins each level's tables, the restricted cells'
-verbs, and each kind's share of 40,000 seeded draws.
+verbs, and each kind's share of 400 seeded draws of 100 over the top 100. A single draw of
+40,000 would run out of Elementary's Präteritum, 48 questions of sein, haben, and the modals.
 
 ### Which Verbs the Default Quiz Asks
 
 A quiz whose scope names no verbs (`QuizScope.allVerbs`, the Quiz tab's default) draws from its
 level's `QuizLevel.band`: the 100 most frequent verbs at Beginner, 300 at Elementary, 1,000 at
 Intermediate, and the whole corpus at Advanced. `Quiz.defaultVerbs(for:)` supplies them, and
-`Quiz` passes `mixesVerbs: true` to `QuizDraw`, which then balances the session:
+`Quiz` passes `mixesVerbs: true` to `QuizDraw`, which then balances each round of ten as a whole,
+counting the questions that join it rather than being drawn, a round's choice and Ten More's due
+items, by their verbs and readings (Josh's D10, 2026-11-27). `QuizDraw.defaultRound` composes it:
 
 - **Half the questions, rounded down, ask a strong or mixed reading.** ieren counts as weak, and
   so the reading, not the verb, decides: hängen counts by the reading asked.
@@ -112,9 +134,15 @@ The counts are exact because `QuizDraw.mixedQuestions` decides them before it dr
 draws every slot's kind by weight, as above. It then gives slots their roles (core, rare
 derivative, derivative, or free) and gives each slot a strong-or-weak value, the restricted kinds
 first since they have no choice: Elementary's Präteritum is core and strong by its verbs alone.
-Only then does it draw, for each slot, a verb whose reading fits all three. A scoped quiz (My
-Verbs, a collection, a verb's page) is never mixed, because its verbs were chosen.
-`QuizVerbMixTests` pins each rule over 40 seeds per level.
+Only then does it draw, for each slot, a verb whose reading fits all three. A joined question
+counts before the roles are given: a core verb among them lowers the core slots needed, a rare
+derivative the rare ones, and a strong reading the strong half, so a weak choice question leaves
+five strong slots of nine, and a strong one four. A slot whose matches the round or the session has
+asked falls back to its role alone, then to its kind, then to any kind. A scoped quiz (My Verbs, a
+collection, a verb's page) is never mixed, because its verbs were chosen. `QuizVerbMixTests` pins
+each rule over 40 seeds per level, and `RoundMixTests` (nested in `QuizTests`) pins them over 40
+rounds from `Quiz.start` a level, the choice included: five strong of ten, at least two core, the
+level's prefixed-verb rule, no question twice.
 
 No verb whose `hi` is an estimate (`hp="y"`, compounds DWDS cannot measure) may reach the top
 1,000, and `QuizVerbMixTests` checks it. Estimates taken as a ratio from a common base
@@ -149,7 +177,7 @@ admitted, so no verb of a collection is left with nothing to ask.
 
 | Scope | Verbs | Questions | `source` | Ranked |
 |---|---|---|---|---|
-| `.allVerbs` | Every verb; from Elementary up, one question of each round is a choice question | 10, then Ten More | `tab` | First round |
+| `.allVerbs` | Every verb; from Elementary up, one question of each round is a choice question, and from Ten More on up to three are due items | 10, then Ten More | `tab` | First round |
 | `.myVerbs(_:)` | My Verbs (starred, then the 20 last opened), with replacement | 10, then Ten More | `myVerbs` | No |
 | `.verbPage(_:readingIndex:)` | The verb on screen, in the reading on screen | 3 | `verbPage` | No |
 | `.collection(_:)` | A collection's verbs, with replacement, in a sheet, in the readings the collection admits | 10, then Ten More | `list` | No |
@@ -222,9 +250,18 @@ pool draw would find a question.
   link, and a key that names nothing is dropped. `CustomQuizTests` pins it.
 - **Any table at any level** (Josh, 2026-11-13). A chosen table's kind is Advanced's, the fullest:
   the Präteritum of every verb, the wir Imperativ, and the Präteritum Konjunktiv II of strong and
-  mixed readings and the core verbs. When no verb of the set fits that restriction, as with a My
-  Verbs of weak verbs, `QuizDraw`'s `relaxesRestrictions` asks it of every verb instead of leaving
-  it out, so the learner's choice is never silently empty. The weights are the usual ones.
+  mixed readings and the core verbs. `CustomQuiz.pool` marks each such kind chosen
+  (`QuizPoolEntry.isChosen`), and when no verb of the set fits a chosen kind's restriction, as with
+  a My Verbs of weak verbs, `QuizDraw` asks it of every verb instead of leaving it out, so the
+  learner's choice is never silently empty: a chosen Präteritum Konjunktiv II over machen asks
+  machte. A level's own kinds are never chosen, so a custom quiz of verbs alone keeps the level's
+  restrictions: singen's group at Elementary asks no Präteritum (2026-11-28; until then any custom
+  quiz relaxed them). The weights are the usual ones.
+- **A choice of fewer than ten questions** asks each once in a short round, with no Ten More. The
+  hub's hero and a practice set's sheet then show `CustomQuiz.fewQuestions` ("These verbs and
+  conjugationgroups hold only 9 questions, and the quiz asks each of them once.") in place of the
+  description, and VoiceOver reads it as Start's hint. `QuizScope.firstRoundLength(level:)` gives
+  the length, and a collection page's Quiz hint uses it too.
 - **Bands are mixed, lists are not.** A band or every verb is balanced as the default quiz is (half
   strong, two core, the derivative rules), since it was chosen for its size, not its verbs. A
   collection or My Verbs asks its own verbs as they come. `QuizScope.mixesVerbs` decides.
@@ -476,7 +513,9 @@ the comment on `Quiz.generateDiagnosesFixture()`.
 A session is rounds of `Quiz.questionCount` (10) questions. The results of each round offer **Ten
 More**, which calls `Quiz.continueSession()`: ten more questions, drawn afresh so that each round
 has the default quiz's mix (half strong, two core, one to three rare derivatives), are appended to
-`questions`, and the score, the clock, and the earlier questions carry on. There is no limit.
+`questions`, and the score, the clock, and the earlier questions carry on. Ten More asks none of
+the session's questions while the scope has others, so a small scope's last round is short and
+then no Ten More is offered (§ Question Generation). The default quiz never runs out.
 `roundCount` counts the rounds begun,
 and `questionCount` is the rounds' questions so far (10, 20, 30), re-asks excluded. A verb page's
 three questions do not continue (`canContinue`, from `QuizScope.continues`).
@@ -550,13 +589,17 @@ moves it up only when it is due, so a pattern asked three times in one session d
 three boxes in an afternoon. A lookup and the review card move strong verbs' items as § The
 Review Card says.
 
-**Due items in the default quiz.** A round of the default quiz (`QuizScope.mixesDueItems`: every
-verb, no custom choice, ten questions) asks up to `QuizDraw.dueItemLimit` (3) due items, the most
-overdue first, placed at random among a draw of the rest. A key conjugation asks its own cell (the
+**Due items in the default quiz.** From Ten More on, a round of the default quiz
+(`QuizScope.mixesDueItems`: every verb, no custom choice, ten questions) asks up to
+`QuizDraw.dueItemLimit` (3) due items, the most overdue first, placed at random among a draw of the
+rest, and none that the session has already exercised. The first round, the only one ranked, asks
+none, so that every ranked round is its level's own mix (Josh's D10, 2026-11-27, narrowing his
+ruling of 2026-11-13 that every round mixes them in). A key conjugation asks its own cell (the
 er form of the Präsens, Präteritum, or Perfekt) of its verb; a pattern asks its cell of a weak verb
 from the level's band. An item the level does not ask, or a verb beyond the band, waits for Review,
-so the default quiz stays within its level. Every Ten More round does the same. Due questions sit
-outside the default quiz's verb mix, which balances the other seven. Scoped quizzes mix in nothing.
+so the default quiz stays within its level. Every Ten More round does the same. The round's mix
+counts the due questions, so a strong due item takes one of the five strong places. The daily
+session and Review ask due items in their own rounds. Scoped quizzes mix in nothing.
 
 **Reset Practice**, in Settings' last card while there is a record, a last result, or a kept wrong
 answer, asks for confirmation, then empties the record, forgets the last result, the Speed
@@ -829,7 +872,9 @@ default round, Ten More's included, from Elementary up (Josh, 2026-11-13 and 202
   true only for the default quiz, asks one item of those the level asks (from its level up, drafts
   in debug builds), the session's unasked first, with the right sentence first or second at random.
   It takes one of the round's ten places, anywhere but first, so that a round opens on the
-  keyboard, and the draw of the other nine shrinks by one. Beginner has no items and asks none. A
+  keyboard, and the draw of the other nine shrinks by one. The round's mix counts the choice's verb
+  and reading, so a choice of a weak verb leaves five strong questions to the nine (Josh's D10,
+  2026-11-27). Since Phase 19 the guarantee had been four strong of the nine drawn. Beginner has no items and asks none. A
   ranked first round still scores out of 100.
 - **The answer** (`Quiz.submitChoice`): 10 points if right, none if wrong, with no second attempt
   and no re-ask, since a choice of two would then be known. Right or wrong, the card holds, with the
@@ -1045,7 +1090,7 @@ setting.
 |----------|------|-------------|
 | `isInProgress` | `Bool` | Quiz currently active |
 | `scope` | `QuizScope` | What the quiz asks about |
-| `questionCount` | `Int` | The session's questions so far, re-asks excluded: 10, 20, 30, …, or 3 on a verb page (`Quiz.questionCount` is a round's 10) |
+| `questionCount` | `Int` | The session's questions so far, re-asks excluded: 10, 20, 30, …, 3 on a verb page, or fewer when a small scope's round is short (`Quiz.questionCount` is a round's 10) |
 | `roundCount` | `Int` | Rounds begun: 1, then one more for each Ten More |
 | `currentIndex` | `Int` | Index of the current item in `questions`, re-asks included |
 | `level` | `QuizLevel` | The level the quiz was started at |
@@ -1961,7 +2006,7 @@ Counts and durations go out in bands (`AnalyticsBand`), never as exact numbers.
 | `tapRevealReviewCard` | None | When a tap reveals the review card's key conjugations, once per card. A page opened from the card then sends `viewVerbView` with `source` `reviewCard` |
 | `tapViewAchievements` | `source` (`tab`) from the Quiz tab's hub; none from Settings | When View Achievements on the hub or in Settings is tapped. Nothing about progress is sent |
 | `tapViewLeaderboard` | `source` (`tab`) from the Quiz tab's hub; none from Settings | When View Leaderboard on the Quiz tab's hub or View Leaderboards in Settings is tapped |
-| `startQuiz`, `quitQuiz`, `completeQuiz` | `source` (`tab`, `myVerbs`, `verbPage`, `list`, `custom`, `sharedLink`, `qrCode`, `review`, `mistakes`, `verbEssentials`, `ablautAlone`, `ablautMixed`, `recognition`, `sentences`, `speedRound`, `daily`, `reminder`, `challenge`, `challengeLink`, `challengeWidget`, `deeplink`; see [The `source` vocabulary](#the-source-vocabulary)); `level` (`beginner`, `elementary`, `intermediate`, `advanced`); `quitQuiz` also `questionNumber` and `duration` (`0-3s`, `3-15s`, `15-40s`, `40s-2m`, `2m+`); `completeQuiz` also `questionCount` (`10`, `20`, `30`, …, or `3`); `startQuiz` alone also carries `collection` for a collection's quiz, or for a custom quiz over a collection, and `customChoice` (`conjugationgroups`, `verbs`, `both`) for a custom quiz. A Review or My Mistakes session (`review`, `mistakes`) sends neither `questionCount` nor `questionNumber`, since either would tell how many items were due or missed, and neither does a mixed ablaut session (`ablautMixed`); an ablaut group's practice carries `collection` | When a quiz starts, is quit, or reaches its results. Without `source`, three-question quizzes would inflate the completion rate of the default quiz. `level` replaces `difficulty` (`regular`, `ridiculous`), which the shipped app sends with `quitQuiz` and `completeQuiz` only. `completeQuiz` is sent at each round's results, and its `questionCount` says how many rounds' questions the session has asked, so Ten More shows as `20` and `30`. `duration` is wall-clock time from the start to the quit, background included. `questionNumber` does not count re-asks (`Quiz.questionReached`): a re-ask follows only a wrong answer, so a position counting them, such as 13 in a round of ten, would tell how many answers were wrong |
+| `startQuiz`, `quitQuiz`, `completeQuiz` | `source` (`tab`, `myVerbs`, `verbPage`, `list`, `custom`, `sharedLink`, `qrCode`, `review`, `mistakes`, `verbEssentials`, `ablautAlone`, `ablautMixed`, `recognition`, `sentences`, `speedRound`, `daily`, `reminder`, `challenge`, `challengeLink`, `challengeWidget`, `deeplink`; see [The `source` vocabulary](#the-source-vocabulary)); `level` (`beginner`, `elementary`, `intermediate`, `advanced`); `quitQuiz` also `questionNumber` and `duration` (`0-3s`, `3-15s`, `15-40s`, `40s-2m`, `2m+`); `completeQuiz` also `questionCount` (`10`, `20`, `30`, …, or `3`, or fewer than a multiple of ten when a small quiz's last round is short, such as `9` for a one-verb ablaut group at Beginner); `startQuiz` alone also carries `collection` for a collection's quiz, or for a custom quiz over a collection, and `customChoice` (`conjugationgroups`, `verbs`, `both`) for a custom quiz. A Review or My Mistakes session (`review`, `mistakes`) sends neither `questionCount` nor `questionNumber`, since either would tell how many items were due or missed, and neither does a mixed ablaut session (`ablautMixed`); an ablaut group's practice carries `collection` | When a quiz starts, is quit, or reaches its results. Without `source`, three-question quizzes would inflate the completion rate of the default quiz. `level` replaces `difficulty` (`regular`, `ridiculous`), which the shipped app sends with `quitQuiz` and `completeQuiz` only. `completeQuiz` is sent at each round's results, and its `questionCount` says how many rounds' questions the session has asked, so Ten More shows as `20` and `30`. A short round, staged on 2026-11-28, says how small the quiz's choice of verbs and conjugationgroups is, and nothing about the answers. `duration` is wall-clock time from the start to the quit, background included. `questionNumber` does not count re-asks (`Quiz.questionReached`): a re-ask follows only a wrong answer, so a position counting them, such as 13 in a round of ten, would tell how many answers were wrong |
 | `abandonQuiz` | `source`, `level`, `questionNumber` (not for `review` or `mistakes`) | At launch, once for each quiz the last run left in progress: the app was closed or killed during a question. `QuizAbandonment` keeps an entry per running quiz in `GetterSetter`, written at the start and at each question and removed at a quit or the results. A quiz left at its results is not abandoned |
 
 `VerbVisit` models one stretch of a verb page on screen, and `SearchTracker` and `SearchReport`

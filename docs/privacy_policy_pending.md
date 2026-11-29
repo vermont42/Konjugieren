@@ -1163,3 +1163,33 @@ before its conjugations were revealed, so that the card stays hidden for the res
 is never sent, and Reset Practice forgets it. It is not practice, so the practice record's paragraph
 need not name it, but Phase 10's P6, which corrects what that paragraph says the device keeps,
 should weigh it beside the lookups and the wrong answers.
+
+## Shorter rounds for a small quiz (2026-11-28)
+
+No new signal or parameter, but a new value. Phase 6 of
+[`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) makes a round ask no question twice, and
+Ten More ask none that the session has asked while others remain (Josh's D9, 2026-11-27). A quiz
+whose verbs and conjugationgroups hold fewer than ten questions, such as a one-verb ablaut group at
+Beginner, which holds nine, now gets a shorter round, and a session over a small collection ends
+when it has asked them all. `completeQuiz`'s `questionCount` can therefore be 9, or 36 for the
+modal verbs at Beginner, rather than always a multiple of ten. The value says how small the quiz's
+choice of verbs and conjugationgroups is, not which, and nothing about the answers (Decision 5).
+The first quiz bullet said the signal tells "how many rounds the quiz has reached", which a short
+round makes untrue, so the bullet as the section on a quiz begun from a link gives it changes in
+those words alone and replaces that version.
+
+### English
+
+The first quiz bullet in section 2 now reads:
+
+```
+- Quiz lifecycle events (starting, quitting, completing a round of questions, and how many questions its rounds have asked), and where the quiz was begun: the quiz screen, your own verbs, a verb's page, a collection, and which collection, a quiz you put together, and whether you chose conjugationgroups, verbs, or both (not which), a practice set someone shared with you, and whether it came as a link or a QR code, a review of your due questions or of your mistakes, the Verb Essentials exercise, the practice of an ablaut group, alone or mixed, and which group, the Name the Conjugation exercise, the Sentences exercise, the Speed Round, the daily session, and whether you began it from its reminder, the daily challenge, and whether you began it from the quiz screen, from a link someone shared with you, or from the quiz widget, or a link from outside the app. When you finish a daily session, roughly how many days in a row you have finished one (1, 2 to 6, 7 to 29, or 30 or more)
+```
+
+### German
+
+Der erste Punkt über das Quiz in Abschnitt 2 lautet nun:
+
+```
+- Quiz-Lebenszyklus-Ereignisse (Starten, Abbrechen, Abschließen einer Fragerunde und wie viele Fragen seine Runden gestellt haben) und wo das Quiz begonnen wurde: auf dem Quiz-Bildschirm, mit Ihren eigenen Verben, auf der Seite eines Verbs, in einer Sammlung, samt der Angabe, welche Sammlung, in einem selbst zusammengestellten Quiz, samt der Angabe, ob Sie Conjugationgroups, Verben oder beides gewählt haben (nicht aber, welche), in einem Übungsset, das jemand mit Ihnen geteilt hat, samt der Angabe, ob es als Link oder als QR-Code kam, bei der Wiederholung Ihrer anstehenden Fragen oder Ihrer Fehler, in der Übung „Verb-Grundlagen“, in der Übung einer Ablautgruppe, allein oder gemischt, samt der Angabe, welche Gruppe, in der Übung „Konjugationen bestimmen“, in der Übung „Lückensätze“, in der „Blitzrunde“, in der täglichen Übung, samt der Angabe, ob Sie diese über ihre Erinnerung begonnen haben, in der täglichen Herausforderung, samt der Angabe, ob Sie diese auf dem Quiz-Bildschirm, über einen Link, den jemand mit Ihnen geteilt hat, oder über das Quiz-Widget begonnen haben, oder über einen Link von außerhalb der App. Wenn Sie eine tägliche Übung abschließen, ungefähr, an wie vielen Tagen in Folge Sie eine abgeschlossen haben (1, 2 bis 6, 7 bis 29 oder 30 und mehr)
+```

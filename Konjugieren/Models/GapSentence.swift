@@ -157,15 +157,12 @@ struct GapSentence: Decodable, Identifiable, Equatable {
   }
 
   /// Whether a level asks this sentence: its verb is in the level's band, and its cell is one the
-  /// level's pool asks of that verb.
+  /// level asks of that verb.
   func isAskable(at level: QuizLevel) -> Bool {
     guard let verb = Verb.verbs[verb], let reading = verb.reading(at: readingIndex), let conjugationgroup else {
       return false
     }
-    if let band = level.band, !verb.isIn(band) {
-      return false
-    }
-    return level.pool.contains { $0.cells.contains(conjugationgroup) && $0.verbs.admits(verb, reading: reading) }
+    return level.asks(conjugationgroup, of: verb, reading: reading, withinBand: true)
   }
 }
 

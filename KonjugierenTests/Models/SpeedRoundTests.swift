@@ -191,18 +191,21 @@ extension QuizTests {
       ]
     }
 
-    /// The clock is driven by `clockTicked()`, so the real timer is set never to fire.
+    private let clock = QuizTestClock()
+
+    /// The quiz reads `clock`, which the tests move, and they read it with `clockTicked()`, so the
+    /// real timer is set never to fire.
     private func started() -> Quiz {
       Current.settings.quizLevel = .elementary
-      let quiz = Quiz(timerInterval: 10_000, randomSource: SeededRNG(seed: 21))
+      let quiz = Quiz(timerInterval: 10_000, randomSource: SeededRNG(seed: 21), now: clock.read)
       quiz.start(scope: .speedRound())
       return quiz
     }
 
+    /// `seconds` pass, read by one tick.
     private func tick(_ quiz: Quiz, seconds: Int) {
-      for _ in 0..<seconds {
-        quiz.clockTicked()
-      }
+      clock.advance(TimeInterval(seconds))
+      quiz.clockTicked()
     }
 
     @Test func nothingMasteredStartsNothing() throws {
@@ -346,17 +349,65 @@ extension QuizTests {
       #expect(gameCenter.submissions.count == initialScores)
     }
 
-    @Test func pausingStopsTheClock() throws {
+    /// The round's minute is time on the clock: ticks without time end nothing, and one tick
+    /// after the deadline, however late, ends it there.
+    @Test func theRoundEndsAtItsDeadlineWhateverTheTicks() throws {
       try practice(mastering: items)
       defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
+      for _ in 0..<(SpeedRound.duration * 3) {
+        quiz.clockTicked()
+      }
+      #expect(quiz.isInProgress)
+      #expect(quiz.speedRoundSecondsLeft == SpeedRound.duration)
+
+      quiz.submitAnswer(try #require(quiz.currentQuestion).correctAnswer)
+      clock.advance(TimeInterval(SpeedRound.duration) - 0.5)
+      quiz.clockTicked()
+      #expect(quiz.isInProgress)
+      #expect(quiz.speedRoundSecondsLeft == 1)
+
+      clock.advance(95)
+      quiz.clockTicked()
+      #expect(!quiz.isInProgress)
+      #expect(quiz.questions.count == 1)
+      #expect(quiz.elapsedSeconds == SpeedRound.duration)
+    }
+
+    /// Leaving the app pauses every quiz's clock but a Speed Round's, whose minute is a minute
+    /// (Josh, 2026-11-27). A round whose deadline passed while the app was away ends on return,
+    /// the question on screen dropped.
+    @Test func pausingStopsADefaultQuizButNotASpeedRound() throws {
+      try practice(mastering: items)
+      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let quiz = started()
+      quiz.submitAnswer(try #require(quiz.currentQuestion).correctAnswer)
       tick(quiz, seconds: 20)
       quiz.pauseTimer()
+      clock.advance(30)
       quiz.resumeTimer()
-
-      #expect(quiz.speedRoundSecondsLeft == 40)
+      #expect(quiz.speedRoundSecondsLeft == 10)
       #expect(quiz.isInProgress)
-      quiz.quit()
+
+      quiz.pauseTimer()
+      clock.advance(15)
+      #expect(quiz.isInProgress)
+      quiz.resumeTimer()
+      #expect(!quiz.isInProgress)
+      #expect(quiz.shouldShowResults)
+      #expect(quiz.questions.count == 1)
+      #expect(quiz.correctCount == 1)
+
+      let defaultQuiz = Quiz(timerInterval: 10_000, randomSource: SeededRNG(seed: 21), now: clock.read)
+      defaultQuiz.start()
+      tick(defaultQuiz, seconds: 20)
+      defaultQuiz.pauseTimer()
+      clock.advance(30)
+      defaultQuiz.resumeTimer()
+      tick(defaultQuiz, seconds: 5)
+      #expect(defaultQuiz.elapsedSeconds == 25)
+      #expect(defaultQuiz.isInProgress)
+      defaultQuiz.quit()
     }
   }
 }

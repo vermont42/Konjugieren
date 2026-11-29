@@ -3,6 +3,7 @@
 import Foundation
 @testable import Konjugieren
 import Testing
+import UserNotifications
 
 /// A fixed calendar, so that a day is the same day on every machine.
 private let berlin: Calendar = {
@@ -179,7 +180,7 @@ struct DailySessionTests {
   }
 
   @Test func remindersComeEachDayAtTheChosenTime() {
-    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: DailyStreak(), minutes: 18 * 60 + 15, now: day(0, hour: 9), calendar: berlin)
+    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: DailyStreak(), level: .elementary, minutes: 18 * 60 + 15, now: day(0, hour: 9), calendar: berlin)
 
     #expect(reminders.count == DailyReminderPlan.dayCount)
     let first = reminders[0]
@@ -191,7 +192,7 @@ struct DailySessionTests {
   }
 
   @Test func todaysReminderIsLeftOutOnceItsTimeHasPassed() throws {
-    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: DailyStreak(), minutes: 8 * 60, now: day(0, hour: 9), calendar: berlin)
+    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: DailyStreak(), level: .elementary, minutes: 8 * 60, now: day(0, hour: 9), calendar: berlin)
 
     #expect(reminders.count == DailyReminderPlan.dayCount - 1)
     #expect(berlin.component(.day, from: try #require(reminders.first).date) == 3)
@@ -199,7 +200,7 @@ struct DailySessionTests {
 
   /// Today's session done, today's reminder goes. The days after say what the streak needs.
   @Test func aDoneDayGetsNoReminderAndARepairableDaySaysSo() {
-    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: streak(sessionsOn: [0]), minutes: 18 * 60, now: day(0, hour: 9), calendar: berlin)
+    let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: streak(sessionsOn: [0]), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: berlin)
 
     #expect(reminders.count == DailyReminderPlan.dayCount - 1)
     #expect(reminders.map(\.identifier).first == "dailyReminder.2026-11-03")
@@ -212,10 +213,174 @@ struct DailySessionTests {
     var record = dueRecord([.pattern(of: .präsensIndikativ(.firstSingular)), .pattern(of: .präsensIndikativ(.secondSingular))])
     // Right on day 0, due three days later.
     record.recordAnswer(.pattern(of: .perfektIndikativ(.firstSingular)), answer: .right, at: day(0), calendar: berlin)
-    let reminders = DailyReminderPlan.reminders(record: record, streak: DailyStreak(), minutes: 18 * 60, now: day(0, hour: 9), calendar: berlin)
+    let reminders = DailyReminderPlan.reminders(record: record, streak: DailyStreak(), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: berlin)
 
     #expect(reminders[0].body == L.DailyReminder.bodyDue(2))
     #expect(reminders[3].body == L.DailyReminder.bodyDue(3))
+  }
+
+  /// The record after a Beginner looks up four strong verbs: fifteen key conjugations due, of which
+  /// a Beginner's session asks the five Präsens ones.
+  private func lookedUpRecord() throws -> PracticeRecord {
+    var record = PracticeRecord()
+    for infinitiv in ["bleiben", "fahren", "geben", "nehmen"] {
+      let items = PracticeItem.keyConjugations(of: try #require(Verb.verbs[infinitiv]))
+      record.recordLookup(items, at: day(-1), reschedules: true, calendar: berlin)
+    }
+    #expect(record.dueItems(at: day(0)).count == 15)
+    return record
+  }
+
+  @Test func aReminderCountsOnlyWhatTheLevelsSessionAsks() throws {
+    let reminders = DailyReminderPlan.reminders(record: try lookedUpRecord(), streak: DailyStreak(), level: .beginner, minutes: 18 * 60, now: day(0, hour: 9), calendar: berlin)
+
+    #expect(reminders[0].body == L.DailyReminder.bodyDue(5))
+  }
+
+  @Test func aRemindersCountStopsAtTheSessionsLength() throws {
+    let reminders = DailyReminderPlan.reminders(record: try lookedUpRecord(), streak: DailyStreak(), level: .advanced, minutes: 18 * 60, now: day(0, hour: 9), calendar: berlin)
+
+    #expect(reminders[0].body == L.DailyReminder.bodyDue(DailySession.questionCount))
+  }
+
+  /// What the reminder counts is what the session asks: every item `askedItems` names, a daily
+  /// session's draw asks, and no other.
+  @Test(arguments: QuizLevel.allCases)
+  func askedItemsAreTheItemsASessionAsks(level: QuizLevel) throws {
+    var items = try lookedUpRecord().dueItems(at: day(0))
+    items += [.pattern(of: .präsensIndikativ(.firstSingular)), .pattern(of: .präteritumIndikativ(.thirdPlural)), .pattern(of: .futurKonjunktivII(.secondPlural))]
+    let verbs = Quiz.defaultVerbs(for: level)
+    var generator = SeededRNG(seed: 4)
+    let asked = QuizDraw.recordQuestions(for: items, level: level, verbs: verbs, limit: .max, using: &generator).map(\.item)
+
+    #expect(QuizDraw.askedItems(of: items, level: level, verbs: verbs) == asked)
+  }
+
+  /// A session begun at 23:58 and finished at 00:02 counts for the day it began, so the day
+  /// before's streak goes on rather than awaiting a repair.
+  @Test func aSessionAcrossMidnightCountsForTheDayItBegan() throws {
+    let practice = PracticeStore(getterSetter: GetterSetterFake(), calendar: berlin)
+    Current.practice = practice
+    defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+    practice.recordDailySession(at: day(-1))
+    Current.settings.quizLevel = .elementary
+    let clock = QuizTestClock()
+    clock.now = day(0, hour: 23).addingTimeInterval(58 * 60)
+    let quiz = Quiz(timerInterval: 10_000, randomSource: SeededRNG(seed: 8), now: clock.read)
+    quiz.start(scope: .daily())
+    clock.advance(4 * 60)
+    while quiz.isInProgress {
+      quiz.submitAnswer(try #require(quiz.currentQuestion).correctAnswer)
+    }
+
+    #expect(practice.streakStatus(at: day(0, hour: 23)) == .active(length: 2, isDoneToday: true))
+    #expect(practice.streakStatus(at: clock.now) == .active(length: 2, isDoneToday: false))
+    #expect(quiz.dailyStreakStatus == .active(length: 2, isDoneToday: false))
+  }
+
+  /// The reminders' days are the store's, and so is the calendar their times are set in.
+  @Test func rescheduledRemindersUseTheStoresCalendar() throws {
+    var kiritimati = Calendar(identifier: .gregorian)
+    kiritimati.timeZone = try #require(TimeZone(identifier: "Pacific/Kiritimati"))
+    Current.practice = PracticeStore(getterSetter: GetterSetterFake(), calendar: kiritimati)
+    defer {
+      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
+      Current.settings.dailyReminder = .off
+    }
+    let spy = Current.reminderScheduler as! ReminderSchedulerSpy
+    Current.settings.dailyReminder = .on
+    // Noon of 2 November in Berlin is one in the morning of 3 November on Kiritimati.
+    Current.rescheduleReminders(now: day(0))
+
+    #expect(spy.scheduled.first?.identifier == "dailyReminder.2026-11-03")
+    #expect(spy.calendar?.timeZone == kiritimati.timeZone)
+  }
+}
+
+/// A notification center whose first `add` waits until the test releases it, so that a
+/// reschedule can be caught halfway.
+@MainActor
+private final class NotificationCenterFake: ReminderNotificationCenter {
+  private(set) var pending: [String] = []
+  private(set) var isHoldingAdd = false
+  private var addCount = 0
+  private var held: CheckedContinuation<Void, Never>?
+
+  func pendingRequestIdentifiers() async -> [String] {
+    pending
+  }
+
+  func removePendingRequests(withIdentifiers identifiers: [String]) {
+    pending.removeAll { identifiers.contains($0) }
+  }
+
+  func add(_ request: UNNotificationRequest) async throws {
+    addCount += 1
+    if addCount == 1 {
+      isHoldingAdd = true
+      await withCheckedContinuation { held = $0 }
+      isHoldingAdd = false
+    }
+    pending.removeAll { $0 == request.identifier }
+    pending.append(request.identifier)
+  }
+
+  func release() {
+    held?.resume()
+    held = nil
+  }
+}
+
+@MainActor
+@Suite("Reminder Scheduler")
+struct ReminderSchedulerTests {
+  /// The reminder turned on and at once off: the first plan's reschedule is caught adding its
+  /// reminders while the second's, which schedules none, is asked for. Only the second's may stand.
+  @Test func twoPlansInQuickSuccessionLeaveOnlyTheSeconds() async {
+    let center = NotificationCenterFake()
+    let scheduler = ReminderSchedulerReal(center: center)
+    let first = DailyReminderPlan.reminders(record: PracticeRecord(), streak: DailyStreak(), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: berlin)
+    scheduler.schedule(first, calendar: berlin)
+    while !center.isHoldingAdd {
+      await Task.yield()
+    }
+
+    scheduler.schedule([], calendar: berlin)
+    for _ in 0..<50 {
+      await Task.yield()
+    }
+    center.release()
+    await scheduler.finishScheduling()
+    // The released add, were it not waited for, would land now.
+    for _ in 0..<50 {
+      await Task.yield()
+    }
+
+    #expect(center.pending.isEmpty)
+  }
+
+  @Test func aLaterPlanReplacesAnEarlierOne() async {
+    let center = NotificationCenterFake()
+    let scheduler = ReminderSchedulerReal(center: center)
+    let first = DailyReminderPlan.reminders(record: PracticeRecord(), streak: DailyStreak(), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: berlin)
+    let second = DailyReminderPlan.reminders(record: PracticeRecord(), streak: DailyStreak(), level: .elementary, minutes: 18 * 60, now: day(3, hour: 9), calendar: berlin)
+    scheduler.schedule(first, calendar: berlin)
+    while !center.isHoldingAdd {
+      await Task.yield()
+    }
+
+    scheduler.schedule(second, calendar: berlin)
+    for _ in 0..<50 {
+      await Task.yield()
+    }
+    center.release()
+    await scheduler.finishScheduling()
+    // The released add, were it not waited for, would land now.
+    for _ in 0..<50 {
+      await Task.yield()
+    }
+
+    #expect(center.pending == second.map(\.identifier))
   }
 }
 

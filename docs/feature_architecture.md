@@ -922,10 +922,13 @@ It is Paul Nation's fluency strand, speed for material already accurate, and the
   (`Quiz.speedRoundMiss`, `SpeedRoundMissLine`), "fahren · er fährt". The card shows "Correct" and
   "Time Left" (0:59 …) whatever the clock setting, the last ten seconds in red; there is no row of
   dots, since the questions are drawn as it goes.
-- **The clock.** `Quiz.clockTicked()`, which the timer calls each second and tests call directly.
-  At 0 (`speedRoundSecondsLeft`) the round ends: the question on screen, unanswered, and the rest of
-  the batch are dropped, so the results list what was answered. Leaving the app pauses it, as for
-  every quiz.
+- **The clock.** Time on the injected clock, not a count of ticks (see The Quiz Clock). The round
+  ends once sixty seconds have passed since it started, `speedRoundSecondsLeft` at 0: the question
+  on screen, unanswered, and the rest of the batch are dropped, so the results list what was
+  answered. **Leaving the app does not pause it** (Josh, 2026-11-27, D13 of
+  [`pedagogy_fixes.md`](../plans/pedagogy_fixes.md)): the minute is a minute, so looking an answer
+  up elsewhere costs time. Only the display's timer stops, and a round whose minute ran out while
+  the app was away ends when it returns (`resumeTimer()`).
 - **Nothing recorded.** The round leaves the practice record and `QuizErrorHistory` untouched: a miss
   does not send an item down the ladder, since speed errors are often haste (Josh, 2026-11-13), and
   counting only hits would make the record one-sided (Josh, 2026-11-15).
@@ -960,8 +963,12 @@ Practice, with a flame once there is a streak.
   `LastQuizResult.Kind.daily`.
 - **The streak** (`Models/DailyStreak.swift`). `DailyStreak` keeps finished daily sessions per day
   (`2026-11-15`, the learner's calendar) under `dailyStreak` in the App Group, through
-  `PracticeStore.dailyStreak`, `recordDailySession(at:)`, and `streakStatus(at:)`. A session counts
-  when its results appear (`Quiz.finishQuiz`); a quit one does not. `status(at:)` is `.none`,
+  `PracticeStore.dailyStreak`, `recordDailySession(begunAt:at:)`, and `streakStatus(at:)`. A session
+  counts when its results appear (`Quiz.finishQuiz`), for the day it was **begun**, so that one begun
+  at 23:58 and finished at 00:02 keeps the first day's streak (Phase 8 of
+  [`pedagogy_fixes.md`](../plans/pedagogy_fixes.md), 2026-11-29); a quit one does not. The days are
+  counted in `PracticeStore.calendar`, `Calendar.autoupdatingCurrent` in the app, which the record's
+  due dates and the reminders share, so that a change of time zone reaches all three at once. `status(at:)` is `.none`,
   `.active(length:isDoneToday:)`, or `.repairable(length:sessionsToday:)`. Days join a run when
   consecutive, or across one missed day when the day after has **two** sessions (Josh, 2026-11-13);
   the missed day does not count toward the length. One session on that day starts a run of its own,
@@ -981,9 +988,17 @@ Practice, with a flame once there is a streak.
   Settings, which also show while On if notifications were later turned off in the Settings app.
   `DailyReminderPlan.reminders` writes one notification per day for 14 days, not a repeating one,
   so that each says what that day will have due ("Your daily session is ready, with 8 conjugations
-  due for review.") or that its streak needs repair, and a day whose session is done gets none.
-  `World.rescheduleReminders()` replaces them when the setting or time changes, a daily session
-  finishes, practice is reset, and the app becomes active or goes to the background. A learner who
+  due for review.") or that its streak needs repair, and a day whose session is done gets none. The
+  count is what that day's session would ask at the learner's level: the due items
+  `QuizDraw.askedItems` admits (the level asks the cell, a key conjugation's verb is in the band, a
+  pattern has a weak verb to ask it of), at most ten. A Beginner who looked up four strong verbs has
+  fifteen due and is told 5. `World.rescheduleReminders()` replaces them when the setting or time
+  changes, a daily session finishes, practice is reset, and the app becomes active or goes to the
+  background; a change of level reaches them at the next of these. `ReminderSchedulerReal` runs
+  each reschedule only after the one before has returned, cancelling it between calls, since the
+  notification center's calls await and two left to interleave could add an older plan's reminders
+  after a newer one removed them (turned On and at once Off, it would still remind). Its
+  `ReminderNotificationCenter` is the notification center in the app and a fake in tests. A learner who
   does not open the app for two weeks stops being reminded. Tapping a reminder opens
   `konjugieren://quiz/daily?source=reminder` (`ReminderNotificationDelegate`, set in `AppDelegate`),
   which starts a session unless a quiz is under way. A reminder due while the app is open is not
@@ -1099,6 +1114,15 @@ the quiz card, the results, and the Live Activity show no time; `elapsedTimeLive
 and the timer's Live Activity updates are skipped. The clock still counts, still stops while a
 correction is held, and still runs across Ten More. A Speed Round shows its time left whatever the
 setting.
+
+**What the clock is.** `Quiz.elapsedSeconds` is read from the injected `now`: the stretches from
+each start to each stop (`timeBeforeClockStarted`) plus the one running (`clockStartedAt`). The
+`Timer` keeps no time; it only calls `clockTicked()` four times a second to refresh the display and
+end a Speed Round at its deadline, and tests call `clockTicked()` after moving their clock
+(`QuizTestClock`). The timer is added in the run loop's **common** modes: in the default mode it
+did not fire while the question's scroll view was dragged, which lost about seven seconds of a
+twelve-second drag on the simulator (2026-11-29). Leaving the app (`QuizView`'s scene phase,
+`pauseTimer()` and `resumeTimer()`) stops every quiz's clock but a Speed Round's.
 
 ### Scoring
 

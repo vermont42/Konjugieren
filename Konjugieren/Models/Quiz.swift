@@ -20,6 +20,8 @@ class Quiz {
   private(set) var isInProgress = false
   var shouldShowResults = false
   private(set) var currentIndex = 0
+  /// Whole seconds the clock has run, read from `now` rather than counted in ticks, so that a
+  /// tick the run loop delays or drops loses no time. A Speed Round's stops at its minute.
   private(set) var elapsedSeconds = 0
   /// How many rounds the session has begun: 1 at the start, and one more for each Ten More.
   private(set) var roundCount = 0
@@ -134,7 +136,13 @@ class Quiz {
     Set(questions.map(\.questionKey))
   }
 
+  /// Refreshes the clock's display. It keeps no time: `clockStartedAt` and
+  /// `timeBeforeClockStarted` do.
   private var timer: Timer?
+  /// When the clock last started, or nil while it is stopped.
+  private var clockStartedAt: Date?
+  /// The time the clock ran before it last started.
+  private var timeBeforeClockStarted: TimeInterval = 0
   private(set) var level: QuizLevel = Settings.quizLevelDefault
   private let timerInterval: TimeInterval
   private var randomSource: AnyRandomNumberGenerator
@@ -189,7 +197,9 @@ class Quiz {
     score
   }
 
-  init(timerInterval: TimeInterval = 1.0, randomSource: any RandomNumberGenerator = SystemRandomNumberGenerator(), now: @escaping () -> Date = Date.init) {
+  /// `timerInterval` is how often the clock's display is refreshed, which is finer than a second
+  /// so that a Speed Round ends close to its deadline.
+  init(timerInterval: TimeInterval = 0.25, randomSource: any RandomNumberGenerator = SystemRandomNumberGenerator(), now: @escaping () -> Date = Date.init) {
     self.timerInterval = timerInterval
     self.randomSource = AnyRandomNumberGenerator(randomSource)
     self.now = now
@@ -562,6 +572,8 @@ class Quiz {
     currentIndex = 0
     roundCount = 0
     elapsedSeconds = 0
+    clockStartedAt = nil
+    timeBeforeClockStarted = 0
     correction = nil
     isHoldingChoice = false
     lastPreferredSpelling = nil
@@ -1119,30 +1131,57 @@ class Quiz {
   }
   #endif
 
+  /// Starts the clock, unless it runs already, and the refresh of its display. The timer is added
+  /// in the common run-loop modes, since in the default mode it does not fire while a scroll view
+  /// is dragged, and the question sits in one.
   private func startTimer() {
-    timer = Timer.scheduledTimer(withTimeInterval: timerInterval, repeats: true) { [weak self] _ in
+    if clockStartedAt == nil {
+      clockStartedAt = now()
+    }
+    guard timer == nil else {
+      return
+    }
+    let timer = Timer(timeInterval: timerInterval, repeats: true) { [weak self] _ in
       MainActor.assumeIsolated {
         self?.clockTicked()
       }
     }
+    RunLoop.main.add(timer, forMode: .common)
+    self.timer = timer
   }
 
-  /// One second of the clock. A Speed Round ends when its minute is up. Called by the timer, and
-  /// by tests, which do not wait sixty seconds.
+  /// The time the clock has run: each stretch from a start to a stop, and the one running now.
+  private var clockTime: TimeInterval {
+    timeBeforeClockStarted + (clockStartedAt.map { now().timeIntervalSince($0) } ?? 0)
+  }
+
+  /// `clockTime` in whole seconds, a Speed Round's held to its minute.
+  private var clockSeconds: Int {
+    let seconds = max(Int(clockTime), 0)
+    return scope.isSpeedRound ? min(seconds, SpeedRound.duration) : seconds
+  }
+
+  /// Reads the clock: refreshes the seconds shown, and ends a Speed Round whose minute is up.
+  /// Called by the timer, on return to the app, and by tests. However many calls there are, the
+  /// time is what `now` says.
   func clockTicked() {
     guard isInProgress else {
       return
     }
-    elapsedSeconds += 1
+    let seconds = clockSeconds
+    guard seconds != elapsedSeconds else {
+      return
+    }
+    let wasBeforeWarning = speedRoundSecondsLeft > SpeedRound.warningSecondsLeft
+    elapsedSeconds = seconds
     updateLiveActivityTime()
     guard scope.isSpeedRound else {
       return
     }
-    if speedRoundSecondsLeft == SpeedRound.warningSecondsLeft {
-      announceSpeedRoundWarning()
-    }
     if speedRoundSecondsLeft == 0 {
       finishSpeedRound()
+    } else if wasBeforeWarning, speedRoundSecondsLeft <= SpeedRound.warningSecondsLeft {
+      announceSpeedRoundWarning()
     }
   }
 
@@ -1174,21 +1213,44 @@ class Quiz {
     )
   }
 
+  /// Stops the clock, keeping the time it ran, and the refresh of its display.
   private func stopTimer() {
-    timer?.invalidate()
-    timer = nil
-  }
-
-  func pauseTimer() {
-    guard isInProgress else {
-      return
+    if clockStartedAt != nil {
+      timeBeforeClockStarted = clockTime
+      clockStartedAt = nil
+      elapsedSeconds = clockSeconds
     }
     timer?.invalidate()
     timer = nil
   }
 
+  /// The app has left the foreground. A Speed Round's minute runs on, and only its display stops,
+  /// since leaving the app to look an answer up would otherwise cost nothing (Josh, 2026-11-27).
+  /// Every other quiz's clock stops.
+  func pauseTimer() {
+    guard isInProgress else {
+      return
+    }
+    if scope.isSpeedRound {
+      timer?.invalidate()
+      timer = nil
+    } else {
+      stopTimer()
+    }
+  }
+
+  /// The app is back. A Speed Round whose minute ran out while it was away ends now, the question
+  /// on screen dropped as at any time-up. A held question's clock stays stopped until Continue.
   func resumeTimer() {
-    guard isInProgress, !isHeld, timer == nil else {
+    guard isInProgress else {
+      return
+    }
+    if scope.isSpeedRound {
+      clockTicked()
+      guard isInProgress else {
+        return
+      }
+    } else if isHeld {
       return
     }
     startTimer()
@@ -1210,7 +1272,9 @@ class Quiz {
       parameters[ParameterKey.questionCount.rawValue] = "\(questionCount)"
     }
     if scope.isDaily {
-      let status = Current.practice.recordDailySession(at: now())
+      // A session counts for the day it began, so that one begun before midnight keeps that day's
+      // streak.
+      let status = Current.practice.recordDailySession(begunAt: startDate, at: now())
       dailyStreakStatus = status
       parameters[ParameterKey.streak.rawValue] = AnalyticsBand.streak(status.length)
       Current.rescheduleReminders(now: now())

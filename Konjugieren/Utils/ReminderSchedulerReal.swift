@@ -8,6 +8,16 @@ import UserNotifications
 final class ReminderSchedulerReal: ReminderScheduler {
   nonisolated static let deeplinkKey = "deeplink"
 
+  private let center: any ReminderNotificationCenter
+  /// The latest reschedule. Each waits for the one before, since the notification center's calls
+  /// await, and two reschedules left to interleave could add an older plan's reminders after a
+  /// newer one removed them: the reminder turned on and quickly off would still remind.
+  private var scheduling: Task<Void, Never>?
+
+  init(center: any ReminderNotificationCenter = SystemNotificationCenter()) {
+    self.center = center
+  }
+
   func requestAuthorization() async -> Bool {
     (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
   }
@@ -24,30 +34,67 @@ final class ReminderSchedulerReal: ReminderScheduler {
     }
   }
 
-  func schedule(_ reminders: [ScheduledReminder]) {
+  func schedule(_ reminders: [ScheduledReminder], calendar: Calendar) {
     let requests = reminders.map { reminder in
       let content = UNMutableNotificationContent()
       content.title = reminder.title
       content.body = reminder.body
       content.sound = .default
       content.userInfo = [Self.deeplinkKey: URL.dailySessionDeeplink(source: .reminder)?.absoluteString ?? ""]
-      let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.date)
+      let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.date)
       return UNNotificationRequest(
         identifier: reminder.identifier,
         content: content,
         trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
       )
     }
-    Task {
-      let center = UNUserNotificationCenter.current()
-      let pending = await center.pendingNotificationRequests()
-        .map(\.identifier)
+    // A superseded reschedule stops between calls. Whatever it added before stopping, this one
+    // removes, since it starts only once that one has returned.
+    let previous = scheduling
+    previous?.cancel()
+    let center = center
+    scheduling = Task {
+      await previous?.value
+      guard !Task.isCancelled else {
+        return
+      }
+      let pending = await center.pendingRequestIdentifiers()
         .filter { $0.hasPrefix(DailyReminderPlan.identifierPrefix) }
-      center.removePendingNotificationRequests(withIdentifiers: pending)
+      center.removePendingRequests(withIdentifiers: pending)
       for request in requests {
+        guard !Task.isCancelled else {
+          return
+        }
         try? await center.add(request)
       }
     }
+  }
+
+  /// Returns once every reschedule asked for so far has reached the notification center.
+  func finishScheduling() async {
+    await scheduling?.value
+  }
+}
+
+/// The calls the scheduler makes of the notification center, so that a test can choose when each
+/// one completes.
+protocol ReminderNotificationCenter {
+  func pendingRequestIdentifiers() async -> [String]
+  func removePendingRequests(withIdentifiers identifiers: [String])
+  func add(_ request: UNNotificationRequest) async throws
+}
+
+struct SystemNotificationCenter: ReminderNotificationCenter {
+  func pendingRequestIdentifiers() async -> [String] {
+    await UNUserNotificationCenter.current().pendingNotificationRequests().map(\.identifier)
+  }
+
+  func removePendingRequests(withIdentifiers identifiers: [String]) {
+    UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
+  }
+
+  func add(_ request: UNNotificationRequest) async throws {
+    try await UNUserNotificationCenter.current().add(request)
   }
 }
 

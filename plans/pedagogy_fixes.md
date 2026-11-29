@@ -31,7 +31,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 5 | Done | 2026-11-28 | `f7179a4`, `5e91b6b` (the impersonal marks) | L1 | D1. Josh ruled on the list the same day ([`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md)) |
 | 6 | Done | 2026-11-28 | `27e4343` | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
 | 7 | Done | 2026-11-29 | `05b24be` | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
-| 8 | Not started | | | L15, L17, C1, C2, C3 | D13 |
+| 8 | Awaiting Josh | 2026-11-29 | | L15, L17, C1, C2, C3 | D13 |
 | 9 | Not started | | | P1, P2, P3, P4, P8, P10 | D14 |
 | 10 | Not started | | | P5, P6, P7, G1, G2, G3 | None; Josh reads the staged text |
 | 11 | Not started | | | C4, C5, C8, C9, L18 | D15 |
@@ -548,6 +548,11 @@ place where the clock counts".
 the timer only refresh the display, added in the common run-loop modes. What backgrounding should
 do is [D13](#d13).
 
+**Fixed on `main` 2026-11-29 (Phase 8)**, as suggested, with D13 (a). The scrolling part was
+confirmed first: on the simulator, a 12-second drag on the quiz card advanced the clock 7 seconds
+over 14, and it ran true when idle. The clock is now the injected `now` read in stretches, not a
+count of ticks; the timer, in the common modes, only refreshes it four times a second.
+
 <a id="l16"></a>
 ### L16. A ranked round mixes in the learner's own due items (Read, Low)
 
@@ -572,6 +577,11 @@ review.", and a Beginner session asks 5 of them.
 **Fix.** Give the plan the level and count with the session's own admissibility, capped at the
 session's length. A helper that answers "would the level ask this item" needs no generator and
 serves [S5](#s5) too.
+
+**Fixed on `main` 2026-11-29 (Phase 8).** `QuizDraw.askedItems(of:level:verbs:)` names the items
+`recordQuestions` would ask, through one `RecordItemAsker` that both share, so no fourth copy of the
+test was written. The plan takes the level and counts at most ten. The probe's Beginner is now told
+5.
 
 <a id="l18"></a>
 ### L18. Small points in the sentences (Reviewer, Low)
@@ -639,6 +649,12 @@ order in which the notification center completes the calls, which I did not obse
 **Fix.** The identifiers are deterministic (`identifierPrefix` plus the day key), so remove them
 by name without the fetch, or keep one stored task and cancel it before starting the next.
 
+**Fixed on `main` 2026-11-29 (Phase 8)**, by the second way and more: each reschedule waits for the
+one before to return, which it cancels between calls. Removing by name alone would not have done,
+since an older task's `add` could still land after it. Confirmed with a fake notification center
+that holds the first plan's first `add`: the old code, turned On and at once Off, left all 14
+reminders scheduled. The real notification center's order was still not observed.
+
 <a id="c2"></a>
 ### C2. The store keeps the calendar of the moment it was made (Read; the effect Suspected, Low)
 
@@ -651,6 +667,11 @@ and the reminder's days can disagree until the next launch.
 **Fix.** Store `Calendar.autoupdatingCurrent`, and pass the store's calendar to the plan and the
 scheduler.
 
+**Fixed on `main` 2026-11-29 (Phase 8)**, as suggested. `PracticeStore.calendar` is no longer
+private, `DailyReminderPlan.reminders` takes the calendar without a default, and
+`ReminderScheduler.schedule(_:calendar:)` sets the trigger's components in it. The effect of a time
+zone changed while suspended was not reproduced; the fix holds by construction.
+
 <a id="c3"></a>
 ### C3. A daily session that crosses midnight counts for the day it ends (Read, Low)
 
@@ -659,6 +680,9 @@ and finished at 00:02 is keyed to the new day, so the day it was begun on reads 
 hub says one more session will save the streak.
 
 **Fix.** Record the session for the day it began.
+
+**Fixed on `main` 2026-11-29 (Phase 8)**, as suggested: `PracticeStore.recordDailySession(begunAt:at:)`
+records the day of `Quiz.startDate` and returns the streak at the finish.
 
 <a id="c4"></a>
 ### C4. In the Swiss region, Name the Conjugation misses the other verbs that write its prompt (Run, Low)
@@ -1036,7 +1060,9 @@ and one `diagnosis(of:)` per wrong answer in `Quiz.submitAnswer`.
   same arithmetic.
 - `QuizDraw.questions(level:…)` (`QuizDraw.swift:93-103`) has no caller outside the tests.
 
-**What a level asks: fixed on `main` 2026-11-28 (Phase 6).** `QuizLevel.asks(_:of:reading:withinBand:)` answers it, looked up by cell, and `recordQuestions`, `GapSentence.isAskable(at:)`, and `Mastery.stems(askedAt:)` (by each stem's key conjugation) call it. Mastered, days, and the unused `questions(level:)` remain for Phase 13.
+**What a level asks: fixed on `main` 2026-11-28 (Phase 6).** `QuizLevel.asks(_:of:reading:withinBand:)` answers it, looked up by cell, and `recordQuestions`, `GapSentence.isAskable(at:)`, and `Mastery.stems(askedAt:)` (by each stem's key conjugation) call it. Mastered, days, and the unused `questions(level:)` remain for Phase 13. The reminder's count
+([L17](#l17), Phase 8) asks the same `QuizLevel.asks` through `QuizDraw.askedItems`, which shares
+`recordQuestions`' code, rather than writing a fourth test.
 
 <a id="s6"></a>
 ### S6. One set of strings holds three kinds of key (Read, Low)
@@ -2250,6 +2276,61 @@ requests (through a scheduler that the test can order); a session from 23:58 to 
 the first day's streak.
 
 **How it differed:**
+
+- **The scrolling part of L15, confirmed before the fix**, with the default quiz's clock rather than
+  a Speed Round's. The hub's Speed Round was locked on the Konjugieren iPhone 17, and both clocks
+  shared one `Timer`. A 12-second drag on the card (`axe swipe --duration 12`) advanced "Elapsed"
+  from 12 to 19 over 14 wall seconds; the next 7 idle seconds advanced it 7.
+- **No separate deadline is stored.** A Speed Round's clock is never stopped mid-round, since it
+  holds nothing and D13 keeps it running while away, so its time since the start is the time to its
+  deadline: it ends when the clock reaches sixty seconds, and `speedRoundSecondsLeft` still derives
+  from `elapsedSeconds`. Every quiz keeps one clock, `timeBeforeClockStarted` plus the stretch from
+  `clockStartedAt`, read from `now`. `elapsedSeconds` stays a stored value, refreshed when the
+  second changes, so that SwiftUI and the Live Activity update once a second, not four times. A Speed
+  Round's is held at 60, so a round ended on return after five minutes away shows a minute. The
+  warning announcement fires on crossing ten seconds left rather than on equalling it, since a
+  return from the background can jump past it. The display timer's default interval went from 1 to
+  0.25 seconds, so a round ends within a quarter-second of its deadline.
+- **What `pausingStopsTheClock` became.** `pausingStopsADefaultQuizButNotASpeedRound`, which also
+  pins a round whose deadline passed while away ending on return with its one answer kept, and
+  `theRoundEndsAtItsDeadlineWhateverTheTicks`. Five `QuizTests` that pumped the run loop against the
+  wall clock were rewritten on a `QuizTestClock`, since the clock no longer counts ticks:
+  `theClockStopsWhileACorrectionIsHeld`, `theTimerShowsTheClocksSeconds` (was
+  `timerIncrementsElapsedSeconds`), `pausingStopsTheClockUntilItResumes` (was the pair
+  `pauseTimerStopsElapsedIncrement` and `resumeTimerRestartsElapsedIncrement`), and
+  `resumeTimerWhenNotInProgressDoesNothing`. New: `theTimerFiresWhileAScrollViewIsDragged`, which
+  runs the run loop in `.tracking`, and `theClockKeepsFractionsOfASecondAcrossAPause`.
+- **The reminder's count.** The finding's 15 for 5 still holds on today's corpus: the test builds
+  the probe's record (bleiben, fahren, geben, nehmen looked up) and expects 15 due and "5".
+  Admissibility is settled once for every item in the record, not once per day, since it does not
+  depend on the day. A change of level reaches the scheduled reminders at the next reschedule (the
+  app's next activation or backgrounding), not at once; no hook was added to the level's setter.
+  `askedItemsAreTheItemsASessionAsks` pins, at every level, that `askedItems` names exactly the
+  items `recordQuestions` draws. The refactor keeps `recordQuestions`' generator calls in the same
+  order, so every seeded draw is unchanged.
+- **The scheduler** has an injectable `ReminderNotificationCenter` (`SystemNotificationCenter` in
+  the app) and `finishScheduling()` for tests. The test's first version passed against the old code,
+  because it asserted as soon as the second reschedule returned, before the released first one ran;
+  it now yields before asserting, and both scheduler tests then failed against the old code.
+- **Tests.** 10 new test functions, two old ones merged into one, and five rewritten as above, a net
+  9 more, and one new suite (`Reminder Scheduler`). The Speed Round's `tick` helper now moves the
+  clock and reads it once, which the tests that used it take unchanged.
+  With the old `Quiz.swift` restored and the old count, scheduler, and `Calendar.current` emulated,
+  every new test of behavior failed, and so did the rewritten clock tests; `askedItems…` cannot
+  fail that way, since `askedItems` is new.
+- **The full run** passed with 1,152 tests in 115 suites, 2 skipped, in English (serial).
+  SwiftLint: 0 violations. `check_docs.py`: 0 problems, with README's count raised to 1,152.
+- **Devices.** Konjugieren iPhone 17, with six mastered Präsens items written into the App Group's
+  record. English: a Speed Round went from 0:58 to 0:44 across a 12-second drag and to 0:24 after 15
+  seconds in Settings; 30 more seconds away, and the return showed the results, 0 / 0, the unanswered
+  question dropped. German: "Restzeit" 0:45 after 14 seconds, 10 of them away. A default quiz (a
+  Daily Challenge, opened by a mistapped row and quit before any answer, so not taken) read 32
+  seconds elapsed after 44, 15 of them away. Konjugieren iPad Pro 11, English: 0:58, 0:49 after an
+  8-second drag, 0:35 after 10 seconds away. Both devices' records and the iPhone's clock setting
+  were put back; the iPad was shut down. A note for the next session: on the iPad, a record edited
+  with `plutil` took only after `xcrun simctl spawn <UDID> launchctl stop com.apple.cfprefsd.xpc.daemon`,
+  since the preferences daemon held the old one, and `simctl spawn … defaults write` writes a domain
+  the app does not read.
 
 ## Phase 9: Privacy in the Code
 

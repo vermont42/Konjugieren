@@ -40,9 +40,14 @@ enum DailyReminderPlan {
 
   /// The reminders from `now` on, at `minutes` after midnight of each day, as the record and the
   /// streak would stand then were nothing more practiced. Today's is left out once its time has
-  /// passed or its session is done.
-  static func reminders(record: PracticeRecord, streak: DailyStreak, minutes: Int, now: Date, calendar: Calendar = .current) -> [ScheduledReminder] {
+  /// passed or its session is done. Each counts the due items that a daily session at `level`
+  /// would ask, up to the session's length, since a Beginner's session does not ask a Präteritum
+  /// that a lookup made due.
+  static func reminders(record: PracticeRecord, streak: DailyStreak, level: QuizLevel, minutes: Int, now: Date, calendar: Calendar) -> [ScheduledReminder] {
     let today = calendar.startOfDay(for: now)
+    // Whether the session asks an item does not depend on the day, so it is settled once for
+    // every item in the record rather than once a day.
+    let askedKeys = Set(QuizDraw.askedItems(of: record.entries.keys.compactMap(PracticeItem.init(key:)), level: level, verbs: Quiz.defaultVerbs(for: level)).map(\.key))
     return (0..<dayCount).compactMap { offset in
       guard let day = calendar.date(byAdding: .day, value: offset, to: today),
             let date = calendar.date(bySettingHour: minutes / 60, minute: minutes % 60, second: 0, of: day),
@@ -57,7 +62,7 @@ enum DailyReminderPlan {
         identifier: identifierPrefix + DailyStreak.dayKey(date, calendar: calendar),
         date: date,
         title: L.DailyReminder.title,
-        body: body(status: status, dueCount: record.dueItems(at: date).filter(\.isAskable).count)
+        body: body(status: status, dueCount: min(record.dueItems(at: date).count { askedKeys.contains($0.key) }, DailySession.questionCount))
       )
     }
   }
@@ -78,8 +83,8 @@ protocol ReminderScheduler {
   func requestAuthorization() async -> Bool
   /// Whether notifications are allowed, which the learner can change in the Settings app.
   func isAuthorized() async -> Bool
-  /// Replaces every scheduled reminder with these.
-  func schedule(_ reminders: [ScheduledReminder])
+  /// Replaces every scheduled reminder with these, each at its date's time of day in `calendar`.
+  func schedule(_ reminders: [ScheduledReminder], calendar: Calendar)
 }
 
 /// A request, from the reminder or a deeplink, that the Quiz tab start a daily session.
@@ -94,9 +99,17 @@ extension World {
   /// app comes and goes, since what is due and the day itself have moved.
   func rescheduleReminders(now: Date = .now) {
     guard settings.dailyReminder == .on else {
-      reminderScheduler.schedule([])
+      reminderScheduler.schedule([], calendar: practice.calendar)
       return
     }
-    reminderScheduler.schedule(DailyReminderPlan.reminders(record: practice.record, streak: practice.dailyStreak, minutes: settings.dailyReminderMinutes, now: now))
+    let reminders = DailyReminderPlan.reminders(
+      record: practice.record,
+      streak: practice.dailyStreak,
+      level: settings.quizLevel,
+      minutes: settings.dailyReminderMinutes,
+      now: now,
+      calendar: practice.calendar
+    )
+    reminderScheduler.schedule(reminders, calendar: practice.calendar)
   }
 }

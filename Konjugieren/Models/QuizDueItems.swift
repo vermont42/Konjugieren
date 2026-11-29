@@ -35,40 +35,20 @@ extension QuizDraw {
     limit: Int,
     using generator: inout some RandomNumberGenerator
   ) -> [(item: PracticeItem, question: QuizDrawnQuestion)] {
-    var weakVerbs: [(verb: Verb, readingIndices: [Int])]?
+    var asker = RecordItemAsker(level: level, verbs: verbs)
     var drawn: [(item: PracticeItem, question: QuizDrawnQuestion)] = []
-
-    func admits(_ cell: Conjugationgroup, _ verb: Verb, _ reading: Reading, withinBand: Bool) -> Bool {
-      level.map { $0.asks(cell, of: verb, reading: reading, withinBand: withinBand) } ?? reading.has(cell)
-    }
-
     for item in items where drawn.count < limit {
       guard let cell = item.conjugationgroup else {
         continue
       }
       switch item {
       case let .keyConjugation(_, readingIndex, _):
-        guard let verb = item.verb,
-              let reading = verb.reading(at: readingIndex),
-              admits(cell, verb, reading, withinBand: true) else {
+        guard let verb = asker.keyConjugationVerb(item) else {
           continue
         }
         drawn.append((item, QuizDrawnQuestion(verb: verb, conjugationgroup: cell, readingIndex: readingIndex)))
       case .pattern:
-        let candidates = weakVerbs ?? verbs.compactMap { verb in
-          let indices = verb.readings.indices.filter { index in
-            verb.reading(at: index).map { !isStrong($0) } ?? false
-          }
-          return indices.isEmpty ? nil : (verb, indices)
-        }
-        weakVerbs = candidates
-        let fitting = candidates.compactMap { candidate -> (verb: Verb, readingIndices: [Int])? in
-          let indices = candidate.readingIndices.filter { index in
-            candidate.verb.reading(at: index).map { admits(cell, candidate.verb, $0, withinBand: false) } ?? false
-          }
-          return indices.isEmpty ? nil : (candidate.verb, indices)
-        }
-        guard let match = fitting.randomElement(using: &generator),
+        guard let match = asker.weakVerbs(for: cell).randomElement(using: &generator),
               let readingIndex = match.readingIndices.randomElement(using: &generator) else {
           continue
         }
@@ -76,6 +56,86 @@ extension QuizDraw {
       }
     }
     return drawn
+  }
+
+  /// The items of `items` that `recordQuestions` would ask at `level` from `verbs`, in order. Which
+  /// items it asks does not depend on its generator, which only picks a pattern's verb, so this
+  /// needs none, and it stops at a pattern's first fitting verb.
+  static func askedItems(of items: [PracticeItem], level: QuizLevel, verbs: [Verb]) -> [PracticeItem] {
+    var asker = RecordItemAsker(level: level, verbs: verbs)
+    return items.filter { item in
+      guard let cell = item.conjugationgroup else {
+        return false
+      }
+      switch item {
+      case .keyConjugation:
+        return asker.keyConjugationVerb(item) != nil
+      case .pattern:
+        return asker.hasWeakVerb(for: cell)
+      }
+    }
+  }
+
+  /// Answers, for the record's items, what `recordQuestions` and `askedItems` would ask, finding
+  /// the weak verbs among `verbs` once.
+  private struct RecordItemAsker {
+    let level: QuizLevel?
+    let verbs: [Verb]
+    private var weakReadings: [(verb: Verb, readingIndices: [Int])]?
+
+    init(level: QuizLevel?, verbs: [Verb]) {
+      self.level = level
+      self.verbs = verbs
+    }
+
+    private func admits(_ cell: Conjugationgroup, _ verb: Verb, _ reading: Reading, withinBand: Bool) -> Bool {
+      level.map { $0.asks(cell, of: verb, reading: reading, withinBand: withinBand) } ?? reading.has(cell)
+    }
+
+    /// A key conjugation's verb, when the item can be asked of it.
+    func keyConjugationVerb(_ item: PracticeItem) -> Verb? {
+      guard case let .keyConjugation(_, readingIndex, _) = item,
+            let cell = item.conjugationgroup,
+            let verb = item.verb,
+            let reading = verb.reading(at: readingIndex),
+            admits(cell, verb, reading, withinBand: true) else {
+        return nil
+      }
+      return verb
+    }
+
+    /// The weak verbs from `verbs` that a pattern's cell can be asked of, each with its readings
+    /// that can carry it.
+    mutating func weakVerbs(for cell: Conjugationgroup) -> [(verb: Verb, readingIndices: [Int])] {
+      candidates().compactMap { candidate in
+        let indices = candidate.readingIndices.filter { fits(cell, candidate.verb, readingIndex: $0) }
+        return indices.isEmpty ? nil : (candidate.verb, indices)
+      }
+    }
+
+    mutating func hasWeakVerb(for cell: Conjugationgroup) -> Bool {
+      candidates().contains { candidate in
+        candidate.readingIndices.contains { fits(cell, candidate.verb, readingIndex: $0) }
+      }
+    }
+
+    private func fits(_ cell: Conjugationgroup, _ verb: Verb, readingIndex: Int) -> Bool {
+      verb.reading(at: readingIndex).map { admits(cell, verb, $0, withinBand: false) } ?? false
+    }
+
+    private mutating func candidates() -> [(verb: Verb, readingIndices: [Int])] {
+      if let weakReadings {
+        return weakReadings
+      }
+      let found = verbs.compactMap { verb -> (verb: Verb, readingIndices: [Int])? in
+        let indices = verb.readings.indices.filter { index in
+          verb.reading(at: index).map { !QuizDraw.isStrong($0) } ?? false
+        }
+        return indices.isEmpty ? nil : (verb, indices)
+      }
+      weakReadings = found
+      return found
+    }
   }
 
   /// The drawn questions with the due ones placed among them at random.

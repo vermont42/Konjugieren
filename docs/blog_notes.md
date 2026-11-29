@@ -13580,3 +13580,61 @@ any answer, is the half of the rule that the old code already met.
 The full suite passed with 1,143 tests in 114 suites, SwiftLint found nothing, and on the
 simulator a quit challenge's link showed its five red dots where it used to offer the questions
 again.
+
+## A Minute Is a Minute (2026-11-29)
+
+Phase 8 of [`pedagogy_fixes.md`](../plans/pedagogy_fixes.md) took on five findings about time:
+the Speed Round's clock, the reminder's count, the order of the reminder's reschedules, the
+calendar the store kept, and a daily session that crosses midnight.
+
+The Speed Round's clock counted ticks. A repeating one-second `Timer` added one to
+`elapsedSeconds`, and the round ended at sixty. The review suspected that a scroll view being
+dragged would stop it, since a timer in the run loop's default mode does not fire in the tracking
+mode a drag puts the loop in. The plan asked me to confirm that before fixing it. The hub's Speed
+Round was locked on the simulator, so I used the default quiz's clock, which shared the same
+timer. A twelve-second drag on the card (`axe swipe --duration 12`) moved the clock from 12 to 19
+over fourteen wall seconds, and the next seven idle seconds moved it seven. So the suspicion was
+right: a learner could buy time by holding the card.
+
+The fix is the usual one. Time is read from the injected clock in stretches: the time banked
+before the clock last started, plus the stretch since. The timer keeps no time. It fires four
+times a second in the common run-loop modes and only refreshes the display. I did not store a
+separate deadline. A Speed Round never holds a question, and Josh's D13 says leaving the app does
+not pause it, so its clock never stops mid-round. Its time since the start is therefore the time
+to its deadline. Every other quiz still stops its clock for a held correction and for the
+background, and the stretches add up, fractions of a second included.
+
+The tests had to change with it, and that was most of the work. Six of them pumped the real run
+loop for fifty milliseconds and expected `elapsedSeconds > 0`, which only worked because a tick
+counted a second. They now move a `QuizTestClock` by hand. One new test runs the run loop in
+`.tracking` mode and fails against the old code, which is the scrolling finding as a unit test.
+
+The reminder said "15 conjugations due" to a Beginner whose session would ask 5. It counted every
+due item, while the session asks only what the level and its band admit. Phase 6 had already put
+"would this level ask it" in one place, `QuizLevel.asks`. The rest lived inside `recordQuestions`,
+which also needs a random generator to pick a pattern's weak verb. I pulled the admissibility out
+into a small `RecordItemAsker` that both `recordQuestions` and a new `askedItems` use, with the
+generator calls in the same order so that no seeded draw moved. A parameterized test pins, at
+every level, that `askedItems` names exactly the items the draw asks.
+
+The scheduler's finding was labelled Suspected. Each reschedule was its own `Task` that fetched the
+pending requests, removed the reminder's, and added the new ones, awaiting between steps. Two
+could interleave. The fix makes each wait for the one before, and cancel it between calls. To
+test it, I gave the scheduler an injectable notification center and wrote a fake whose first `add`
+waits for the test to release it. My first version of the test passed against the old code, which
+was the useful surprise. It asserted as soon as the second reschedule returned, before the
+released first one had a chance to run. With a few yields before the assertion, the old code left
+all fourteen reminders scheduled after On and then Off, and the new code left none.
+
+The last two were small. `PracticeStore` now holds `Calendar.autoupdatingCurrent`, and the plan
+and the scheduler take the store's calendar, so the streak's days and the reminders' days cannot
+disagree after a change of time zone. A daily session begun at 23:58 and finished at 00:02 now
+counts for the day it began, which keeps the earlier day's streak alive.
+
+On the simulator, with six mastered items written into the App Group's record, a Speed Round lost
+fourteen seconds to a twelve-second drag plus overhead, lost fifteen while the app sat in Settings,
+and showed its results on return once its minute had run out. German and the iPad behaved alike.
+One practical lesson for next time: a record edited on disk with `plutil` did not reach the iPad's
+app until I stopped the simulator's `cfprefsd`, which had been holding the old copy.
+
+The full suite passed with 1,152 tests in 115 suites, and SwiftLint found nothing.

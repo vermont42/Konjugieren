@@ -25,7 +25,10 @@ final class PracticeStore {
   /// (Josh, 2026-11-27), so the day cannot be kept in their due dates.
   private(set) var cardDismissal: Date?
   private let getterSetter: GetterSetter
-  private let calendar: Calendar
+  /// The learner's calendar, by which the record's due dates, the streak's days, and the
+  /// reminders' days are counted. The app's is `autoupdatingCurrent`, so that a change of time
+  /// zone while the app is suspended reaches all three at once.
+  let calendar: Calendar
 
   /// The verb the review card offers, and what to say about it.
   struct CardOffer: Equatable {
@@ -38,7 +41,7 @@ final class PracticeStore {
     let wasLookedUp: Bool
   }
 
-  init(getterSetter: GetterSetter, calendar: Calendar = .current) {
+  init(getterSetter: GetterSetter, calendar: Calendar = .autoupdatingCurrent) {
     self.getterSetter = getterSetter
     self.calendar = calendar
     record = getterSetter.get(key: PracticeRecord.storageKey).flatMap(PracticeRecord.init(json:)) ?? PracticeRecord()
@@ -187,10 +190,11 @@ final class PracticeStore {
     getterSetter.setCodable(key: DailyChallengeResult.storageKey, value: challengeResults)
   }
 
-  /// A daily session was finished. Returns the streak it leaves.
+  /// A daily session was finished at `date`. It counts for the day it was begun, `start`, which is
+  /// `date` when not given. Returns the streak it leaves at `date`.
   @discardableResult
-  func recordDailySession(at date: Date = .now) -> DailyStreak.Status {
-    dailyStreak.recordSession(at: date, calendar: calendar)
+  func recordDailySession(begunAt start: Date? = nil, at date: Date = .now) -> DailyStreak.Status {
+    dailyStreak.recordSession(at: start ?? date, calendar: calendar)
     getterSetter.setCodable(key: DailyStreak.storageKey, value: dailyStreak)
     return dailyStreak.status(at: date, calendar: calendar)
   }

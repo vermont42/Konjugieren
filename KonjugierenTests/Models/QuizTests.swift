@@ -3,6 +3,21 @@
 import Foundation
 @testable import Konjugieren
 import Testing
+import UIKit
+
+/// A clock a test moves by hand, for a `Quiz`'s `now`.
+@MainActor
+final class QuizTestClock {
+  var now = Date(timeIntervalSinceReferenceDate: 0)
+
+  func advance(_ seconds: TimeInterval) {
+    now = now.addingTimeInterval(seconds)
+  }
+
+  var read: () -> Date {
+    { self.now }
+  }
+}
 
 @Suite(.serialized)
 @MainActor
@@ -178,22 +193,28 @@ struct QuizTests {
   }
 
   @Test func theClockStopsWhileACorrectionIsHeld() {
-    let quiz = Quiz(timerInterval: 0.01)
+    let clock = QuizTestClock()
+    let quiz = Quiz(timerInterval: 10_000, now: clock.read)
     quiz.start()
+    clock.advance(4)
     quiz.submitAnswer("definitelywrong")
-    let heldAt = quiz.elapsedSeconds
+    #expect(quiz.elapsedSeconds == 4)
 
-    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
-    #expect(quiz.elapsedSeconds == heldAt)
+    clock.advance(30)
+    quiz.clockTicked()
+    #expect(quiz.elapsedSeconds == 4)
 
     // Returning to the foreground must not restart a clock that a correction stopped.
+    quiz.pauseTimer()
     quiz.resumeTimer()
-    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
-    #expect(quiz.elapsedSeconds == heldAt)
+    clock.advance(30)
+    quiz.clockTicked()
+    #expect(quiz.elapsedSeconds == 4)
 
     quiz.continueAfterCorrection()
-    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
-    #expect(quiz.elapsedSeconds > heldAt)
+    clock.advance(3)
+    quiz.clockTicked()
+    #expect(quiz.elapsedSeconds == 7)
 
     quiz.quit()
   }
@@ -367,16 +388,34 @@ struct QuizTests {
     quiz.quit()
   }
 
-  @Test func timerIncrementsElapsedSeconds() {
-    let quiz = Quiz(timerInterval: 0.01)
+  /// The timer refreshes what the clock reads. However often it fires, the seconds are the
+  /// clock's.
+  @Test func theTimerShowsTheClocksSeconds() {
+    let clock = QuizTestClock()
+    let quiz = Quiz(timerInterval: 0.01, now: clock.read)
     quiz.start()
-
     #expect(quiz.elapsedSeconds == 0)
 
-    // Pump the run loop to allow the timer to fire.
     RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+    #expect(quiz.elapsedSeconds == 0)
 
-    #expect(quiz.elapsedSeconds > 0)
+    clock.advance(5)
+    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+    #expect(quiz.elapsedSeconds == 5)
+
+    quiz.quit()
+  }
+
+  /// A scroll view being dragged runs the run loop in its tracking mode, where a timer of the
+  /// default mode does not fire. The question sits in a scroll view.
+  @Test func theTimerFiresWhileAScrollViewIsDragged() {
+    let clock = QuizTestClock()
+    let quiz = Quiz(timerInterval: 0.01, now: clock.read)
+    quiz.start()
+    clock.advance(5)
+
+    RunLoop.current.run(mode: .tracking, before: Date(timeIntervalSinceNow: 0.05))
+    #expect(quiz.elapsedSeconds == 5)
 
     quiz.quit()
   }
@@ -573,26 +612,38 @@ struct QuizTests {
     #expect(quiz.questions.isEmpty)
   }
 
-  @Test func pauseTimerStopsElapsedIncrement() {
-    let quiz = Quiz(timerInterval: 0.01)
+  @Test func pausingStopsTheClockUntilItResumes() {
+    let clock = QuizTestClock()
+    let quiz = Quiz(timerInterval: 10_000, now: clock.read)
     quiz.start()
+    clock.advance(2)
     quiz.pauseTimer()
+    #expect(quiz.elapsedSeconds == 2)
 
-    // With the timer invalidated, pumping the run loop must not advance elapsedSeconds.
-    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
-    #expect(quiz.elapsedSeconds == 0)
+    clock.advance(600)
+    quiz.clockTicked()
+    #expect(quiz.elapsedSeconds == 2)
+
+    quiz.resumeTimer()
+    clock.advance(3)
+    quiz.clockTicked()
+    #expect(quiz.elapsedSeconds == 5)
 
     quiz.quit()
   }
 
-  @Test func resumeTimerRestartsElapsedIncrement() {
-    let quiz = Quiz(timerInterval: 0.01)
+  /// Ticks lost to a busy main thread lose no time, and stretches shorter than a second, cut by
+  /// a pause, add up.
+  @Test func theClockKeepsFractionsOfASecondAcrossAPause() {
+    let clock = QuizTestClock()
+    let quiz = Quiz(timerInterval: 10_000, now: clock.read)
     quiz.start()
+    clock.advance(0.6)
     quiz.pauseTimer()
     quiz.resumeTimer()
-
-    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
-    #expect(quiz.elapsedSeconds > 0)
+    clock.advance(0.6)
+    quiz.clockTicked()
+    #expect(quiz.elapsedSeconds == 1)
 
     quiz.quit()
   }
@@ -606,8 +657,10 @@ struct QuizTests {
   }
 
   @Test func resumeTimerWhenNotInProgressDoesNothing() {
-    let quiz = Quiz(timerInterval: 0.01)
+    let clock = QuizTestClock()
+    let quiz = Quiz(timerInterval: 0.01, now: clock.read)
     quiz.resumeTimer()
+    clock.advance(5)
 
     // resumeTimer guards on isInProgress, so no timer starts and the quiz stays idle.
     RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))

@@ -119,8 +119,8 @@ enum Achievement: String, CaseIterable {
 
 extension World {
   /// Sends Game Center the achievements' progress as the record now stands. Called when the app
-  /// launches, when a quiz finishes or is quit, and when a review card is revealed, the moments
-  /// an item can reach the third box. `GameCenterReal` holds it until the player is signed in and
+  /// launches and when a quiz finishes or is quit, the moments an item can reach the third box,
+  /// which a review card's reveal cannot (Josh, 2026-11-27). `GameCenterReal` holds it until the player is signed in and
   /// sends only what has risen, so calling it often costs nothing.
   func reportAchievements() {
     gameCenter.reportAchievementProgress(Achievement.progress(in: practice.record).mapValues(\.percentComplete))

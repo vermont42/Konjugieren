@@ -13329,3 +13329,59 @@ it right", and a right re-ask now answers it right without clearing it. The new 
 first try in another round". On the simulator, a fixture round with one miss, its right re-ask,
 and one repaired diagnosis left My Mistakes holding two questions where the old code would have
 held none. The full suite passed with 1,089 tests.
+
+## Lookups That Remember, and a Card That Cannot Master (2026-11-28)
+
+Phase 4 of the pedagogy fixes took on two rules from browse Phase 15, written when a box on the
+review ladder meant nothing but a due date. Since then the box had come to mean mastery: the
+Mastery page, the Speed Round, and four Game Center achievements all read it. The old rules had
+not been reweighed against those readers, and the review found what followed. Opening a verb's
+page from anywhere sent its key conjugations back to the first box, so admiring a mastered verb
+from My Verbs unmastered it. Revealing the review card raised every due item a box with nothing
+typed, so a lookup and two reveals mastered a verb, and fifty page opens and a hundred taps could
+earn Fifty Strong.
+
+Josh's answers were D7 (b) and D6 (a, i). Only search demotes, since search is the one route that
+says "I had to look this up". A reveal raises an item to the second box at most, so only a quiz
+answer reaches the third. A card dismissed unrevealed hides for the day and leaves its items due,
+where before it snoozed them out of that day's Review.
+
+The interesting design problem was P9's: the old code decided scheduling by comparing an
+analytics value, `source != .reviewCard`. The plan wanted behavior passed by name. Both
+`PracticeStore.recordLookup` and `VerbVisitTracker` now take a plain `reschedules`. But something
+still has to turn a route into that Bool, and for a deeplink the only thing that says "Look Up a
+Verb" is the link's `source` query item. So the mapping went into `LookupRoute.isSearch`, an
+exhaustive switch over every `AnalyticsSource` case. It still reads a reporting value, but the
+danger P9 named was a rename or a split silently changing scheduling, and an exhaustive switch
+turns that into a compile error. That seemed the honest middle between a new deeplink parameter
+and a `!=` that nobody would notice going stale.
+
+Two things fell out of the redesign. The review card's open had been the one exception to "every
+open demotes"; under the new rule it is simply one route among many, and the exception vanished.
+And the reveal no longer needed to report Game Center achievements, since it can no longer reach
+the box that earns them, so `ReviewCardHost` lost a closure.
+
+The dismissal needed somewhere to live. The old snooze wrote the card's memory into the items' due
+dates, which is exactly what D6 (i) forbids. So the day went into the App Group's defaults beside
+the record, and `cardOffer(at:)` declines to offer on that calendar day. Putting the rule in the
+store rather than the card's host meant that a relaunch, a return from the background, and the
+tests all saw it without further work.
+
+The Mastery page got its links back. Phase 20 had removed them precisely because every open
+demoted. They now push a new `mastery` source, and they carry the row's reading as an empty set
+of marked cells, so fahren's second row opens the reading it shows.
+
+Proving the tests mattered meant emulating the old rules behind the new API again, and the
+emulation itself had a bug worth recording. To disable the dismissal, a bare `return` went on the
+line above `cardDismissal = date`. Swift read the two lines as `return cardDismissal = date`,
+which is legal in a function returning `Void`, since an assignment's value is `()`. The "disabled"
+code ran as before, and the dismissal test passed against what was meant to be the old behavior.
+The tell was a test passing that had no business passing. An `if` guard fixed the emulation, and
+both dismissal tests then failed as they should.
+
+On the simulator, a record seeded with two overdue verbs showed the card for geben. Dismissing it
+and relaunching showed no card, and the Quiz tab's Review row still said six questions were due,
+where the snooze would have left three. Two strings changed: `Mastery.intro`, which had said an
+item is mastered "once its next review is a week or more away" (an item a month overdue is
+mastered too), and the Speed Round's locked row, which repeated the claim. The full suite passed
+with 1,097 tests.

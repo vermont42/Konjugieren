@@ -86,6 +86,7 @@ enum AnalyticsSource: String, CaseIterable {
   case infoLink
   case list
   case lookup
+  case mastery
   case mistakes
   case myVerbs
   case qrCode

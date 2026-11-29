@@ -6,9 +6,9 @@ import SwiftUI
 struct MasteryDestination: Hashable {}
 
 /// What the practice record has made secure at the learner's level: the weak verbs'
-/// patterns, then the key conjugations of the 50 most frequent strong and mixed verbs. It only
-/// shows. A verb here links to nothing, since opening a verb page is a lookup, which would send
-/// the verb's key conjugations back to the first box.
+/// patterns, then the key conjugations of the 50 most frequent strong and mixed verbs. A verb
+/// opens its page with the `mastery` source, which, not being search, moves nothing it has
+/// practiced (`LookupRoute`).
 struct MasteryView: View {
   var body: some View {
     let mastery = Mastery(level: Current.settings.quizLevel, record: Current.practice.record)
@@ -160,9 +160,11 @@ private struct MasteryPatternRowView: View {
 }
 
 /// A strong or mixed reading: the infinitive, its gloss, and a mark beside each key conjugation
-/// the level asks.
+/// the level asks. A tap opens the verb's page; the infinitive and the gloss stay separate
+/// buttons, so that VoiceOver reads each in its own language (`docs/voiceover.md`).
 private struct MasteryVerbRowView: View {
   let row: Mastery.VerbRow
+  @Environment(\.verbPagePush) private var push
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -171,10 +173,14 @@ private struct MasteryVerbRowView: View {
           .font(.headline)
           .foregroundStyle(.customYellow)
           .germanPronunciation()
+          .accessibilityAddTraits(.isButton)
+          .accessibilityAction { open() }
         Text(verbatim: row.verb.reading(at: row.readingIndex)?.translation ?? row.verb.translation)
           .font(.subheadline)
           .foregroundStyle(.secondary)
           .englishPronunciation()
+          .accessibilityAddTraits(.isButton)
+          .accessibilityAction { open() }
       }
 
       FlowLayout(spacing: Layout.doubleDefaultSpacing) {
@@ -192,7 +198,15 @@ private struct MasteryVerbRowView: View {
       }
     }
     .padding(.vertical, 6)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .contentShape(Rectangle())
+    .onTapGesture { open() }
     .accessibilityIdentifier("mastery_verb_\(row.id)")
+  }
+
+  /// Marks nothing, but opens the row's reading, so fahren's second row shows its second reading.
+  private func open() {
+    push?(VerbDestination(verb: row.verb, source: .mastery, marks: MarkedConjugations(readingIndex: row.readingIndex, conjugationgroups: [])))
   }
 }
 

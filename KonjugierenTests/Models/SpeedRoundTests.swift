@@ -44,7 +44,7 @@ struct SpeedRoundTests {
     master([mastered], in: &record)
     record.recordAnswer(learning, answer: .right, at: now, calendar: calendar)
     record.recordAnswer(missed, answer: .wrong, at: now, calendar: calendar)
-    record.recordLookup([.keyConjugation(infinitiv: "kommen", readingIndex: 0, stem: .präsens)], at: now, calendar: calendar)
+    record.recordLookup([.keyConjugation(infinitiv: "kommen", readingIndex: 0, stem: .präsens)], at: now, reschedules: true, calendar: calendar)
 
     #expect(SpeedRound.masteredItems(in: record) == [mastered])
   }

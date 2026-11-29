@@ -44,13 +44,13 @@ struct ReviewScheduleTests {
     #expect(schedule.box == ReviewSchedule.intervals.count - 1)
   }
 
-  @Test func aSnoozeKeepsTheBoxAndWaitsADay() {
-    let schedule = ReviewSchedule.start(at: date(1), calendar: calendar).reviewed(at: date(2), calendar: calendar)
+  // A reveal raises the first box to the second, and keeps every higher box, waiting its interval
+  // again: 3 days for the second box, 7 for the third, 30 for the last.
+  @Test(arguments: zip([0, 1, 2, 4], [(1, 8), (1, 8), (2, 12), (4, 35)]))
+  func aRevealRaisesNoHigherThanTheSecondBox(box: Int, expected: (box: Int, dueDay: Int)) {
+    let revealed = ReviewSchedule(box: box, due: startOf(4)).revealed(at: date(5, hour: 8), calendar: calendar)
 
-    let snoozed = schedule.snoozed(at: date(5, hour: 8), calendar: calendar)
-
-    #expect(snoozed.box == schedule.box)
-    #expect(snoozed.due == startOf(6))
+    #expect(revealed == ReviewSchedule(box: expected.box, due: startOf(expected.dueDay)))
   }
 
   @Test func aRightAnswerWhenDueMovesUpABox() {
@@ -95,11 +95,9 @@ struct ReviewScheduleTests {
   @Test(arguments: zip([3, 10], [29, 25]))
   func aDueDateCrossingAClockChangeFallsAtMidnight(month: Int, day: Int) {
     let start = ReviewSchedule.start(at: berlin(month: month, day: day, hour: 12), calendar: Self.berlinCalendar)
-    let snoozed = start.snoozed(at: berlin(month: month, day: day, hour: 23), calendar: Self.berlinCalendar)
     let reviewed = ReviewSchedule(box: 0, due: .distantPast).reviewed(at: berlin(month: month, day: day - 1, hour: 20), calendar: Self.berlinCalendar)
 
     #expect(start.due == berlin(month: month, day: day + 1, hour: 0))
-    #expect(snoozed.due == berlin(month: month, day: day + 1, hour: 0))
     #expect(reviewed == ReviewSchedule(box: 1, due: berlin(month: month, day: day + 2, hour: 0)))
   }
 }

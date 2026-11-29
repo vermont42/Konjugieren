@@ -11,22 +11,28 @@ struct ReviewCardHostTests {
   private let practice = PracticeStore(getterSetter: GetterSetterFake())
   private let settings = Settings(getterSetter: GetterSetterFake())
   private let analytics = AnalyticsSpy()
-  private let achievementReports = Counter()
+  private let clock = Clock()
 
-  private final class Counter {
-    var count = 0
+  private final class Clock {
+    var now = Date.now
   }
 
   private static let monthAgo = Date.now.addingTimeInterval(-30 * 24 * 60 * 60)
+  private static let day: TimeInterval = 24 * 60 * 60
 
   private func host(lookingUp infinitivs: String...) throws -> ReviewCardHost {
     for (offset, infinitiv) in infinitivs.enumerated() {
-      practice.recordLookup(try #require(Verb.verbs[infinitiv]), source: .search, at: Self.monthAgo.addingTimeInterval(Double(offset) * 24 * 60 * 60))
+      practice.recordLookup(try #require(Verb.verbs[infinitiv]), reschedules: true, at: Self.monthAgo.addingTimeInterval(Double(offset) * Self.day))
     }
-    let achievementReports = self.achievementReports
+    let clock = self.clock
     return ReviewCardHost(practice: practice, settings: settings, analytics: analytics) {
-      achievementReports.count += 1
+      clock.now
     }
+  }
+
+  private func reopen(_ host: ReviewCardHost) {
+    host.scenePhaseChanged(to: .background)
+    host.scenePhaseChanged(to: .active)
   }
 
   @Test func theCardIsChosenOncePerOpening() throws {
@@ -62,7 +68,6 @@ struct ReviewCardHostTests {
     host.reveal()
     host.reveal()
     #expect(analytics.signalNames == [.tapRevealReviewCard])
-    #expect(achievementReports.count == 1)
     #expect(practice.cardOffer() == nil)
   }
 
@@ -74,13 +79,49 @@ struct ReviewCardHostTests {
     #expect(analytics.signalNames == [.viewReviewCard])
   }
 
-  @Test func dismissingUnrevealedSnoozesUntilTomorrow() throws {
-    let host = try host(lookingUp: "singen")
+  @Test func dismissingUnrevealedHidesTheCardForTheDayAndLeavesItsItemsDue() throws {
+    let host = try host(lookingUp: "singen", "sinken")
+    let dueBefore = practice.dueItems(at: clock.now)
     host.listAppeared()
     host.dismiss()
     #expect(host.shownCard == nil)
-    #expect(practice.cardOffer() == nil)
-    #expect(practice.cardOffer(at: Date.now.addingTimeInterval(2 * 24 * 60 * 60))?.verb.infinitiv == "singen")
+    #expect(practice.dueItems(at: clock.now) == dueBefore)
+    #expect(practice.dueItems(at: clock.now).count == 6)
+
+    reopen(host)
+    #expect(host.shownCard == nil)
+
+    clock.now = Calendar.current.date(byAdding: .day, value: 1, to: clock.now) ?? clock.now
+    reopen(host)
+    #expect(host.shownCard?.offer.verb.infinitiv == "singen")
+  }
+
+  @Test func dismissingARevealedCardHidesNothingElse() throws {
+    let host = try host(lookingUp: "singen", "sinken")
+    host.listAppeared()
+    host.reveal()
+    host.dismiss()
+    reopen(host)
+    #expect(host.shownCard?.offer.verb.infinitiv == "sinken")
+  }
+
+  @Test func aLookupAndTwoRevealsDoNotMasterAVerb() throws {
+    let singen = try #require(Verb.verbs["singen"])
+    clock.now = Self.monthAgo
+    practice.recordLookup(singen, reschedules: false, at: clock.now)
+    let host = try host()
+    for daysLater in [1, 4] {
+      clock.now = Self.monthAgo.addingTimeInterval(Double(daysLater) * Self.day)
+      reopen(host)
+      #expect(host.shownCard?.offer.verb == singen)
+      host.reveal()
+    }
+
+    for item in PracticeItem.keyConjugations(of: singen) {
+      #expect(practice.record.entry(for: item)?.schedule.box == 1)
+    }
+    #expect(!Mastery.isFullyMastered(singen, in: practice.record))
+    #expect(Achievement.progress(in: practice.record)[.tenStrong]?.mastered == 0)
   }
 
   @Test func theCardOpensItsVerbFromTheReviewCard() throws {

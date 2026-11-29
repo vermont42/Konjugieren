@@ -167,10 +167,11 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
     entries[item.key] = entry
   }
 
-  /// A lookup puts the items in the first box, or back there: looking a verb up again suggests
-  /// it was forgotten, Leitner's wrong answer. With `reschedules` false, for an open from the
-  /// review card, which the learner has just reviewed, only an item not yet in the record enters.
-  mutating func recordLookup(_ items: [PracticeItem], at date: Date, reschedules: Bool = true, calendar: Calendar = .current) {
+  /// A verb page was opened. An item not yet in the record enters the first box. With
+  /// `reschedules`, for an open from search, which says the learner had to look the verb up,
+  /// every item goes back to the first box, Leitner's wrong answer. Every other way in leaves a
+  /// recorded item where it was (Josh, 2026-11-27).
+  mutating func recordLookup(_ items: [PracticeItem], at date: Date, reschedules: Bool, calendar: Calendar = .current) {
     for item in items {
       var entry = entries[item.key] ?? Entry(schedule: .start(at: date, calendar: calendar))
       if reschedules {
@@ -181,16 +182,16 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
     }
   }
 
-  /// The review card's conjugations were revealed, which moves each due item up a box. An item
-  /// not yet due keeps its place.
+  /// The review card's conjugations were revealed, which raises each due item to the second box
+  /// at most (`ReviewSchedule.revealed`). An item not yet due keeps its place.
   mutating func recordReview(_ items: [PracticeItem], at date: Date, calendar: Calendar = .current) {
-    updateDue(items, at: date) { $0.reviewed(at: date, calendar: calendar) }
-  }
-
-  /// The review card was dismissed before its conjugations were revealed, so each due item keeps
-  /// its box and returns tomorrow.
-  mutating func snooze(_ items: [PracticeItem], at date: Date, calendar: Calendar = .current) {
-    updateDue(items, at: date) { $0.snoozed(at: date, calendar: calendar) }
+    for item in items {
+      guard var entry = entries[item.key], entry.schedule.isDue(at: date) else {
+        continue
+      }
+      entry.schedule = entry.schedule.revealed(at: date, calendar: calendar)
+      entries[item.key] = entry
+    }
   }
 
   /// The items due at `date`, the longest overdue first. Equal due dates fall back to the key, so
@@ -235,15 +236,5 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
 
   mutating func reset() {
     entries = [:]
-  }
-
-  private mutating func updateDue(_ items: [PracticeItem], at date: Date, _ change: (ReviewSchedule) -> ReviewSchedule) {
-    for item in items {
-      guard var entry = entries[item.key], entry.schedule.isDue(at: date) else {
-        continue
-      }
-      entry.schedule = change(entry.schedule)
-      entries[item.key] = entry
-    }
   }
 }

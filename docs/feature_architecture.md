@@ -593,12 +593,15 @@ the level; it reads the record and writes nothing.
   alike, since each pair is one item.
 - **States.** `MasteryState`: not practiced (no entry), learning (box 0 or 1), mastered (box 2 or
   higher, `MasteryState.masteredBox`, the seven-day interval). The Speed Round uses the same
-  threshold. A lookup puts an item in learning; a wrong answer drops a mastered item back to it.
+  threshold. A first lookup puts an item in learning; a wrong answer, or an open from search, drops
+  a mastered item back to it. A reveal on the review card cannot raise an item past learning.
 - **Counts.** A pattern counts once its own item is mastered; a pattern beyond the level is kept in
   the record but not counted there. A verb counts once every stem the level asks, in every strong
   reading, is mastered, so kommen's mastered Präsens masters it at Beginner but not at Elementary.
-- **It only shows.** A verb row opens nothing, since opening a verb page records a lookup, which
-  would send that verb's key conjugations back to the first box. Conjugations are computed when
+- **A verb row opens its page** (Josh's D7, 2026-11-27), at the row's reading, with `source`
+  `mastery`, which is not search and so moves nothing the learner has practiced (Phase 20 had
+  removed the link, when every open demoted). The infinitive and the gloss are separate VoiceOver
+  buttons, as in the verb list. Conjugations are computed when
   drawn (`Mastery.KeyConjugation.conjugation(region:)`), so the hub's row, which needs only counts,
   does not conjugate.
 - **VoiceOver.** Every mark is its own element, read as its state; every German word (a pronoun, a
@@ -1427,25 +1430,34 @@ strong or mixed verb has a key conjugation due: the verb whose item is longest o
 saying when it was last touched ("Looked up 3 days ago", or "Practiced 3 days ago" when a quiz
 answer came after the lookup), the asked reading's gloss, and its key conjugations hidden under a
 placeholder. A tap reveals them, red letters and all; a second tap opens the page, with `source`
-`reviewCard`; ✕ dismisses the card. Nothing replaces a dismissed card until the next opening, and
-the card hides while a search, the recents, or My Verbs shows. The Suppress Review Card setting
+`reviewCard`; ✕ dismisses the card. Nothing replaces a dismissed card until the next opening, a
+card dismissed before its reveal hides every card for the rest of the day, and the card hides while a search, the recents, or My Verbs shows. The Suppress Review Card setting
 (`ReviewCardSuppression`, off by default) hides it altogether; the schedule keeps running
 underneath.
 
 | Piece | Role |
 |---|---|
 | `PracticeStore.cardOffer(at:)` | The verb and reading of the longest-overdue key conjugation, with every due key conjugation of that reading, the days since the last activity, and whether that was a lookup |
-| `PracticeStore.recordLookup(_:source:)` | Called by the verb page on every open; puts a strong verb's key conjugations in the first box |
+| `PracticeStore.recordLookup(_:reschedules:at:)` | Called by the verb page's first visit (`VerbVisitTracker`); enters a strong verb's new key conjugations in the first box, and with `reschedules` sends them all back there |
+| `LookupRoute.isSearch(_:)` | Which routes reschedule: an exhaustive switch over `AnalyticsSource`, so a reporting value is placed once and decides nothing elsewhere |
+| `PracticeStore.dismissCard(at:)` | Keeps the day of an unrevealed dismissal (`reviewCardDismissal` in the App Group's defaults); `cardOffer(at:)` offers nothing on that day. Reset Practice forgets it |
 | `ReviewCardHost.swift` | Chooses the offer once per opening, and again after a return from the background; applies each tap to the record and sends its signal. The verb list owns one for its lifetime, because the card's place comes and goes with search and My Verbs |
 | `ReviewCardHostView.swift` | Places the chosen card above the verb list |
 | `ReviewCardView.swift` | The card, which leaves to its caller which verb it shows and what each tap does |
 
-**What moves a verb (Josh, 2026-11-13).** An open puts each strong or mixed
-reading's three key conjugations in the first box, due the next day, and so does any later open,
-since looking a verb up again suggests it was forgotten. An open from the card itself is the
-exception. Revealing moves each due key conjugation of the offered reading up a box; one not yet due
-keeps its place. Dismissing before revealing is no review: each due one keeps its box and returns
-the next day. Quiz answers move the same items.
+**What moves a verb (Josh's D6 and D7, 2026-11-27, replacing the rules of 2026-11-13 and
+2026-11-25).** An open from any route enters each strong or mixed reading's three key conjugations
+in the first box, due the next day, if they are not yet in the record. Only an open from search
+(a search result, the search's guess, or Look Up a Verb) sends recorded ones back to the first box,
+since search is the route that says "I had to look this up". A correction's link, My Verbs, a
+related verb, a collection, a family, the widget, Spotlight, Handoff, a link, the card itself, and
+the Mastery page move nothing already recorded, so a correction's link leaves the stems not missed
+where they were, and Test Me's right answers can raise a due item. Revealing raises each due key
+conjugation of the offered reading to the second box at most; one already there or above waits its
+own box's interval again, and one not yet due keeps its place. Only a quiz answer reaches the third
+box, mastery, so a reveal reports no achievement. Dismissing before revealing is no review: the
+items keep their schedules and stay due for Review and the daily session, and the card hides until
+tomorrow. Quiz answers move the same items.
 
 **Weak verbs are not offered** (Josh, 2026-11-14). Their conjugations are patterns shared by
 every weak verb, so a lookup of a weak verb schedules nothing, and Review drills the patterns.
@@ -1998,6 +2010,7 @@ My Verbs scope, the list it was begun on.
 | `custom` | Yes | The quiz signals only: a custom quiz from the Quiz tab |
 | `deeplink` | Yes | A `konjugieren://` link with no recognized `source`; for the quiz signals, a `quiz/set`, `quiz/daily`, or `quiz/challenge` link without one |
 | `lookup` | Yes | Look Up a Verb: the page it opens, or the search it opens when the word is ambiguous |
+| `mastery` | Yes | A verb row on the Mastery page |
 | `family` | Yes | A verb on a family's page, including an expanded ablaut group; for `viewCollection`, a collection opened from the Families tab |
 | `handoff` | Yes | Handoff from another device |
 | `infoLink` | Yes | A verb linked from an Info article |
@@ -2031,6 +2044,7 @@ My Verbs scope, the list it was begun on.
 | `verbPage` | Yes | The quiz signals only: "Test me on this verb" |
 
 A new way to reach a verb page passes its value in `VerbDestination`, the value the
-`Verbs` and `Families` navigation stacks push, or in the deeplink's `source` query item. It also
+`Verbs`, `Families`, and `Quiz` navigation stacks push, or in the deeplink's `source` query item,
+and places it in `LookupRoute.isSearch`, whose switch will not compile until it does. It also
 adds the privacy-policy lines to [`privacy_policy_pending.md`](privacy_policy_pending.md).
 

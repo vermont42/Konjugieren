@@ -22,7 +22,7 @@ struct VerbView: View {
     self.verb = verb
     self.marks = marks
     _readingIndex = State(initialValue: marks?.readingIndex ?? 0)
-    _visits = State(initialValue: VerbVisitTracker(verb: verb, source: source))
+    _visits = State(initialValue: VerbVisitTracker(verb: verb, source: source, reschedules: LookupRoute.isSearch(source)))
   }
 
   /// The reading the screen is currently showing. Every piece of metadata below (family,

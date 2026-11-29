@@ -5869,13 +5869,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was du auf deiner Stufe, %@, durch Üben gefestigt hast. Beherrscht ist, was frühestens in einer Woche wieder zur Wiederholung ansteht. Eine falsche Antwort fängt von vorn an."
+            "value" : "Was du auf deiner Stufe, %@, durch Üben gefestigt hast. Beherrscht ist, was du zweimal im Abstand einiger Tage richtig beantwortet hast; das Aufdecken auf einer Wiederholungskarte kann die erste Antwort ersetzen. Nach einer falschen Antwort, oder wenn du das Verb über die Suche öffnest, beginnt es von vorn."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "What your practice has made secure at your level, %@. An item is mastered once its next review is a week or more away. A wrong answer starts it over."
+            "value" : "What your practice has made secure at your level, %@. An item is mastered after two right answers some days apart, and revealing it on a review card can stand in for the first. A wrong answer, or opening the verb from a search, starts it over."
           }
         }
       }
@@ -9895,13 +9895,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffnet sich ab %1$lld beherrschten Mustern oder Konjugationen starker Verben, also solchen, deren nächste Wiederholung frühestens in einer Woche ansteht. Bisher: %2$lld"
+            "value" : "Öffnet sich ab %1$lld beherrschten Mustern oder Konjugationen starker Verben, wie sie die Seite „Lernstand“ zählt. Bisher: %2$lld"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Opens at %1$lld mastered patterns or strong-verb conjugations, those whose next review is a week or more away. So far: %2$lld"
+            "value" : "Opens at %1$lld mastered patterns or strong-verb conjugations, as the Mastery page counts them. So far: %2$lld"
           }
         }
       }

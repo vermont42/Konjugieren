@@ -1149,3 +1149,17 @@ Der Punkt über das Scrollen auf der Seite eines Verbs in Abschnitt 2 lautet nun
 ```
 - Wie weit Sie auf der Seite eines Verbs nach unten gescrollt haben (ihr Anfang, die Konjugationstabellen, die Etymologie, der Beispielsatz oder die verwandten Verben) und ungefähr, wie lange die Seite zu sehen war (unter 5 Sekunden, 5 bis 15 Sekunden, 15 bis 60 Sekunden oder länger)
 ```
+
+## The Mastery page's links (2026-11-28)
+
+Begins sending the `mastery` source for verb pages opened from a verb row of the Mastery page,
+which Phase 4 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) links again. The first
+bullet of the lookup section covers it with "for example", as it covers `reviewCard` and
+`quizCorrection`, so no line changes. The source says only that a row of the page was tapped,
+never which verb or how far it was mastered (Decision 5).
+
+The same phase keeps one more thing on the device: the day the review card was last dismissed
+before its conjugations were revealed, so that the card stays hidden for the rest of that day. It
+is never sent, and Reset Practice forgets it. It is not practice, so the practice record's paragraph
+need not name it, but Phase 10's P6, which corrects what that paragraph says the device keeps,
+should weigh it beside the lookups and the wrong answers.

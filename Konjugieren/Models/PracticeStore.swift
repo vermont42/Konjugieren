@@ -20,6 +20,10 @@ final class PracticeStore {
   /// Practice keeps them, since each is a day's result rather than a record of what is known, and
   /// forgetting one would let its challenge be taken again.
   private(set) var challengeResults: [DailyChallengeResult] = []
+  /// When the review card was last dismissed before its conjugations were revealed. The card stays
+  /// hidden for the rest of that day, and its items stay due for Review and the daily session
+  /// (Josh, 2026-11-27), so the day cannot be kept in their due dates.
+  private(set) var cardDismissal: Date?
   private let getterSetter: GetterSetter
   private let calendar: Calendar
 
@@ -43,10 +47,12 @@ final class PracticeStore {
     dailyStreak = getterSetter.getCodable(key: DailyStreak.storageKey) ?? DailyStreak()
     levelBests = getterSetter.getCodable(key: Self.levelBestsKey) ?? [:]
     challengeResults = getterSetter.getCodable(key: DailyChallengeResult.storageKey) ?? []
+    cardDismissal = getterSetter.getCodable(key: Self.cardDismissalKey)
   }
 
   static let speedRoundBestKey = "speedRoundBest"
   static let levelBestsKey = "levelBests"
+  static let cardDismissalKey = "reviewCardDismissal"
 
   var isEmpty: Bool {
     record.isEmpty
@@ -58,14 +64,14 @@ final class PracticeStore {
     save()
   }
 
-  /// A verb page was opened. An open from the review card does not reschedule, since the learner
-  /// has just reviewed the verb.
-  func recordLookup(_ verb: Verb, source: AnalyticsSource, at date: Date = .now) {
+  /// A verb page was opened. With `reschedules`, for an open from search (`LookupRoute`), the
+  /// verb's key conjugations go back to the first box; otherwise only new ones enter it.
+  func recordLookup(_ verb: Verb, reschedules: Bool, at date: Date) {
     let items = PracticeItem.keyConjugations(of: verb)
     guard !items.isEmpty else {
       return
     }
-    record.recordLookup(items, at: date, reschedules: source != .reviewCard, calendar: calendar)
+    record.recordLookup(items, at: date, reschedules: reschedules, calendar: calendar)
     save()
   }
 
@@ -86,8 +92,12 @@ final class PracticeStore {
   }
 
   /// The strong or mixed verb whose key conjugation is longest overdue, with every due key
-  /// conjugation of that reading, since the card shows all three.
+  /// conjugation of that reading, since the card shows all three. None on a day the card was
+  /// dismissed unrevealed.
   func cardOffer(at date: Date = .now) -> CardOffer? {
+    if let cardDismissal, calendar.isDate(cardDismissal, inSameDayAs: date) {
+      return nil
+    }
     let due = record.dueItems(at: date)
     guard let first = due.first(where: { $0.verb != nil }),
           case let .keyConjugation(infinitiv, readingIndex, _) = first,
@@ -118,9 +128,11 @@ final class PracticeStore {
     save()
   }
 
-  func snooze(_ offer: CardOffer, at date: Date = .now) {
-    record.snooze(offer.items, at: date, calendar: calendar)
-    save()
+  /// The card was dismissed before its conjugations were revealed. That is no review, so its
+  /// items keep their schedules, and the card hides until tomorrow.
+  func dismissCard(at date: Date = .now) {
+    cardDismissal = date
+    getterSetter.setCodable(key: Self.cardDismissalKey, value: date)
   }
 
   func recordResult(_ result: LastQuizResult) {
@@ -185,7 +197,7 @@ final class PracticeStore {
   }
 
   /// Settings' Reset Practice, which forgets the last result, the Speed Round's best, the daily
-  /// streak, and each level's best too.
+  /// streak, each level's best, and the card's dismissal too.
   func reset() {
     record.reset()
     save()
@@ -197,6 +209,8 @@ final class PracticeStore {
     getterSetter.remove(key: DailyStreak.storageKey)
     levelBests = [:]
     getterSetter.remove(key: Self.levelBestsKey)
+    cardDismissal = nil
+    getterSetter.remove(key: Self.cardDismissalKey)
   }
 
   private func save() {

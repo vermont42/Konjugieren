@@ -6,7 +6,9 @@ import SwiftUI
 /// the page is on screen, the app is in the foreground, and no sheet covers the page, so that
 /// `leaveVerbView`'s dwell counts neither another app nor an article or a Test Me quiz as reading
 /// (Josh, 2026-11-26). The page's first visit carries the way the learner reached it and records
-/// the open; every later one is a `resume`.
+/// the open; every later one is a return, reported as a `resume`. Whether the open reschedules
+/// the verb's key conjugations is passed in by name (`LookupRoute`), so the reporting value
+/// decides nothing.
 final class VerbVisitTracker {
   private(set) var visit: VerbVisit?
   private var hasVisited = false
@@ -16,6 +18,7 @@ final class VerbVisitTracker {
   private var visibleSections: Set<VerbPageSection> = []
   private let verb: Verb
   private let source: AnalyticsSource
+  private let reschedules: Bool
   private let learnerVerbs: LearnerVerbStore
   private let practice: PracticeStore
   private let analytics: Analytics
@@ -24,6 +27,7 @@ final class VerbVisitTracker {
   init(
     verb: Verb,
     source: AnalyticsSource,
+    reschedules: Bool,
     learnerVerbs: LearnerVerbStore = Current.learnerVerbs,
     practice: PracticeStore = Current.practice,
     analytics: Analytics = Current.analytics,
@@ -31,6 +35,7 @@ final class VerbVisitTracker {
   ) {
     self.verb = verb
     self.source = source
+    self.reschedules = reschedules
     self.learnerVerbs = learnerVerbs
     self.practice = practice
     self.analytics = analytics
@@ -88,13 +93,14 @@ final class VerbVisitTracker {
     guard visit == nil else {
       return
     }
-    let source = hasVisited ? AnalyticsSource.resume : self.source
-    let newVisit = VerbVisit(source: source, start: now(), visibleSections: visibleSections)
+    let isReturn = hasVisited
+    let start = now()
+    let newVisit = VerbVisit(source: isReturn ? .resume : source, start: start, visibleSections: visibleSections)
     visit = newVisit
     hasVisited = true
-    if source != .resume {
+    if !isReturn {
       learnerVerbs.recordOpen(verb)
-      practice.recordLookup(verb, source: source)
+      practice.recordLookup(verb, reschedules: reschedules, at: start)
     }
     analytics.signal(name: .viewVerbView, parameters: newVisit.viewParameters)
   }

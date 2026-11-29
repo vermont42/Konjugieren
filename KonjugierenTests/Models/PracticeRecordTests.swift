@@ -56,7 +56,7 @@ struct PracticeRecordTests {
     var record = PracticeRecord()
     record.recordAnswer(präsensDu, answer: .wrong, at: date(3), calendar: calendar)
     record.recordAnswer(perfektpartizip, answer: .wrong, at: date(1), calendar: calendar)
-    record.recordLookup(keys("singen"), at: date(2), calendar: calendar)
+    record.recordLookup(keys("singen"), at: date(2), reschedules: true, calendar: calendar)
     record.recordAnswer(.pattern(tableKey: "imperativ", person: "sp"), answer: .right, at: date(9), calendar: calendar)
 
     #expect(record.dueItems(at: date(9)) == [perfektpartizip] + keys("singen").sorted { $0.key < $1.key } + [präsensDu])
@@ -69,7 +69,7 @@ struct PracticeRecordTests {
     record.recordAnswer(präteritum, answer: .right, at: date(1), calendar: calendar)
     record.recordAnswer(präteritum, answer: .right, at: date(4), calendar: calendar)
 
-    record.recordLookup(keys("singen"), at: date(6), calendar: calendar)
+    record.recordLookup(keys("singen"), at: date(6), reschedules: true, calendar: calendar)
 
     for item in keys("singen") {
       #expect(record.entry(for: item)?.schedule == ReviewSchedule(box: 0, due: startOf(7)))
@@ -77,9 +77,9 @@ struct PracticeRecordTests {
     }
   }
 
-  @Test func aLookupFromTheCardKeepsTheSchedule() {
+  @Test func aLookupNotFromSearchKeepsTheSchedule() {
     var record = PracticeRecord()
-    record.recordLookup(keys("singen"), at: date(1), calendar: calendar)
+    record.recordLookup(keys("singen"), at: date(1), reschedules: true, calendar: calendar)
     record.recordReview(keys("singen"), at: date(2), calendar: calendar)
     let reviewed = record.entry(for: keys("singen")[0])?.schedule
 
@@ -89,26 +89,33 @@ struct PracticeRecordTests {
     #expect(record.entry(for: keys("singen")[0])?.schedule == reviewed)
   }
 
-  @Test func aReviewAndASnoozeMoveOnlyDueItems() {
+  @Test func aRevealRaisesOnlyDueItemsAndNoHigherThanTheSecondBox() {
     var record = PracticeRecord()
     let präsens = keys("singen")[0]
     let präteritum = keys("singen")[1]
+    let perfekt = keys("singen")[2]
     record.recordAnswer(präsens, answer: .wrong, at: date(1), calendar: calendar)
     record.recordAnswer(präteritum, answer: .right, at: date(1), calendar: calendar)
+    record.recordAnswer(perfekt, answer: .right, at: date(1), calendar: calendar)
+    record.recordAnswer(perfekt, answer: .right, at: date(4), calendar: calendar)
+    record.recordAnswer(perfekt, answer: .right, at: date(11), calendar: calendar)
+    #expect(record.entry(for: perfekt)?.schedule == ReviewSchedule(box: 3, due: startOf(25)))
 
-    record.recordReview([präsens, präteritum], at: date(2), calendar: calendar)
+    record.recordReview([präsens, präteritum, perfekt], at: date(2), calendar: calendar)
     #expect(record.entry(for: präsens)?.schedule == ReviewSchedule(box: 1, due: startOf(5)))
     #expect(record.entry(for: präteritum)?.schedule == ReviewSchedule(box: 1, due: startOf(4)))
+    #expect(record.entry(for: perfekt)?.schedule == ReviewSchedule(box: 3, due: startOf(25)))
 
-    record.snooze([präsens, präteritum], at: date(4), calendar: calendar)
-    #expect(record.entry(for: präsens)?.schedule == ReviewSchedule(box: 1, due: startOf(5)))
-    #expect(record.entry(for: präteritum)?.schedule == ReviewSchedule(box: 1, due: startOf(5)))
+    record.recordReview([präsens, präteritum, perfekt], at: date(26), calendar: calendar)
+    #expect(record.entry(for: präsens)?.schedule == ReviewSchedule(box: 1, due: startOf(29)))
+    #expect(record.entry(for: präteritum)?.schedule == ReviewSchedule(box: 1, due: startOf(29)))
+    #expect(record.entry(for: perfekt)?.schedule == ReviewSchedule(box: 3, due: date(26, hour: 0).addingTimeInterval(14 * 86_400)))
   }
 
   @Test func theRecordSurvivesTheJSONRoundTrip() throws {
     var record = PracticeRecord()
     record.recordAnswer(präsensDu, answer: .wrong, at: date(1), calendar: calendar)
-    record.recordLookup(keys("singen"), at: date(2), calendar: calendar)
+    record.recordLookup(keys("singen"), at: date(2), reschedules: true, calendar: calendar)
 
     let json = try #require(record.json)
     #expect(PracticeRecord(json: json) == record)
@@ -133,7 +140,7 @@ struct PracticeRecordTests {
 
   @Test func aLookupOfAWeakVerbSchedulesNothing() throws {
     let practice = store()
-    practice.recordLookup(try #require(Verb.verbs["machen"]), source: .browse, at: date(1))
+    practice.recordLookup(try #require(Verb.verbs["machen"]), reschedules: false, at: date(1))
 
     #expect(practice.isEmpty)
   }
@@ -143,7 +150,7 @@ struct PracticeRecordTests {
     let singen = try #require(Verb.verbs["singen"])
     let machen = try #require(Verb.verbs["machen"])
     practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.firstSingular), readingIndex: 0, answer: .wrong, at: date(1))
-    practice.recordLookup(singen, source: .search, at: date(2))
+    practice.recordLookup(singen, reschedules: true, at: date(2))
 
     let offer = try #require(practice.cardOffer(at: date(5)))
     #expect(offer.verb == singen)
@@ -157,22 +164,27 @@ struct PracticeRecordTests {
     #expect(!practiced.wasLookedUp)
   }
 
-  @Test func revealingTheCardRaisesItsVerbAndDismissingItWaitsADay() throws {
-    let practice = store()
+  @Test func revealingTheCardRaisesItsVerbAndDismissingItHidesTheCardForTheDay() throws {
+    let getterSetter = GetterSetterFake()
+    let practice = store(getterSetter)
     let singen = try #require(Verb.verbs["singen"])
     let sinken = try #require(Verb.verbs["sinken"])
-    practice.recordLookup(singen, source: .search, at: date(1))
-    practice.recordLookup(sinken, source: .search, at: date(2))
+    practice.recordLookup(singen, reschedules: true, at: date(1))
+    practice.recordLookup(sinken, reschedules: true, at: date(2))
 
     practice.recordReview(try #require(practice.cardOffer(at: date(3))), at: date(3))
     #expect(practice.cardOffer(at: date(3))?.verb == sinken)
 
-    practice.snooze(try #require(practice.cardOffer(at: date(3))), at: date(3))
+    let dueBefore = practice.dueItems(at: date(3))
+    practice.dismissCard(at: date(3))
     #expect(practice.cardOffer(at: date(3)) == nil)
-    let snoozed = try #require(practice.cardOffer(at: date(4)))
-    #expect(snoozed.verb == sinken)
+    #expect(practice.cardOffer(at: date(3, hour: 23)) == nil)
+    #expect(store(getterSetter).cardOffer(at: date(3, hour: 23)) == nil)
+    #expect(practice.dueItems(at: date(3)) == dueBefore)
+    let returned = try #require(practice.cardOffer(at: date(4, hour: 0)))
+    #expect(returned.verb == sinken)
 
-    practice.recordReview(snoozed, at: date(4))
+    practice.recordReview(returned, at: date(4))
     #expect(practice.cardOffer(at: date(5)) == nil)
     #expect(practice.cardOffer(at: date(6))?.verb == singen)
   }
@@ -188,7 +200,7 @@ struct PracticeRecordTests {
   @Test func aResetIsKept() throws {
     let getterSetter = GetterSetterFake()
     let practice = store(getterSetter)
-    practice.recordLookup(try #require(Verb.verbs["singen"]), source: .browse, at: date(4))
+    practice.recordLookup(try #require(Verb.verbs["singen"]), reschedules: false, at: date(4))
     #expect(!practice.isEmpty)
 
     practice.reset()

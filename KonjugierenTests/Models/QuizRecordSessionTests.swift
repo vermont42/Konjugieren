@@ -33,7 +33,7 @@ struct QuizRecordSessionTests {
     record.recordAnswer(rightOnly, answer: .right, at: daysAgo(2), calendar: calendar)
     record.recordAnswer(repaired, answer: .wrong, at: daysAgo(4), calendar: calendar)
     record.recordAnswer(repaired, answer: .right, at: daysAgo(0.5), calendar: calendar)
-    record.recordLookup([.keyConjugation(infinitiv: "fahren", readingIndex: 0, stem: .präsens)], at: now, calendar: calendar)
+    record.recordLookup([.keyConjugation(infinitiv: "fahren", readingIndex: 0, stem: .präsens)], at: now, reschedules: true, calendar: calendar)
 
     #expect(record.missedItems() == [second, first])
   }

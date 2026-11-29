@@ -20,18 +20,18 @@ final class ReviewCardHost {
   @ObservationIgnored private let practice: PracticeStore
   @ObservationIgnored private let settings: Settings
   @ObservationIgnored private let analytics: Analytics
-  @ObservationIgnored private let reportAchievements: () -> Void
+  @ObservationIgnored private let now: () -> Date
 
   init(
     practice: PracticeStore = Current.practice,
     settings: Settings = Current.settings,
     analytics: Analytics = Current.analytics,
-    reportAchievements: @escaping () -> Void = { Current.reportAchievements() }
+    now: @escaping () -> Date = { .now }
   ) {
     self.practice = practice
     self.settings = settings
     self.analytics = analytics
-    self.reportAchievements = reportAchievements
+    self.now = now
   }
 
   /// The card to draw, if any.
@@ -78,26 +78,26 @@ final class ReviewCardHost {
     analytics.signal(name: .viewReviewCard)
   }
 
+  /// A reveal raises no item to the third box, so it reports no achievement.
   func reveal() {
     guard let card, !card.isRevealed else {
       return
     }
-    practice.recordReview(card.offer)
-    reportAchievements()
+    practice.recordReview(card.offer, at: now())
     analytics.signal(name: .tapRevealReviewCard)
     withAnimation {
       self.card?.isRevealed = true
     }
   }
 
-  /// A card dismissed before its conjugations were seen was no review, so its verb's due key
-  /// conjugations return tomorrow in the same box.
+  /// A card dismissed before its conjugations were seen was no review, so its items stay due for
+  /// Review and the daily session, and no card returns until tomorrow (Josh, 2026-11-27).
   func dismiss() {
     guard let card else {
       return
     }
     if !card.isRevealed {
-      practice.snooze(card.offer)
+      practice.dismissCard(at: now())
     }
     withAnimation {
       self.card = nil
@@ -112,6 +112,6 @@ final class ReviewCardHost {
       card = nil
       return
     }
-    card = practice.cardOffer().map { Card(offer: $0) }
+    card = practice.cardOffer(at: now()).map { Card(offer: $0) }
   }
 }

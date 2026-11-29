@@ -26,6 +26,7 @@ struct VerbVisitTrackerTests {
     return VerbVisitTracker(
       verb: try #require(Verb.verbs["singen"]),
       source: source,
+      reschedules: LookupRoute.isSearch(source),
       learnerVerbs: learnerVerbs,
       practice: practice,
       analytics: analytics

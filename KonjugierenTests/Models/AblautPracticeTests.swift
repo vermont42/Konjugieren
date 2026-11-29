@@ -152,7 +152,7 @@ struct AblautPracticeTests {
     for item in items(of: singen) {
       wrong.recordAnswer(item, answer: .wrong, at: now, calendar: calendar)
     }
-    lookedUp.recordLookup(items(of: singen), at: now, calendar: calendar)
+    lookedUp.recordLookup(items(of: singen), at: now, reschedules: true, calendar: calendar)
 
     #expect(!singen.isKnown(in: wrong))
     #expect(!singen.isKnown(in: lookedUp))

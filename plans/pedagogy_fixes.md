@@ -27,7 +27,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 1 | Done | 2026-11-28 | `a46579b` | L4 (but its ending rules), L20, L21, S4 | None |
 | 2 | Done | 2026-11-28 | `a46579b`, `8efe47a` (the doublets) | L8, L4 (the ending rules) | D4, D8. The Duden list ([`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md)) and the three lines were settled by the session at Josh's request |
 | 3 | Done | 2026-11-28 | `852649d` | L2, L3, L5, C6 | D2, D3, D5 |
-| 4 | Not started | | | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro) | D6, D7 |
+| 4 | Awaiting Josh | 2026-11-28 | | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro, and the Speed Round's) | D6, D7 |
 | 5 | Not started | | | L1 | D1. Josh still reviews the list of verbs |
 | 6 | Not started | | | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
 | 7 | Not started | | | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
@@ -312,6 +312,10 @@ card's rule comes from browse Phase 15, before the box meant anything but a due 
 
 **Fix.** See [D6](#d6).
 
+**Fixed on `main` (2026-11-28, Phase 4)**, as [D6](#d6) (a): `ReviewSchedule.revealed` replaces
+`reviewed` for the card, raising box 0 to 1 and rescheduling any higher box at its own interval. A
+reveal no longer reports achievements, since it cannot reach the third box.
+
 <a id="l7"></a>
 ### L7. Opening a verb's page erases what the quiz recorded about it (Run, Medium)
 
@@ -336,6 +340,10 @@ consequences as built:
   in were not reconsidered.
 
 **Fix.** See [D7](#d7).
+
+**Fixed on `main` (2026-11-28, Phase 4)**, as [D7](#d7) (b): `LookupRoute.isSearch` names the
+routes in one exhaustive switch, and only `lookup`, `search`, and `searchGuess` reschedule. The
+Mastery page's verbs link again, with a new `mastery` source.
 
 <a id="l8"></a>
 ### L8. Some diagnoses are untrue, and one hides the commonest modal error (Run, Medium)
@@ -553,6 +561,9 @@ serves [S5](#s5) too.
 (`ReviewCardHost.swift:95-105`, `PracticeRecord.snooze`). The items leave today's Review count
 and today's daily session with it. Browse Phase 15 wrote the rule when the card was the items'
 only reader. See [D6](#d6).
+
+**Fixed on `main` (2026-11-28, Phase 4)**, as [D6](#d6) (i): `PracticeStore.dismissCard` keeps
+the day under `reviewCardDismissal`, `cardOffer` offers nothing that day, and the snooze is gone.
 
 <a id="l20"></a>
 ### L20. The correction marks an accepted digraph as a wrong letter (Run, Low)
@@ -835,6 +846,13 @@ plan's Closing met the same thing in a practice-set link.
 **Fix.** Pass what the behavior depends on by name, such as whether a visit reschedules, and keep
 `AnalyticsSource` for reporting. [L7](#l7)'s fix rewrites this code and should carry it.
 
+**Fixed on `main` (2026-11-28, Phase 4), for the first two.** `PracticeStore.recordLookup` and
+`VerbVisitTracker` take `reschedules`, and the tracker tests `hasVisited` rather than comparing
+with `.resume`. The one place that reads a source for behavior, `LookupRoute.isSearch`, is an
+exhaustive switch, so a renamed or split value fails to compile rather than changing scheduling.
+`VerbCollection.signalView` is untouched: its branch decides only what `viewCollection` sends,
+not what the app does, and Phase 9 rewrites that signal's privacy (P1, P2).
+
 <a id="p10"></a>
 ### P10. A comment says the right answer reaches telemetry (Read, Low)
 
@@ -885,6 +903,11 @@ not wait for the release.
   away". The code asks only whether the box is the third or later (`Mastery.swift:14-22`), so an
   item overdue by a month is mastered, and the string does not say that a lookup starts it over
   (Reviewer).
+
+**Fixed on `main` (2026-11-28, Phase 4), for the first and last bullets**, and for one more that
+the phase found: `SpeedRound.locked` made the same "a week or more away" claim, and now says "as
+the Mastery page counts them". `docs/game_center_setup.md`'s four pattern achievements still make
+it; that is App Store Connect copy, left for Josh.
 
 <a id="g5"></a>
 ### G5. `StandardVariants`' tables are keyed by strings that nothing checks (Reviewer, Low)
@@ -1763,6 +1786,81 @@ card dismissed unrevealed leaves today's Review count unchanged and does not ret
 the Mastery page opens a verb's page without demoting it.
 
 **How it differed:**
+
+- **The routes live in `LookupRoute.isSearch`**, a new file, as an exhaustive switch over
+  `AnalyticsSource`. Search is `search`, `searchGuess`, and `lookup`. The plan asked for the routes
+  named in one place, and P9 for behavior not to hang on a reporting value; the switch is the
+  compromise. A deeplink carries only its `source` query item, so Look Up a Verb's page can be
+  told from a widget's only by that value, and a separate flag would have meant a new deeplink
+  parameter. What the switch buys is that a new, renamed, or split value cannot compile until it
+  is placed. `VerbView` passes `LookupRoute.isSearch(source)` to `VerbVisitTracker` as
+  `reschedules`, and the tracker passes it on, so neither compares sources. **The verb list with
+  its field empty (`browse`) and the recents (`recent`) do not count as search.** D7 named the
+  search list's results, and these are the same list without a query; Josh may want `recent`
+  counted, since tapping a recent verb is closer to "I had to look this up" than browsing is.
+- **The review card's open and every other route now share one rule**: enter new items, move
+  nothing recorded. The old `reschedules: false` was already that, so the card's rule is kept by
+  construction rather than as an exception.
+- **A new item still enters due tomorrow**, as before, not due at once. So Test Me on a verb never
+  practiced, right after opening its page, raises nothing: the page was just read. Test Me does
+  raise an item that was due when the page opened, which is what the Done-when asks.
+- **The dismissal day** is a `Date` under `reviewCardDismissal` in the App Group's defaults,
+  beside the record rather than in it, through `PracticeStore.dismissCard(at:)`. `cardOffer(at:)`
+  returns nothing on that calendar day, so the hiding covers a relaunch and every caller, and the
+  card's host needed no rule of its own. A dismissal hides every card for the day, not only that
+  verb's: "the card must not return the same day" read as the card, and offering the next verb
+  at once would undo the dismissal. A revealed card's dismissal records nothing, as before. Reset
+  Practice forgets the day. `PracticeRecord.snooze`, `ReviewSchedule.snoozed`, and
+  `PracticeStore.snooze` are gone.
+- **A reveal reports no achievement.** `ReviewCardHost` lost its `reportAchievements` closure,
+  since no reveal can reach the third box; it gained an injected `now` for the tests.
+- **The Mastery page's rows** push a `VerbDestination` with a new `mastery` source through the
+  Quiz tab's `verbPagePush`, carrying an empty `MarkedConjugations` for the row's reading, so
+  fahren's second row opens fahren's second reading and nothing is marked. The infinitive and
+  gloss are separate VoiceOver buttons, the verb-row pattern in `docs/voiceover.md`. Opening a
+  verb never practiced turns its marks from "Not yet practiced" to "Learning", as any first open
+  does. The `mastery` value is staged in `privacy_policy_pending.md` with no line changed, as
+  `reviewCard` was. That section also notes, for Phase 10's P6, the dismissal day kept on the
+  device.
+- **Strings.** `Mastery.intro`: "An item is mastered after two right answers some days apart,
+  and revealing it on a review card can stand in for the first. A wrong answer, or opening the
+  verb from a search, starts it over." / "Beherrscht ist, was du zweimal im Abstand einiger Tage
+  richtig beantwortet hast; das Aufdecken auf einer Wiederholungskarte kann die erste Antwort
+  ersetzen. Nach einer falschen Antwort, oder wenn du das Verb über die Suche öffnest, beginnt es
+  von vorn." **Beyond the phase:** `SpeedRound.locked` repeated G4's "a week or more away", and now
+  reads "…, as the Mastery page counts them." / "…, wie sie die Seite „Lernstand“ zählt." The
+  review-card and Suppress Review Card strings stated no old rule and are unchanged.
+  `docs/game_center_setup.md`'s four pattern-achievement descriptions still say "a week or more
+  away"; they are App Store Connect copy and were left for Josh. **Josh may reword any of these.**
+- **Tests.** `LookupRouteTests` (new, 22 cases) drives every open through `VerbVisitTracker`:
+  only search's three routes count; fahren in the fourth box keeps it from 15 other routes, the
+  Mastery page's among them, and returns to the first from each of the three; a new verb enters
+  the first box from the widget; a miss of fuhr then the correction's link leaves fährt and ist
+  gefahren in the fourth box; and a due fährt, opened from My Verbs, is raised by a right answer.
+  fahren has two strong readings, so a lookup enters six items and the tests check reading 0's
+  boxes rather than full mastery. `ReviewCardHostTests` gained a dismissal that leaves all six due
+  items due and hides the card across a reopening until the next day, a revealed card's dismissal
+  hiding nothing, and a lookup and two reveals leaving singen in the second box, not mastered, and
+  Ten Strong at 0. `PracticeRecordTests` and `ReviewScheduleTests` replace their snooze tests with
+  the reveal's limits (box 0, 1, 2, and 4) and the dismissal across a relaunch. Against the old
+  rules emulated behind the new API (every source but `reviewCard` rescheduling, a reveal moving
+  up a box), 8 test functions failed with 41 issues. With the dismissal then disabled, both
+  dismissal tests failed. The first attempt to disable it passed by accident: a `return` on its
+  own line before `cardDismissal = date` parsed as `return cardDismissal = date`, which Swift
+  accepts in a `Void` function, so it disabled nothing. The full run passed with
+  1,097 tests in 111 suites, in English. SwiftLint: 0 violations. `check_docs.py`: 0 problems,
+  with README's count raised to 1,097 and its files to seventy-three.
+- **Devices.** Konjugieren iPhone 17, English: the Mastery page shows the new intro, and tapping
+  sein's row opens sein's page; back on the page, sein reads Learning, and VoiceOver's tree has
+  "sein" and "be" as buttons. In German, the intro wraps in six lines under Lernstand. With the
+  record seeded with geben and sein overdue, the card offered geben; ✕, then a relaunch, showed no
+  card, `reviewCardDismissal` held the day, every due date was unchanged, and the Quiz tab's Review
+  row said "6 questions due for review" (the snooze would have left 3). The record was then
+  restored from a backup, the dismissal key deleted, and `AppleLanguages` removed. Konjugieren iPad
+  Pro 11, English: the Mastery page renders at its 680-point width, and a tap in the blank right
+  side of geben's row opens geben's page. The iPad was shut down. `tap_id.sh` failed on the iPad
+  with a decoding error (describe-ui returned an array, with the window shelf open), so it was
+  driven by coordinates.
 
 ## Phase 5: Conjugations German Lacks
 

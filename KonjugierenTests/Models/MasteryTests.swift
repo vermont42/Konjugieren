@@ -50,7 +50,7 @@ struct MasteryTests {
 
   @Test func aLookupIsLearningNotMastered() throws {
     var record = PracticeRecord()
-    record.recordLookup(PracticeItem.keyConjugations(of: try verb("kommen")), at: now, calendar: calendar)
+    record.recordLookup(PracticeItem.keyConjugations(of: try verb("kommen")), at: now, reschedules: true, calendar: calendar)
 
     #expect(record.masteryState(of: keyConjugation("kommen", .präsens)) == .learning)
   }

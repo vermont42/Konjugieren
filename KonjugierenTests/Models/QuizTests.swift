@@ -383,7 +383,7 @@ struct QuizTests {
     quiz.start()
 
     quiz.submitAnswer(quiz.questions[0].correctAnswer)
-    #expect(quiz.finalScore == Quiz.pointsPerCorrect)
+    #expect(quiz.score == Quiz.pointsPerCorrect)
 
     quiz.quit()
   }

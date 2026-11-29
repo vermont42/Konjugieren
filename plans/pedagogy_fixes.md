@@ -35,7 +35,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 9 | Done | 2026-11-29 | `89d9ebe` | P1, P2, P3, P4, P8 (its first step), P10 | D14, extended by Josh on 2026-11-29 to a later round's quit and abandonment |
 | 10 | Done | 2026-11-29 | `0e9396c` | P5, P6, P7, G1 (already done by Phases 6 and 7), G2, G3; and `viewCollection`'s one-verb groups, which the audit raised | None; Josh reads the staged text, and left `viewCollection` to the session (2026-11-29) |
 | 11 | Done | 2026-11-29 | `b30236f` | C4, C5, C8, C9, L18; and the custom quiz's launch crash, which the device check found | D15 |
-| 12 | Not started | | | S1, S3, S6, S8 | None |
+| 12 | Awaiting Josh | 2026-11-29 | | S1 (the scope, the draw, the prompt, and the files; not one submit path), S3, S6, S8 (but its guard, which Phase 14 adds) | None |
 | 13 | Not started | | | S2, S7, S5 (the rest) | None |
 | 14 | Not started | | | T3, T4, T5, T6, T7, T8, T9, G5 | None |
 | Closing | Not started | | | The audit | None |
@@ -1093,6 +1093,11 @@ line, or wrong with its correction, so that `Quiz` keeps one submit path over th
 it already has. Short of that, moving the fixtures and the announcements to their own files
 would cost an hour and take 400 lines out of the file.
 
+**Partly fixed on `main` (2026-11-29, Phase 12).** The mode value is built on the scope's side:
+every property of `QuizScope` is a switch over `Kind`, `generateQuestions` is one exhaustive
+switch, `QuizItem` takes one `Prompt`, and the fixtures and announcements have files of their own.
+The four submit paths remain. Phase 12's note says why and what the next step is.
+
 <a id="s2"></a>
 ### S2. `QuizView` is the question, the hub, and the hub's rows (Read, Medium)
 
@@ -1122,6 +1127,11 @@ named. What is left:
 
 The comment on `Kind` says "each mode's own state rides in its case". Make it so, and ask the
 kind, not a count.
+
+**Fixed on `main` (2026-11-29, Phase 12)**, as suggested. A scope stores its kind, its source, and
+the verbs read from the kind when it is made. `.collection`, `.custom`, `.practiceSet`, `.myVerbs`,
+`.verbEssentials`, and `.verbPage` carry their state, and `continues`, `mixesVerbs`,
+`asksDistinctCells`, and the rest switch over the kind.
 
 <a id="s4"></a>
 ### S4. One spelling rule, written four times (Read, Low)
@@ -1163,6 +1173,9 @@ and one `diagnosis(of:)` per wrong answer in `Quiz.submitAnswer`.
 `excluded: Set<String>` (`Quiz.swift:229`), and three draws each read it as their own kind.
 Nothing collides today. A struct with three typed sets would make a collision impossible.
 
+**Fixed on `main` (2026-11-29, Phase 12)**: `Quiz.Asked` holds the item keys, the sentence ids,
+the choice ids, and the question keys apart, and each draw is handed its own set.
+
 <a id="s7"></a>
 ### S7. `PracticeStore` holds six things, and Reset Practice lives in a view (Read, Low)
 
@@ -1188,6 +1201,13 @@ collection progress and no way to reset it.
   `LastQuizResultRow.relativeDay` a `RelativeDateTimeFormatter` on each render.
 - `Quiz.submitAnswer` has no guard against a choice question (`:273-276`). The view cannot reach
   it, and several tests do ([T6](#t6)).
+
+**Fixed on `main` (2026-11-29, Phase 12), but for the guard.** `finalScore` is gone, and the results
+read `score`. `makeQuizItem`'s reading is required. `SeededRNG` had already moved to
+`Shared/SeededRNG.swift` in Phase 7. `DailyChallenge` builds its two day formatters once, and sets
+the local one to the time zone of each call, and `LastQuizResultRow` keeps one relative-date
+formatter. The guard waits for Phase 14, which first moves the tests that rely on its absence to
+`submitChoice`.
 
 ## Tests
 
@@ -2725,6 +2745,63 @@ test that must change is a sign that something moved.
 mode from a count or a nil, and the suite passes unchanged.
 
 **How it differed:**
+
+- **The scope stores three things.** `QuizScope` keeps its `kind`, its `source`, and `verbs`, which
+  its one initializer reads from the kind, since a collection's and a band's are filtered from the
+  whole corpus and a view asks for them on each render. The rest of the scope is a switch over the
+  kind: `readingIndex`, `questionCount`, `title`, `collection`, `level`, `custom`, and every flag.
+  The cases that carry state are `.collection(VerbCollection)`, `.custom(CustomQuiz, myVerbs:)`
+  (My Verbs as they were when the quiz began), `.practiceSet(CustomQuiz, level:)`, `.myVerbs([Verb])`,
+  `.verbEssentials([Verb]?)`, and `.verbPage(Verb, readingIndex:)`. The only nil a property reads
+  is `.verbEssentials`' own payload, which means "no list was given". `title` is read when shown
+  rather than when the scope is made, which differs only if the region changes with a verb page's
+  sheet open.
+- **New questions the kind answers:** `reasks` (not a challenge), `asksDistinctCells` (Test Me
+  alone, where `distinctCells: !continues` had stood), `showsLiveActivity` (where
+  `continues || isDaily` had stood), and `sessionTitle`, which replaces `QuizView.tabSessionTitle`'s
+  chain of `if`s. `asksAnything` had read `!continues` for distinct cells too. It now reads
+  `asksDistinctCells`, which differs only for a challenge, a daily session, and a Speed Round, of
+  none of which `asksAnything` is asked.
+- **The draw is one exhaustive switch over the kind**, each case the code its `if` held, in the
+  same order of draws from the generator, so every seed draws what it drew.
+- **`QuizItem.Prompt` has four cases**, with the step id inside `.conjugation(stepID:)`. `recognition`,
+  `sentence`, `choice`, and `stepID` survive as computed views of the prompt, so no view or test
+  reads differently. The answer's state (`firstAttemptDiagnosis`, `firstAttemptRecognition`,
+  `chosenOption`) stays stored on the item: the submit paths set it, and it belongs to the one
+  `grade(_:)` below, not to the prompt.
+- **`Quiz.Asked` has four sets, not three**: the question keys, which a draw from a pool reads,
+  joined the item keys, the sentence ids, and the choice ids, since they are the same "what this
+  session asked".
+- **Files.** `QuizScope.swift`, `QuizItem.swift` (with `QuizCorrection` and `quizPronoun`),
+  `QuizAnnouncements.swift`, and `QuizFixtures.swift`, whose `fixtureQuestions()` returns nil under
+  `World.isRunningUnitTests`. `Quiz.swift` went from 1,974 lines to 1,006, and holds `Quiz` and its
+  private `Asked`. `announceAnswerResult(correct:)` was only ever called with `true`, and is now
+  `announceCorrectAnswer(preferredSpelling:)`. A fixture question names no reading and now asks
+  reading 0 rather than one at random, which matters only for fahren in the screenshot, slips, and
+  corrections fixtures.
+- **Six test lines changed, and one test.** `finalScore` became `score` (two lines); two calls to
+  `makeQuizItem` gained `readingIndex: 0`, over stehen and anfangen, which have one reading each, so
+  the question is the one they always got; and one `stepID:` became `prompt: .conjugation(stepID:)`.
+  `theSeinCollectionsQuizNeverAsksAHabenReading` is the sign the phase warned of: it built a scope
+  whose verbs (fahren) disagreed with its collection (sein), which is the disagreement [S3](#s3)
+  removes, and it can no longer be built. It now runs `.collection(.sein)` over 30 seeds and checks
+  every question on a verb with a haben reading, at least 30 of them. With the draw's
+  `admitsReading` replaced by `{ _ in true }`, it failed 25 times; restored, it passes in 0.9
+  seconds. The count of tests is unchanged.
+- **[S1](#s1) stops short of one submit path.** The four paths differ less in grading than in what
+  an answer then does: a typed answer writes the practice record, the challenge, and the error
+  history; a recognition writes none; a choice holds either way and earns no second attempt; a
+  Speed Round never holds. **The next step** is a `QuizItem.grade(_:)` over a `QuizAnswer` (typed or
+  recognition) that returns right with its preferred spelling, a second attempt with its line, or
+  wrong with its correction, with `submitAnswer` and `submitRecognition` kept as the entry points so
+  that the tests stand, and then `submitSpeedRoundAnswer` folded in by a scope flag for holding.
+  It is best done after Phase 14's driver moves the tests that answer a choice with `submitAnswer`.
+- **The full run** passed with 1,176 tests in 115 suites, as at the start of the phase, in English (serial), with one known issue, the bridge
+  test's deliberate violation. SwiftLint: 0 violations. `check_docs.py`: 0 problems.
+- **On the devices.** Nothing a learner sees changed, so the check was of the moved fixtures alone:
+  on the iPhone, with `KONJUGIEREN_QUIZ_FIXTURE` set to `screenshot`, the Quiz tab's Start asked
+  machen, ich, Präsens Indikativ, the fixture's first question. The default was removed afterward.
+  The iPad was not opened, since no layout changed.
 
 ## Phase 13: The Hub and the Store
 

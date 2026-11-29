@@ -698,25 +698,7 @@ struct QuizView: View {
     guard sheetScope == nil, quiz.isInProgress || quiz.shouldShowResults else {
       return nil
     }
-    if quiz.scope.isVerbEssentials {
-      return L.VerbEssentials.title
-    }
-    if quiz.scope.isRecognition {
-      return L.Recognition.title
-    }
-    if quiz.scope.isSentences {
-      return L.Sentences.title
-    }
-    if quiz.scope.isSpeedRound {
-      return L.SpeedRound.title
-    }
-    if quiz.scope.isDaily {
-      return L.DailySession.title
-    }
-    if quiz.scope.isChallenge {
-      return L.DailyChallenge.title
-    }
-    return quiz.scope.recordSession?.title
+    return quiz.scope.sessionTitle
   }
 
   private var myVerbs: [Verb] {
@@ -1449,14 +1431,18 @@ private struct LastQuizResultRow: View {
     guard let days = PracticeRecord.daysBetween(result.date, and: .now) else {
       return nil
     }
+    // A clock set back would otherwise make the last quiz tomorrow's.
+    return Self.relativeDayFormatter.localizedString(from: DateComponents(day: -max(days, 0)))
+  }
+
+  private static let relativeDayFormatter: RelativeDateTimeFormatter = {
     let formatter = RelativeDateTimeFormatter()
     formatter.dateTimeStyle = .named
     formatter.unitsStyle = .full
     // The app's language, which can differ from the region's.
     formatter.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
-    // A clock set back would otherwise make the last quiz tomorrow's.
-    return formatter.localizedString(from: DateComponents(day: -max(days, 0)))
-  }
+    return formatter
+  }()
 }
 
 /// A row of the Quiz tab's hub: a button that starts a session while it has questions, and

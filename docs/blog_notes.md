@@ -13794,3 +13794,45 @@ The last fix was one English sentence. "{Bring} mir bitte ein Glas Wasser!" was 
 bring me a glass of water!", which is the answer but for its capital. It is now "Please get me a
 glass of water!", and a new test checks every sentence's English for a word that is its blank's
 answer. Of 736, that was the only one. The suite has 1,176 tests.
+
+## A scope that cannot be two things (2026-11-29)
+
+Phase 12 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) was the first phase meant to
+change nothing a learner sees. The review had found that most of its bugs shared a shape: a rule
+written for one quiz mode and reached by another. `Quiz.swift` had grown to 1,974 lines, with four
+submit paths, a 130-line chain of `if scope.isX` choosing each mode's draw, and a `QuizItem` that
+carried a recognition, a sentence, a choice, and a step id as four optionals, of which at most one
+ever applied. The phase's rule was strict: the suite's count and every expectation stay, and a test
+that must change is a sign that something moved.
+
+The scope came first. `QuizScope.Kind` already had one case per mode, and a comment saying each
+mode's state rode in its case. It did not. `.collection` carried no collection; that lived in a
+stored optional beside the kind. `continues` asked whether the question count was ten, which is
+how it meant "not a verb page", and `mixesVerbs` asked whether `verbs` was nil. Now the cases
+carry their state (`.collection(.sein)`, `.verbPage(gehen, readingIndex: 0)`, a practice set with
+its level), the scope stores only its kind, its source, and the verbs read from the kind once,
+and every other property is a switch over the kind. Swift's exhaustive switch does the rest: a new
+mode will not compile until each property says what it does. The draw is one such switch too.
+
+One test did move, and it was the most interesting thing in the phase.
+`theSeinCollectionsQuizNeverAsksAHabenReading` built a scope by hand whose verbs were fahren alone
+and whose collection was the sein verbs, so that every question had even odds of the haben
+reading if the draw ignored the collection. That was a clever way to make chance unable to pass
+the test, and it depended on exactly the disagreement this phase removes: a scope whose verbs and
+collection say different things. It can no longer be built. The new test runs the real sein
+collection over thirty seeds and counts only the questions on a verb that has a haben reading. It
+needs at least thirty of them, and against a mutation that drops the collection's filter it failed
+twenty-five times.
+
+The rest was moving. The fixtures and the VoiceOver announcements went to files of their own, and
+the fixtures now return nothing under unit tests, so a simulator's leftover default cannot change
+what a test draws. `QuizItem` takes one `Prompt`, and the old optionals survive as computed views of
+it, so no view had to learn the change. What a session has asked is a struct of four sets, so a
+sentence id can never be read as a practice item's key. `Quiz.swift` is now 1,006 lines.
+
+What did not happen is the review's largest suggestion, one submit path over one `grade(_:)`. The
+four paths differ less in how they grade than in what an answer then does: a typed answer writes
+the practice record, the challenge, and the error history; a recognition writes none; a choice
+holds whichever way it goes; a Speed Round never holds at all. Folding them into one function
+would trade four short paths for one long switch, and several tests still answer a choice through
+`submitAnswer`, which Phase 14 is to change first. The plan's note says where the next step starts.

@@ -177,7 +177,7 @@ struct AnswerSlipTests {
     #expect(quiz.shouldShowResults)
     #expect(quiz.correctCount == 2)
     #expect(quiz.secondAttemptCount == 1)
-    #expect(quiz.finalScore == 2 * Quiz.pointsPerCorrect + Quiz.pointsPerSecondAttempt)
+    #expect(quiz.score == 2 * Quiz.pointsPerCorrect + Quiz.pointsPerSecondAttempt)
   }
 
   @Test func quittingClearsTheSecondAttemptCount() throws {

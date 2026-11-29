@@ -156,15 +156,7 @@ extension QuizScope {
   /// Verb Essentials over an ablaut group, alone or mixed with the known groups. The draw reads
   /// the group and the record itself, so `verbs` is only the group's.
   static func ablautPractice(_ session: AblautPracticeSession) -> QuizScope {
-    QuizScope(
-      kind: .ablautPractice(session),
-      verbs: AblautPracticeGroup.group(session.exemplar)?.verbs ?? [],
-      readingIndex: nil,
-      questionCount: verbEssentialsVerbCount * PracticeItem.Stem.allCases.count,
-      source: session.source,
-      title: session.title,
-      collection: session.collection
-    )
+    QuizScope(kind: .ablautPractice(session), source: session.source)
   }
 }
 

@@ -10,7 +10,11 @@ The quiz tests users' knowledge of German verb conjugations with timed, scored g
 
 | File | Purpose |
 |------|---------|
-| `Quiz.swift` | `@Observable` class managing quiz state and logic; `QuizScope`, what a quiz asks about; `QuizItem`, one question and its grading |
+| `Quiz.swift` | `@Observable` class managing quiz state and logic, and each mode's draw in one exhaustive switch over `QuizScope.Kind` |
+| `QuizScope.swift` | What a quiz asks about: its `Kind`, one case per mode carrying the mode's state, which every other property of the scope asks |
+| `QuizItem.swift` | One question and its grading, its `Prompt` (a conjugation, a sentence, a recognition, or a choice), and `QuizCorrection` |
+| `QuizAnnouncements.swift` | What VoiceOver says as a quiz moves |
+| `QuizFixtures.swift` | DEBUG fixtures chosen by `KONJUGIEREN_QUIZ_FIXTURE`, never read under unit tests |
 | `AnswerDifference.swift` | Where a wrong answer differs from the right one, letter by letter, for the held correction |
 | `AnswerSlip.swift` | Whether a wrong answer is a slip that earns one more attempt |
 | `AnswerDiagnosis.swift` | Why a wrong answer is wrong, when the conjugator can say so for certain, and the one line that says it |
@@ -1149,7 +1153,6 @@ twelve-second drag on the simulator (2026-11-29). Leaving the app (`QuizView`'s 
   when its first round's results appear: `firstRoundScore`, the first ten questions' points
   without their re-asks, so every ranked score has a ceiling of 100 (Josh, 2026-11-13). Ten
   More's points are never posted. The score goes to the leaderboard of the level the quiz started at (`QuizLevel.leaderboardID`)
-- `quiz.finalScore` equals `score`
 
 ### Key Properties
 
@@ -1163,7 +1166,6 @@ twelve-second drag on the simulator (2026-11-29). Leaving the app (`QuizView`'s 
 | `level` | `QuizLevel` | The level the quiz was started at |
 | `score` | `Int` | Points so far, summed from the items |
 | `firstRoundScore` | `Int` | The first round's points without re-asks: what a ranked session posts |
-| `finalScore` | `Int` | The score submitted and shown in the results; equal to `score` |
 | `elapsedSeconds` | `Int` | Time elapsed |
 | `correctCount` | `Int` | Number right on the first attempt |
 | `secondAttemptCount` | `Int` | Number right on the second attempt |

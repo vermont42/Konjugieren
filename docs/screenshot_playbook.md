@@ -564,7 +564,7 @@ The driver depends on these app-side touchpoints. Renaming any one silently brea
 | Touchpoint | Driver depends on | Source file |
 |---|---|---|
 | `Info.stableKey` field | `info_row_<stableKey>` identifier (specifically `info_row_praesens_indikativ`) | `Konjugieren/Models/Info.swift` |
-| `Quiz.generateScreenshotFixture()` + `exportFixtureAnswers()` | DEBUG-gated 30-pair fixture; JSON written to `Documents/screenshot_fixture_answers.json` when launched with `-KONJUGIEREN_QUIZ_FIXTURE screenshot` | `Konjugieren/Models/Quiz.swift` |
+| `Quiz.generateScreenshotFixture()` + `exportFixtureAnswers()` | DEBUG-gated 30-pair fixture; JSON written to `Documents/screenshot_fixture_answers.json` when launched with `-KONJUGIEREN_QUIZ_FIXTURE screenshot` | `Konjugieren/Models/QuizFixtures.swift` |
 | `verb_browse_anchor` identifier | `wait_for_render` polls for it after every launch | `Konjugieren/Views/VerbBrowseView.swift` |
 | `verb_row_<infinitiv>` identifiers | `tap_id_first verb_row_werden` for screen 2 | same file |
 | `family_row_<rawValue>` identifiers | `tap_id_first family_row_strong` for screen 4 | `Konjugieren/Views/FamilyBrowseView.swift` |

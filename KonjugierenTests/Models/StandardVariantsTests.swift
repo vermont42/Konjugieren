@@ -127,7 +127,7 @@ struct StandardVariantsTests {
 
   @Test func d1DigraphSpellingShowsTheVariant() throws {
     let verb = try #require(Verb.verbs["stehen"])
-    let item = Quiz().makeQuizItem(verb: verb, conjugationgroup: .präteritumKonjunktivII(.firstSingular))
+    let item = Quiz().makeQuizItem(verb: verb, conjugationgroup: .präteritumKonjunktivII(.firstSingular), readingIndex: 0)
     #expect(item.preferredSpelling(of: "stuende") == "stünde")
     #expect(item.preferredSpelling(of: "staende") == item.correctAnswer)
   }

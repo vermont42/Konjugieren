@@ -134,18 +134,30 @@ enum DailyChallenge {
     return WidgetConstants.gregorianCalendar.date(byAdding: .hour, value: 12, to: start)
   }
 
+  /// Built once and set to the time zone of each call, so that a learner who travels gets the
+  /// day where they are, as a formatter built on each call did.
   private static var dayFormatter: DateFormatter {
+    let timeZone = TimeZone.current
+    if localDayFormatter.timeZone != timeZone {
+      localDayFormatter.timeZone = timeZone
+    }
+    return localDayFormatter
+  }
+
+  private static let localDayFormatter = makeDayFormatter()
+
+  // Kiribati's Line Islands, UTC+14, begin each day first.
+  private static let earliestTimeZoneDayFormatter: DateFormatter = {
+    let formatter = makeDayFormatter()
+    formatter.timeZone = TimeZone(secondsFromGMT: 14 * 3_600)
+    return formatter
+  }()
+
+  private static func makeDayFormatter() -> DateFormatter {
     let formatter = DateFormatter()
     formatter.calendar = WidgetConstants.gregorianCalendar
     formatter.locale = Locale(identifier: "en_US_POSIX")
     formatter.dateFormat = "yyyy-MM-dd"
-    return formatter
-  }
-
-  // Kiribati's Line Islands, UTC+14, begin each day first.
-  private static var earliestTimeZoneDayFormatter: DateFormatter {
-    let formatter = dayFormatter
-    formatter.timeZone = TimeZone(secondsFromGMT: 14 * 3_600)
     return formatter
   }
 
@@ -315,7 +327,7 @@ extension QuizScope {
   /// a friend's link must ask the friend's questions. Never ranked, never continued, and never
   /// re-asked, so that the results show what the shared text says.
   static func challenge(_ key: DailyChallenge.Key, source: AnalyticsSource = .challenge) -> QuizScope {
-    QuizScope(kind: .challenge(key), verbs: nil, readingIndex: nil, questionCount: DailyChallenge.questionCount, source: source, title: nil, level: key.level)
+    QuizScope(kind: .challenge(key), source: source)
   }
 }
 

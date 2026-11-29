@@ -111,24 +111,24 @@ extension QuizTests {
       #expect(!PracticeSet(custom: sein, level: .beginner).scope(source: .sharedLink).admits(haben))
     }
 
-    // fahren alone, so that each question has even odds of its haben reading if the draw
-    // ignores the collection: 1 in 2^100 of passing by chance.
+    // A collection's scope asks the collection's own verbs, so the draw is over all of them, and
+    // only the questions on a verb with a haben reading could go wrong. Each could take its haben
+    // reading were the collection ignored, and enough are asked that chance cannot pass the test.
     @Test func theSeinCollectionsQuizNeverAsksAHabenReading() throws {
-      let fahren = try #require(Verb.verbs["fahren"])
-      let scope = QuizScope(kind: .collection, verbs: [fahren], readingIndex: nil, questionCount: Quiz.questionCount, source: .list, collection: .sein)
       Current.settings.quizLevel = .intermediate
-      var asked = 0
-      for seed in UInt64(1)...10 {
+      var atRisk = 0
+      for seed in UInt64(1)...30 {
         let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed))
-        quiz.start(scope: scope)
-        for question in quiz.questions {
-          let reading = try #require(fahren.reading(at: question.readingIndex))
-          #expect(reading.auxiliary == .sein, "seed \(seed): \(question.conjugationgroup)")
-          asked += 1
+        quiz.start(scope: .collection(.sein))
+        #expect(quiz.questions.count == Quiz.questionCount, "seed \(seed)")
+        for question in quiz.questions where question.verb.readings.contains(where: { $0.auxiliary == .haben }) {
+          let reading = try #require(question.verb.reading(at: question.readingIndex))
+          #expect(reading.auxiliary == .sein, "seed \(seed): \(question.verb.infinitiv) \(question.conjugationgroup)")
+          atRisk += 1
         }
         quiz.quit()
       }
-      #expect(asked == 10 * Quiz.questionCount)
+      #expect(atRisk >= 30)
     }
   }
 }

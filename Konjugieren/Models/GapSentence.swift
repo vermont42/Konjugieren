@@ -4,7 +4,7 @@ import Foundation
 
 extension QuizScope {
   static func sentences() -> QuizScope {
-    QuizScope(kind: .sentences, verbs: nil, readingIndex: nil, questionCount: Quiz.questionCount, source: .sentences)
+    QuizScope(kind: .sentences, source: .sentences)
   }
 }
 

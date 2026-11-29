@@ -41,7 +41,7 @@ struct ResultsView: View {
             .font(.system(size: 48, weight: .bold, design: .rounded))
             .foregroundStyle(scoreColor)
             .contentTransition(.numericText())
-            .accessibilityLabel(Text(verbatim: quiz.scope.isSpeedRound ? "\(quiz.correctCount)" : "\(L.Quiz.score) \(quiz.finalScore)"))
+            .accessibilityLabel(Text(verbatim: quiz.scope.isSpeedRound ? "\(quiz.correctCount)" : "\(L.Quiz.score) \(quiz.score)"))
             .accessibilityIdentifier("results_score")
 
           if quiz.scope.isSpeedRound {
@@ -167,7 +167,7 @@ struct ResultsView: View {
     }
     .onAppear {
       withAnimation(.easeOut(duration: 0.6)) {
-        displayedScore = quiz.scope.isSpeedRound ? quiz.correctCount : quiz.finalScore
+        displayedScore = quiz.scope.isSpeedRound ? quiz.correctCount : quiz.score
       }
     }
   }

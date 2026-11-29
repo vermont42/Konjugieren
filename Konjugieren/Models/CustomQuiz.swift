@@ -207,7 +207,7 @@ extension QuizScope {
       pool: pool(level: level),
       verbs: verbs ?? Quiz.defaultVerbs(for: level),
       readingIndex: readingIndex,
-      distinctCells: !continues,
+      distinctCells: asksDistinctCells,
       excluding: asked,
       admitsReading: { admits($0) }
     )
@@ -221,13 +221,6 @@ extension QuizScope {
 
   /// A custom quiz from the Quiz tab: ten questions, then Ten More, never ranked.
   static func custom(_ custom: CustomQuiz, myVerbs: [Verb]) -> QuizScope {
-    QuizScope(
-      kind: .custom(custom),
-      verbs: custom.verbSet?.verbs(myVerbs: myVerbs),
-      readingIndex: nil,
-      questionCount: Quiz.questionCount,
-      source: .custom,
-      collection: custom.verbSet?.collection
-    )
+    QuizScope(kind: .custom(custom, myVerbs: myVerbs), source: .custom)
   }
 }

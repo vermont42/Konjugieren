@@ -220,14 +220,6 @@ struct VerbCollectionProgress: Equatable {
 
 extension QuizScope {
   static func collection(_ collection: VerbCollection) -> QuizScope {
-    QuizScope(
-      kind: .collection,
-      verbs: collection.verbs(),
-      readingIndex: nil,
-      questionCount: Quiz.questionCount,
-      source: .list,
-      title: collection.title,
-      collection: collection
-    )
+    QuizScope(kind: .collection(collection), source: .list)
   }
 }

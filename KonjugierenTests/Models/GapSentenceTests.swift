@@ -195,7 +195,7 @@ struct GapSentenceTests {
 
   @Test func theOneLineQuizTakesEitherOrder() throws {
     let verb = try #require(Verb.verbs["anfangen"])
-    let item = Quiz().makeQuizItem(verb: verb, conjugationgroup: .präsensIndikativ(.thirdSingular))
+    let item = Quiz().makeQuizItem(verb: verb, conjugationgroup: .präsensIndikativ(.thirdSingular), readingIndex: 0)
     #expect(item.accepts("fängt an"))
     #expect(item.accepts("anfängt"))
     #expect(item.sentence == nil)

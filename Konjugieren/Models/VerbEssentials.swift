@@ -14,13 +14,7 @@ extension QuizScope {
   /// Nil asks the strong and mixed verbs of the learner's band. An ablaut group's practice is
   /// `ablautPractice(_:)`, which chooses the readings too.
   static func verbEssentials(_ verbs: [Verb]? = nil) -> QuizScope {
-    QuizScope(
-      kind: .verbEssentials,
-      verbs: verbs,
-      readingIndex: nil,
-      questionCount: verbEssentialsVerbCount * PracticeItem.Stem.allCases.count,
-      source: .verbEssentials
-    )
+    QuizScope(kind: .verbEssentials(verbs), source: .verbEssentials)
   }
 }
 

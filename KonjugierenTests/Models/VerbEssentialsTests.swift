@@ -117,7 +117,7 @@ struct VerbEssentialsTests {
     var questions = verbs.flatMap { verb in
       let stepID = UUID()
       return QuizDraw.verbEssentialsStep(verb: verb, readingIndex: 0).map {
-        quiz.makeQuizItem(verb: verb, conjugationgroup: $0.conjugationgroup, readingIndex: 0, stepID: stepID)
+        quiz.makeQuizItem(verb: verb, conjugationgroup: $0.conjugationgroup, readingIndex: 0, prompt: .conjugation(stepID: stepID))
       }
     }
 

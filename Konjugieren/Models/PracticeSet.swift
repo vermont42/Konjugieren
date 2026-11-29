@@ -109,16 +109,7 @@ struct PracticeSet: Equatable {
 
   /// What a quiz over this set asks: the custom quiz's rules, at the set's level.
   func scope(source: AnalyticsSource) -> QuizScope {
-    QuizScope(
-      kind: .practiceSet(custom),
-      verbs: custom.verbSet?.verbs(myVerbs: []),
-      readingIndex: nil,
-      questionCount: Quiz.questionCount,
-      source: source,
-      title: L.PracticeSet.title,
-      collection: custom.verbSet?.collection,
-      level: level
-    )
+    QuizScope(kind: .practiceSet(custom, level: level), source: source)
   }
 
   /// The tables on one line and the verbs on the next, for the share text and the QR code's

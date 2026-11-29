@@ -31,7 +31,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 5 | Done | 2026-11-28 | `f7179a4`, `5e91b6b` (the impersonal marks) | L1 | D1. Josh ruled on the list the same day ([`pedagogy_phase5_impersonal_audit.md`](pedagogy_phase5_impersonal_audit.md)) |
 | 6 | Done | 2026-11-28 | `27e4343` | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
 | 7 | Done | 2026-11-29 | `05b24be` | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
-| 8 | Awaiting Josh | 2026-11-29 | | L15, L17, C1, C2, C3 | D13 |
+| 8 | Done | 2026-11-29 | `ef881d8` | L15, L17, C1, C2, C3 | D13 |
 | 9 | Not started | | | P1, P2, P3, P4, P8, P10 | D14 |
 | 10 | Not started | | | P5, P6, P7, G1, G2, G3 | None; Josh reads the staged text |
 | 11 | Not started | | | C4, C5, C8, C9, L18 | D15 |

@@ -37,16 +37,16 @@ struct PracticeRecordTests {
   @Test func anAnswerClimbsWhenDueAndStartsOverWhenWrong() {
     var record = PracticeRecord()
 
-    record.recordAnswer(präsensDu, isCorrect: true, at: date(1), calendar: calendar)
+    record.recordAnswer(präsensDu, answer: .right, at: date(1), calendar: calendar)
     #expect(record.entry(for: präsensDu)?.schedule == ReviewSchedule(box: 1, due: startOf(4)))
 
-    record.recordAnswer(präsensDu, isCorrect: true, at: date(2), calendar: calendar)
+    record.recordAnswer(präsensDu, answer: .right, at: date(2), calendar: calendar)
     #expect(record.entry(for: präsensDu)?.schedule == ReviewSchedule(box: 1, due: startOf(4)))
 
-    record.recordAnswer(präsensDu, isCorrect: true, at: date(4), calendar: calendar)
+    record.recordAnswer(präsensDu, answer: .right, at: date(4), calendar: calendar)
     #expect(record.entry(for: präsensDu)?.schedule == ReviewSchedule(box: 2, due: startOf(11)))
 
-    record.recordAnswer(präsensDu, isCorrect: false, at: date(5), calendar: calendar)
+    record.recordAnswer(präsensDu, answer: .wrong, at: date(5), calendar: calendar)
     #expect(record.entry(for: präsensDu)?.schedule == ReviewSchedule(box: 0, due: startOf(6)))
     #expect(record.entry(for: präsensDu)?.lastAnswerWasRight == false)
     #expect(record.entry(for: präsensDu)?.lastAnswered == date(5))
@@ -54,10 +54,10 @@ struct PracticeRecordTests {
 
   @Test func dueItemsComeLongestOverdueFirst() {
     var record = PracticeRecord()
-    record.recordAnswer(präsensDu, isCorrect: false, at: date(3), calendar: calendar)
-    record.recordAnswer(perfektpartizip, isCorrect: false, at: date(1), calendar: calendar)
+    record.recordAnswer(präsensDu, answer: .wrong, at: date(3), calendar: calendar)
+    record.recordAnswer(perfektpartizip, answer: .wrong, at: date(1), calendar: calendar)
     record.recordLookup(keys("singen"), at: date(2), calendar: calendar)
-    record.recordAnswer(.pattern(tableKey: "imperativ", person: "sp"), isCorrect: true, at: date(9), calendar: calendar)
+    record.recordAnswer(.pattern(tableKey: "imperativ", person: "sp"), answer: .right, at: date(9), calendar: calendar)
 
     #expect(record.dueItems(at: date(9)) == [perfektpartizip] + keys("singen").sorted { $0.key < $1.key } + [präsensDu])
     #expect(record.dueItems(at: date(1)).isEmpty)
@@ -66,8 +66,8 @@ struct PracticeRecordTests {
   @Test func aLookupSendsKeyConjugationsBackToTheFirstBox() {
     var record = PracticeRecord()
     let präteritum = PracticeItem.keyConjugation(infinitiv: "singen", readingIndex: 0, stem: .präteritum)
-    record.recordAnswer(präteritum, isCorrect: true, at: date(1), calendar: calendar)
-    record.recordAnswer(präteritum, isCorrect: true, at: date(4), calendar: calendar)
+    record.recordAnswer(präteritum, answer: .right, at: date(1), calendar: calendar)
+    record.recordAnswer(präteritum, answer: .right, at: date(4), calendar: calendar)
 
     record.recordLookup(keys("singen"), at: date(6), calendar: calendar)
 
@@ -93,8 +93,8 @@ struct PracticeRecordTests {
     var record = PracticeRecord()
     let präsens = keys("singen")[0]
     let präteritum = keys("singen")[1]
-    record.recordAnswer(präsens, isCorrect: false, at: date(1), calendar: calendar)
-    record.recordAnswer(präteritum, isCorrect: true, at: date(1), calendar: calendar)
+    record.recordAnswer(präsens, answer: .wrong, at: date(1), calendar: calendar)
+    record.recordAnswer(präteritum, answer: .right, at: date(1), calendar: calendar)
 
     record.recordReview([präsens, präteritum], at: date(2), calendar: calendar)
     #expect(record.entry(for: präsens)?.schedule == ReviewSchedule(box: 1, due: startOf(5)))
@@ -107,7 +107,7 @@ struct PracticeRecordTests {
 
   @Test func theRecordSurvivesTheJSONRoundTrip() throws {
     var record = PracticeRecord()
-    record.recordAnswer(präsensDu, isCorrect: false, at: date(1), calendar: calendar)
+    record.recordAnswer(präsensDu, answer: .wrong, at: date(1), calendar: calendar)
     record.recordLookup(keys("singen"), at: date(2), calendar: calendar)
 
     let json = try #require(record.json)
@@ -123,7 +123,7 @@ struct PracticeRecordTests {
     let getterSetter = GetterSetterFake()
     let practice = store(getterSetter)
     let machen = try #require(Verb.verbs["machen"])
-    practice.recordAnswer(verb: machen, conjugationgroup: .präteritumIndikativ(.secondSingular), readingIndex: 0, isCorrect: false, at: date(1))
+    practice.recordAnswer(verb: machen, conjugationgroup: .präteritumIndikativ(.secondSingular), readingIndex: 0, answer: .wrong, at: date(1))
 
     let relaunched = store(getterSetter)
     let entry = relaunched.record.entry(for: .pattern(tableKey: "praeteritum_indikativ", person: "ss"))
@@ -142,7 +142,7 @@ struct PracticeRecordTests {
     let practice = store()
     let singen = try #require(Verb.verbs["singen"])
     let machen = try #require(Verb.verbs["machen"])
-    practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.firstSingular), readingIndex: 0, isCorrect: false, at: date(1))
+    practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.firstSingular), readingIndex: 0, answer: .wrong, at: date(1))
     practice.recordLookup(singen, source: .search, at: date(2))
 
     let offer = try #require(practice.cardOffer(at: date(5)))
@@ -151,7 +151,7 @@ struct PracticeRecordTests {
     #expect(offer.daysSinceActivity == 3)
     #expect(offer.wasLookedUp)
 
-    practice.recordAnswer(verb: singen, conjugationgroup: .perfektIndikativ(.firstSingular), readingIndex: 0, isCorrect: false, at: date(6))
+    practice.recordAnswer(verb: singen, conjugationgroup: .perfektIndikativ(.firstSingular), readingIndex: 0, answer: .wrong, at: date(6))
     let practiced = try #require(practice.cardOffer(at: date(8)))
     #expect(practiced.daysSinceActivity == 2)
     #expect(!practiced.wasLookedUp)
@@ -179,7 +179,7 @@ struct PracticeRecordTests {
 
   @Test func aWeakPatternIsDueButNeverOnTheCard() throws {
     let practice = store()
-    practice.recordAnswer(verb: try #require(Verb.verbs["machen"]), conjugationgroup: .perfektpartizip, readingIndex: 0, isCorrect: false, at: date(1))
+    practice.recordAnswer(verb: try #require(Verb.verbs["machen"]), conjugationgroup: .perfektpartizip, readingIndex: 0, answer: .wrong, at: date(1))
 
     #expect(practice.dueItems(at: date(5)) == [perfektpartizip])
     #expect(practice.cardOffer(at: date(5)) == nil)

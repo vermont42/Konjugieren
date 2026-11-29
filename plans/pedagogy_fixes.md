@@ -26,7 +26,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 |---:|---|---|---|---|---|
 | 1 | Done | 2026-11-28 | `a46579b` | L4 (but its ending rules), L20, L21, S4 | None |
 | 2 | Done | 2026-11-28 | `a46579b`, `8efe47a` (the doublets) | L8, L4 (the ending rules) | D4, D8. The Duden list ([`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md)) and the three lines were settled by the session at Josh's request |
-| 3 | Not started | | | L2, L3, L5, C6 | D2, D3, D5 |
+| 3 | Awaiting Josh | 2026-11-28 | | L2, L3, L5, C6 | D2, D3, D5 |
 | 4 | Not started | | | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro) | D6, D7 |
 | 5 | Not started | | | L1 | D1. Josh still reviews the list of verbs |
 | 6 | Not started | | | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
@@ -200,6 +200,10 @@ because that quiz was quit, and `aMistakeLeavesOnceAnsweredRight` involves no re
 **Fix.** Tell `recordAnswer` what kind of answer it is. A right re-ask, and a right second
 attempt ([L3](#l3)), leave `lastAnswerWasRight` alone. See [D2](#d2).
 
+**Fixed on `main` (2026-11-28, Phase 3)**, as suggested: `PracticeRecord.Answer`, read from
+`QuizItem.practiceAnswer`. A right re-ask moves neither the box nor the list, even when the quiz
+has crossed midnight and the item is due.
+
 <a id="l3"></a>
 ### L3. A diagnosed error, once repaired, counts as right in the record (Run, High)
 
@@ -218,6 +222,10 @@ after "the auxiliary is sein, not haben", takes the same path, and that line sta
 
 **Fix.** Record a repaired diagnosis as something other than right. See [D3](#d3). Correct the
 comment on `recordPractice` either way.
+
+**Fixed on `main` (2026-11-28, Phase 3)**, as [D3](#d3) (a): `.repairedDiagnosis` starts the item
+over and puts it on My Mistakes, with the half points kept. `QuizErrorHistory` still records only
+a wrong final answer.
 
 <a id="l4"></a>
 ### L4. The slip rule calls grammatical errors typing slips (Run, High)
@@ -282,6 +290,11 @@ reason.
 
 **Fix.** See [D5](#d5). The option I would choose: a cell that does not show what the key
 conjugation shows can demote the item but not promote it.
+
+**Fixed on `main` (2026-11-28, Phase 3)**, as [D5](#d5) (a), through a new `PracticeExercise`
+beside `PracticeItem.exercised`, which still returns the item alone. A Präsens cell raises when
+its finite verb has the conjugator's capitals, or when the key conjugation has none; a Perfekt
+cell raises when its table is compound.
 
 <a id="l6"></a>
 ### L6. Revealing the review card twice masters a verb never typed (Run, Medium)
@@ -650,6 +663,10 @@ two if its run crossed midnight.
 
 **Fix.** Pass `now()` to every one of those calls. The fixes for [L2](#l2), [L3](#l3), and
 [L5](#l5) need this to be tested honestly, so it belongs to their phase.
+
+**Fixed on `main` (2026-11-28, Phase 3)**, as suggested, the quit's duration and the last result's
+date included. `PracticeStore.recordAnswer` lost its `.now` default, so no caller can forget a
+date.
 
 <a id="c7"></a>
 ### C7. Smaller holes in the daily challenge (Reviewer; the first two Read, Low)
@@ -1659,6 +1676,60 @@ wrong "wir fahren" sends fährt back; a miss on day 0 is due in day 1's daily se
 `aShortReviewAsksWhatIsDueAndDoesNotContinue` no longer depends on the hour of the run.
 
 **How it differed:**
+
+- **The answer's kind.** `PracticeRecord.Answer` has five cases: `.right`, `.wrong`,
+  `.repairedSlip`, `.repairedDiagnosis`, and `.rightReask`. `QuizItem.practiceAnswer` reads it from
+  the question's state, a re-ask first, so a re-ask's repaired second attempt counts as the re-ask.
+  `recordAnswer(_:answer:at:canRaise:calendar:)` replaces `recordAnswer(_:isCorrect:…)`, and the 64
+  test calls were converted mechanically (`isCorrect: true` to `answer: .right`). No existing test
+  depended on the old rules: the suite passed unchanged before the new tests were added.
+- **D5's rule lives in a new `PracticeExercise`**, not in `exercised(by:of:readingIndex:)`'s return
+  value. `exercised` is called for keys alone (Ten More's exclusions, the Speed Round's previous
+  item, 17 test sites), and none of those needs a conjugation computed. `PracticeStore.recordAnswer`
+  is the one caller of `PracticeExercise`, so the rule cannot be left out of a recording.
+- **The Präsens rule reads capitals on the cell's first word**, since an Imperativ's Sie is a
+  capital too. A probe over 20 verbs confirmed it: fahren raises on fährst and fährt only, geben's
+  gib raises, kommen, gehen, bleiben, bringen, and tun raise on every Präsens cell, the modals only
+  on their singular, and sein on every cell but the plural Imperativ and seiend. **One oddity for
+  Josh:** the conjugator writes werden's ihr werdet as werdEt, so it raises wird. The rule as
+  written says so; a special case was not added.
+- **A cell that cannot raise, on an item not yet in the record,** enters it in the first box due
+  tomorrow, as a lookup does, rather than due at once, which `ReviewSchedule.new` would have left.
+  A right re-ask on an absent item does the same, though a re-ask always follows a recorded miss.
+- **C6 reached two more reads than the list:** the quit's `duration` and `LastQuizResult`'s date.
+  `startDate` is now set from `now()` in `init`. `PracticeStore.recordAnswer` has no default date.
+- **The My Mistakes empty line was untrue** after D2, since a right re-ask no longer clears a miss.
+  It now reads "A question you miss in a quiz waits here until you answer it right at the first try
+  in another round." / "… bis du sie in einer anderen Runde beim ersten Versuch richtig
+  beantwortest." A right first answer on the same item later in the same round also clears it,
+  which "another round" understates. **Josh may reword it.**
+- **`QuizErrorHistory` is unchanged**, as the phase said: a repaired diagnosis does not reach it,
+  so the Tutor does not see gehte when the learner then wrote ging.
+- **Tests.** `PracticeAnswerTests` (13) pins each row of the table, the raise rule over 21 cells,
+  and mastery: wir fahren twice, wir fahren then the Imperativ fahrt, and a bare geblieben twice
+  do not master; er fährt and ist geblieben twice do; a wrong wir fahren sends a mastered fährt
+  back. Nested in `QuizTests`, `AnswerRecordTests` (4) drives real Review and My Mistakes sessions
+  on injected days: a miss and its right re-ask, as the round's first question and its last,
+  leaving the item on My Mistakes until a later session answers it right; gehte then ging (5
+  points, box 0, on the list); a slip's repair (bliep for blieb) raising a due item and keeping
+  its miss; and a miss on day 0 due on day 1 and asked by day 1's daily session.
+  `aShortReviewAsksWhatIsDueAndDoesNotContinue` now runs on a fixed day. Against the old logic,
+  emulated behind the new API (any answer but `.wrong` counted right, `canRaise` ignored, the
+  record written on the wall clock), 11 of the 17 new tests and the short Review failed. The six
+  that passed guard unchanged behavior: a right first answer, a wrong one, a slip's repair on an
+  item not missed, a wrong answer on a non-raising cell, a wrong wir fahren sending fährt back, and
+  the raise table, which has no old equivalent. The full run passed with 1,089 tests in 110 suites, in English. SwiftLint: 0
+  violations. `check_docs.py`: 0 problems, with README's count raised to 1,089 and its "seventy
+  files" and "14,000+ lines" corrected to seventy-two and 16,000+.
+- **Devices.** Konjugieren iPhone 17, freshly reinstalled, English, `KONJUGIEREN_QUIZ_FIXTURE
+  diagnoses`: xyz for hängen's ich hing, two right, "habe gegangen" drew "With gehen, the auxiliary
+  is sein, not haben. Try once more." and "bin gegangen" earned half points, then the re-ask's hing
+  was right; on quitting, My Mistakes said "2 questions you last missed" (the old code would have
+  said none). Without the fixture, My Mistakes asked er hing and er ist gegangen, both answered
+  right, and the row showed the new empty line, in English and then in German, where it wraps in
+  four lines. Konjugieren iPad Pro 11, English: the hub's My Mistakes row renders (it holds two
+  misses from earlier phases' checks). The fixture and `AppleLanguages` were deleted, and the iPad
+  was shut down.
 
 ## Phase 4: Lookups and the Review Card
 

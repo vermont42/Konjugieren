@@ -14,8 +14,8 @@ struct AchievementTests {
   private func master(_ items: [PracticeItem], in record: inout PracticeRecord) {
     let later = now.addingTimeInterval(4 * 86_400)
     for item in items {
-      record.recordAnswer(item, isCorrect: true, at: now, calendar: calendar)
-      record.recordAnswer(item, isCorrect: true, at: later, calendar: calendar)
+      record.recordAnswer(item, answer: .right, at: now, calendar: calendar)
+      record.recordAnswer(item, answer: .right, at: later, calendar: calendar)
     }
   }
 
@@ -103,7 +103,7 @@ struct AchievementTests {
   @Test func learningCountsForNothing() {
     var record = PracticeRecord()
     for item in patterns(at: .beginner) {
-      record.recordAnswer(item, isCorrect: true, at: now, calendar: calendar)
+      record.recordAnswer(item, answer: .right, at: now, calendar: calendar)
     }
 
     #expect(Achievement.progress(in: record)[.patternsBeginner]?.mastered == 0)
@@ -222,11 +222,11 @@ extension QuizTests {
       let machen = try #require(Verb.verbs["machen"])
       let cells = Mastery.patternTables(at: .beginner).flatMap(\.cells)
       for cell in cells.dropLast() {
-        practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, isCorrect: true, at: daysAgo(8))
-        practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, isCorrect: true, at: daysAgo(4))
+        practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, answer: .right, at: daysAgo(8))
+        practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, answer: .right, at: daysAgo(4))
       }
       let last = try #require(cells.last)
-      practice.recordAnswer(verb: machen, conjugationgroup: last, readingIndex: 0, isCorrect: true, at: daysAgo(4))
+      practice.recordAnswer(verb: machen, conjugationgroup: last, readingIndex: 0, answer: .right, at: daysAgo(4))
       #expect(Achievement.progress(in: practice.record)[.patternsBeginner]?.mastered == 8)
 
       let before = spy.achievementReports.count

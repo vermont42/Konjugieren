@@ -96,7 +96,7 @@ extension QuizTests {
       let practice = freshPractice()
       defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let verb = try strongBandVerb()
-      practice.recordAnswer(verb: verb, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, isCorrect: false, at: tenDaysAgo)
+      practice.recordAnswer(verb: verb, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, answer: .wrong, at: tenDaysAgo)
       Current.settings.quizLevel = .elementary
 
       for seed in UInt64(1)...5 {
@@ -114,7 +114,7 @@ extension QuizTests {
       let cells: [Conjugationgroup] = [.präsensIndikativ(.firstSingular), .präsensIndikativ(.secondSingular), .präsensIndikativ(.firstPlural), .perfektIndikativ(.firstSingular), .perfektIndikativ(.secondPlural)]
       let machen = try #require(Verb.verbs["machen"])
       for cell in cells {
-        practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, isCorrect: false, at: tenDaysAgo)
+        practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, answer: .wrong, at: tenDaysAgo)
       }
       Current.settings.quizLevel = .elementary
       let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: 9))
@@ -132,7 +132,7 @@ extension QuizTests {
       let practice = freshPractice()
       defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let verb = try strongBandVerb()
-      practice.recordAnswer(verb: verb, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, isCorrect: false, at: tenDaysAgo)
+      practice.recordAnswer(verb: verb, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, answer: .wrong, at: tenDaysAgo)
       let machen = try #require(Verb.verbs["machen"])
 
       for scope in [QuizScope.myVerbs([machen]), .verbPage(machen, readingIndex: 0)] {

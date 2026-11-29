@@ -13285,3 +13285,47 @@ among them. hauen keeps its old exception, because abhauen ("scram") never takes
 One expectation passed before the change: aufsaugen already accepted "saugte auf", because the
 corpus has that verb as weak while saugen itself was strong only. That is the same split Duden
 describes, approached from the other side. The full suite passed with 1,072 tests.
+
+## What an Answer Does to the Record (2026-11-28)
+
+Phase 3 of the pedagogy fixes took on a quiet lie in the practice record. Every final answer
+reached it as one bit, right or wrong, so the record could not tell "ging, typed cold" from
+"ging, typed after the app said gehen is strong". Three of Josh's rulings of 2026-11-27 needed
+more than a bit. A right re-ask, one tap after the correction showed the answer, should not take
+a miss off My Mistakes (D2). A repaired diagnosis should count as wrong for the schedule while
+keeping its half points (D3). And wir fahren, which shows nothing of fährt's umlaut, should not
+be able to master fährt (D5).
+
+So the record now learns how an answer was reached. `PracticeRecord.Answer` has five cases, and
+the quiz reads the right one from the question's own state: a re-ask first, then whether a first
+attempt was wrong and whether a diagnosis named it. The table in the plan mapped onto a single
+`switch` almost line for line, which is usually a sign that the decision was already made well.
+
+D5 was the interesting part. The plan asked for a rule "from the conjugator, not from a list of
+persons", and the conjugator already keeps exactly the needed fact. It writes the letters a strong
+verb changes in capitals: fÄhrt, gIb, kAnn, BIN. A Präsens cell may raise the key conjugation
+when its finite verb carries a capital, or when the key conjugation carries none, as kommt does.
+A probe over twenty verbs read like a grammar lesson. fahren raises only on fährst and fährt. The
+modals raise only on their singular. sein raises nearly everywhere, since nearly all of it is
+irregular. The Perfekt needed no capitals at all: a cell raises ist geblieben when its table is
+compound, which leaves the bare participle out. The one surprise was werden, whose ihr werdet the
+conjugator writes werdEt, so it counts. That went to Josh rather than into a special case.
+
+The clock came along because the tests needed it. `Quiz` took an injected `now` but used it only
+for the streak, so a test could not ask whether a miss on day 0 is due on day 1. Now every read
+and write of the record goes through it. Pinning the tests to a June date, months from the run's,
+showed what the old wiring did: the old code dated a June miss to the end of November.
+
+Proving the tests mattered took a small trick. They are written against the new API, so they
+cannot compile against the old code. Instead, the old behavior was emulated behind the new API,
+counting every answer but a wrong one as right and writing the record on the wall clock. Eleven
+of the seventeen new tests failed, as did the short-Review test that used to depend on the hour.
+One test failed for the wrong reason: "ginf" was meant as a slip for ging, but the conjugator
+writes gING, so every letter after the g is marked, and no edit there is a slip. bliep for blIEb
+replaced it.
+
+A string had to change too. My Mistakes' empty state promised that a miss waits "until you answer
+it right", and a right re-ask now answers it right without clearing it. The new line says "at the
+first try in another round". On the simulator, a fixture round with one miss, its right re-ask,
+and one repaired diagnosis left My Mistakes holding two questions where the old code would have
+held none. The full suite passed with 1,089 tests.

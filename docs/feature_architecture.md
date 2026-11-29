@@ -479,13 +479,27 @@ the position and the step for every re-ask, and for a question shown alone it is
 
 Every final answer in every scope goes into an on-device record
 as it is given, so a quiz quit after six questions has still practiced six; the trombone still
-plays. A slip's first attempt records nothing, and a right second attempt counts as right.
+plays. A first attempt that earns a second records nothing. How the final answer was reached
+decides what it records (`PracticeRecord.Answer`, from `QuizItem.practiceAnswer`; Josh's D2 and
+D3, 2026-11-27):
+
+| Answer | The box | My Mistakes |
+|---|---|---|
+| Right at the first attempt (`.right`) | Up when due | Off the list |
+| Wrong (`.wrong`) | Back to the first | On the list |
+| A slip's right repair (`.repairedSlip`) | Up when due | As it was |
+| A diagnosis's right repair (`.repairedDiagnosis`), such as ging after gehte | Back to the first | On the list |
+| A right re-ask, on either attempt (`.rightReask`) | Unchanged | As it was |
+
+The half points are the same for every repair and re-ask. `QuizErrorHistory`, which the Tutor
+reads, still records only a wrong final answer, so a repaired diagnosis does not reach it. The quiz
+reads and writes the record by its injected clock (`Quiz.now`), as it does the streak.
 
 | Piece | Role |
 |---|---|
 | `Shared/PracticeRecord.swift` | `PracticeItem` (an item and its permanent `key`) and `PracticeRecord` (an `Entry` per key: a `ReviewSchedule`, the last answer's date and rightness, the last lookup). Compiled into the widget, which does not read it |
 | `Shared/ReviewSchedule.swift` | The ladder: 1, 3, 7, 14, and 30 days, the last repeating; due dates fall at the start of a day. `answered(correctly:)` is the quiz's move |
-| `PracticeItemMapping.swift` | Which item a question exercises, the items a lookup schedules, and the cell an item asks |
+| `PracticeItemMapping.swift` | Which item a question exercises and whether its cell can raise it (`PracticeExercise`), the items a lookup schedules, and the cell an item asks |
 | `PracticeStore.swift` | `Current.practice`: saves each change to the App Group's defaults under `practiceRecord`, offers the review card, and resets |
 | `QuizDueItems.swift` | `QuizDraw.dueQuestions` and `mixing`: the due items a default round takes |
 
@@ -493,7 +507,16 @@ plays. A slip's first attempt records nothing, and a right second attempt counts
 conjugations, `key:<infinitiv>:<reading>:<stem>`, chosen by the stem its cell is built on:
 `praesens` for the Präsens Indikativ, the Präsens Konjunktiv I, the Imperativ, and the
 Präsenspartizip; `praeteritum` for the Präteritum Indikativ and Konjunktiv II; `perfekt` for the
-Perfektpartizip and the four Perfekt and Plusquamperfekt tables. A weak or -ieren reading's question
+Perfektpartizip and the four Perfekt and Plusquamperfekt tables. **Not every such cell can raise
+its item** (`PracticeExercise.canRaise`, Josh's D5, 2026-11-27): a wrong answer on any of them sends
+the item back, but a right one raises it only on a cell that shows what the key conjugation shows.
+For the Präsens, that is a cell whose finite verb the conjugator writes with capitals (du fährst,
+er fährt, gib) when the key conjugation has them, and any cell when it has none (kommt); wir fahren,
+the Imperativ fahrt, fahre, and fahrend do not raise fährt. For the Perfekt, it is a cell with its
+auxiliary, so a bare geblieben does not raise ist geblieben. Every Präteritum cell raises, and so
+does every cell of a pattern. A right answer on a cell that cannot raise still takes the item off
+My Mistakes, and an item first met on one enters the first box, due tomorrow.
+A weak or -ieren reading's question
 exercises a pattern, `pattern:<table>:<person>`, shared by every weak verb, so aufmachen, verkaufen,
 and studieren in the Präteritum du share one item with machen. The three Futurs are patterns for
 every verb, since werden and the infinitive show nothing of a strong verb. Strength is judged per
@@ -529,12 +552,14 @@ Review and My Mistakes are two sessions drawn from the practice record rather th
 pool, each a `QuizScope.recordSession` (`QuizRecordSession.review`, `.mistakes`) started from a
 "From Your Practice" section below the Quiz tab's Start. Each row shows its count and starts the
 session, or, with nothing to ask, says why: Review gives the days to the next due item, or says
-what puts items there; My Mistakes says a missed question waits there until answered right. While a
+what puts items there; My Mistakes says a missed question waits there until answered right at the
+first try in another round. While a
 session runs, the tab's bar is titled with its name (an iPad's tab bar shows no title).
 
 - **What each asks.** Review asks `PracticeRecord.dueItems`, the most overdue first; My Mistakes
   asks `missedItems()`, items whose last answer was wrong, the most recently missed first, each
-  leaving once answered right (Josh, 2026-11-13). A key conjugation asks its own cell of its verb;
+  leaving once answered right at the first attempt, other than as a re-ask (Josh, 2026-11-13 and
+  2026-11-27). A right re-ask or repair leaves it, and a repaired diagnosis puts it there. A key conjugation asks its own cell of its verb;
   a pattern asks its cell of a weak verb from the level's band. Neither session is held to the
   level's pool or band, so it asks what the default quiz's due items left out (a Präteritum looked
   up at Elementary, a rare verb). `QuizDraw.sessionQuestions` keeps a verb's key conjugations

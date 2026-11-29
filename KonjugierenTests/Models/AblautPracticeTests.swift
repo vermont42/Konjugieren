@@ -24,7 +24,7 @@ struct AblautPracticeTests {
   private func record(answeringRight items: [PracticeItem], count: Int? = nil) -> PracticeRecord {
     var record = PracticeRecord()
     for item in items.prefix(count ?? items.count) {
-      record.recordAnswer(item, isCorrect: true, at: now, calendar: calendar)
+      record.recordAnswer(item, answer: .right, at: now, calendar: calendar)
     }
     return record
   }
@@ -150,7 +150,7 @@ struct AblautPracticeTests {
     var wrong = PracticeRecord()
     var lookedUp = PracticeRecord()
     for item in items(of: singen) {
-      wrong.recordAnswer(item, isCorrect: false, at: now, calendar: calendar)
+      wrong.recordAnswer(item, answer: .wrong, at: now, calendar: calendar)
     }
     lookedUp.recordLookup(items(of: singen), at: now, calendar: calendar)
 
@@ -165,7 +165,7 @@ struct AblautPracticeTests {
     var record = record(answeringRight: items(of: singen), count: half)
     #expect(singen.isKnown(in: record))
 
-    record.recordAnswer(items(of: singen)[0], isCorrect: false, at: now.addingTimeInterval(60), calendar: calendar)
+    record.recordAnswer(items(of: singen)[0], answer: .wrong, at: now.addingTimeInterval(60), calendar: calendar)
 
     #expect(!singen.isKnown(in: record))
   }
@@ -480,7 +480,7 @@ extension QuizTests {
       let singen = try #require(AblautPracticeGroup.group("singen"))
       for member in singen.members {
         for cell in VerbEssentialsTests.keyCells {
-          practice.recordAnswer(verb: member.verb, conjugationgroup: cell, readingIndex: member.readingIndices[0], isCorrect: true)
+          practice.recordAnswer(verb: member.verb, conjugationgroup: cell, readingIndex: member.readingIndices[0], answer: .right, at: .now)
         }
       }
       #expect(singen.isKnown(in: practice.record))

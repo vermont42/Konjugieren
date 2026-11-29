@@ -197,7 +197,7 @@ extension QuizTests {
 
       Current.settings.quizLevel = .advanced
       let practice = PracticeStore(getterSetter: GetterSetterFake())
-      practice.recordAnswer(verb: try #require(Verb.verbs["machen"]), conjugationgroup: .perfektIndikativ(.secondPlural), readingIndex: 0, isCorrect: false, at: .now.addingTimeInterval(-3 * 86_400))
+      practice.recordAnswer(verb: try #require(Verb.verbs["machen"]), conjugationgroup: .perfektIndikativ(.secondPlural), readingIndex: 0, answer: .wrong, at: .now.addingTimeInterval(-3 * 86_400))
       Current.practice = practice
       let second = Quiz(timerInterval: 10_000, randomSource: SeededRNG(seed: 99))
       second.start(scope: .challenge(key))

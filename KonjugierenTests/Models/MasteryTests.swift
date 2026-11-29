@@ -19,8 +19,8 @@ struct MasteryTests {
   private func master(_ items: [PracticeItem], in record: inout PracticeRecord) {
     let later = now.addingTimeInterval(4 * 86_400)
     for item in items {
-      record.recordAnswer(item, isCorrect: true, at: now, calendar: calendar)
-      record.recordAnswer(item, isCorrect: true, at: later, calendar: calendar)
+      record.recordAnswer(item, answer: .right, at: now, calendar: calendar)
+      record.recordAnswer(item, answer: .right, at: later, calendar: calendar)
     }
   }
 
@@ -33,18 +33,18 @@ struct MasteryTests {
     var record = PracticeRecord()
     #expect(record.masteryState(of: item) == .notPracticed)
 
-    record.recordAnswer(item, isCorrect: false, at: now, calendar: calendar)
+    record.recordAnswer(item, answer: .wrong, at: now, calendar: calendar)
     #expect(record.masteryState(of: item) == .learning)
 
-    record.recordAnswer(item, isCorrect: true, at: now.addingTimeInterval(86_400), calendar: calendar)
+    record.recordAnswer(item, answer: .right, at: now.addingTimeInterval(86_400), calendar: calendar)
     #expect(record.entry(for: item)?.schedule.box == 1)
     #expect(record.masteryState(of: item) == .learning)
 
-    record.recordAnswer(item, isCorrect: true, at: now.addingTimeInterval(5 * 86_400), calendar: calendar)
+    record.recordAnswer(item, answer: .right, at: now.addingTimeInterval(5 * 86_400), calendar: calendar)
     #expect(record.entry(for: item)?.schedule.box == MasteryState.masteredBox)
     #expect(record.masteryState(of: item) == .mastered)
 
-    record.recordAnswer(item, isCorrect: false, at: now.addingTimeInterval(6 * 86_400), calendar: calendar)
+    record.recordAnswer(item, answer: .wrong, at: now.addingTimeInterval(6 * 86_400), calendar: calendar)
     #expect(record.masteryState(of: item) == .learning)
   }
 
@@ -146,9 +146,9 @@ struct MasteryTests {
   @Test func theDisplayReflectsTheRecord() throws {
     var record = PracticeRecord()
     master([keyConjugation("kommen", .präsens)], in: &record)
-    record.recordAnswer(keyConjugation("kommen", .perfekt), isCorrect: true, at: now, calendar: calendar)
+    record.recordAnswer(keyConjugation("kommen", .perfekt), answer: .right, at: now, calendar: calendar)
     master(PersonNumber.allCases.map { PracticeItem.pattern(of: .präsensIndikativ($0)) }, in: &record)
-    record.recordAnswer(PracticeItem.pattern(of: .perfektpartizip), isCorrect: false, at: now, calendar: calendar)
+    record.recordAnswer(PracticeItem.pattern(of: .perfektpartizip), answer: .wrong, at: now, calendar: calendar)
 
     let elementary = Mastery(level: .elementary, record: record)
     let kommen = try #require(elementary.verbs.first { $0.verb.infinitiv == "kommen" })

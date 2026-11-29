@@ -57,6 +57,44 @@ extension PracticeItem {
   }
 }
 
+/// What a question exercises in the record: its item, and whether a right answer on its cell may
+/// raise the item. A cell that does not show what the key conjugation shows, such as wir fahren
+/// for fährt or a bare geblieben for ist geblieben, can send the item back but not up (Josh,
+/// 2026-11-27).
+struct PracticeExercise: Equatable {
+  let item: PracticeItem
+  let canRaise: Bool
+
+  init(conjugationgroup: Conjugationgroup, of verb: Verb, readingIndex: Int) {
+    item = PracticeItem.exercised(by: conjugationgroup, of: verb, readingIndex: readingIndex)
+    guard case let .keyConjugation(_, _, stem) = item, let reading = verb.reading(at: readingIndex) else {
+      canRaise = true
+      return
+    }
+    switch stem {
+    case .präsens:
+      // The conjugator writes the letters a stem change alters in capitals: fÄhrt, gIb. A verb
+      // whose key conjugation has none, such as kommt, shows nothing that one person shows and
+      // another does not.
+      canRaise = !Self.marksStem(reading, .präsensIndikativ(.thirdSingular)) || Self.marksStem(reading, conjugationgroup)
+    case .präteritum:
+      canRaise = true
+    case .perfekt:
+      // The participle alone leaves out the auxiliary, which the key conjugation shows.
+      canRaise = conjugationgroup.table.isCompound
+    }
+  }
+
+  /// Whether the cell's finite verb has a capital. Only its first word is read, since an
+  /// Imperativ's Sie is capitalized as a pronoun.
+  private static func marksStem(_ reading: Reading, _ conjugationgroup: Conjugationgroup) -> Bool {
+    guard let conjugation = try? Conjugator.conjugate(reading: reading, conjugationgroup: conjugationgroup).get() else {
+      return false
+    }
+    return conjugation.split(separator: " ").first?.contains(where: \.isUppercase) ?? false
+  }
+}
+
 extension PracticeItem.Stem {
   /// The stem a table's cells are built on. Nil for the Futurs, which use the infinitive with
   /// werden or würde and show nothing of a strong verb. The Präsens Konjunktiv I and the

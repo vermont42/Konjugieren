@@ -115,7 +115,7 @@ struct DailySessionTests {
   private func dueRecord(_ items: [PracticeItem]) -> PracticeRecord {
     var record = PracticeRecord()
     for item in items {
-      record.recordAnswer(item, isCorrect: false, at: day(-1), calendar: berlin)
+      record.recordAnswer(item, answer: .wrong, at: day(-1), calendar: berlin)
     }
     return record
   }
@@ -211,7 +211,7 @@ struct DailySessionTests {
   @Test func aReminderCountsWhatWillBeDueThatDay() {
     var record = dueRecord([.pattern(of: .präsensIndikativ(.firstSingular)), .pattern(of: .präsensIndikativ(.secondSingular))])
     // Right on day 0, due three days later.
-    record.recordAnswer(.pattern(of: .perfektIndikativ(.firstSingular)), isCorrect: true, at: day(0), calendar: berlin)
+    record.recordAnswer(.pattern(of: .perfektIndikativ(.firstSingular)), answer: .right, at: day(0), calendar: berlin)
     let reminders = DailyReminderPlan.reminders(record: record, streak: DailyStreak(), minutes: 18 * 60, now: day(0, hour: 9), calendar: berlin)
 
     #expect(reminders[0].body == L.DailyReminder.bodyDue(2))
@@ -251,7 +251,7 @@ extension QuizTests {
       let practice = freshPractice()
       defer { restore() }
       let due = PracticeItem.pattern(of: .perfektIndikativ(.secondPlural))
-      practice.recordAnswer(verb: try #require(Verb.verbs["machen"]), conjugationgroup: .perfektIndikativ(.secondPlural), readingIndex: 0, isCorrect: false, at: day(-1))
+      practice.recordAnswer(verb: try #require(Verb.verbs["machen"]), conjugationgroup: .perfektIndikativ(.secondPlural), readingIndex: 0, answer: .wrong, at: day(-1))
       Current.settings.quizLevel = .elementary
       let quiz = Quiz(timerInterval: 10_000, randomSource: SeededRNG(seed: 2), now: { day(0) })
       quiz.start(scope: .daily())

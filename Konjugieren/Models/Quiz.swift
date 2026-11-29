@@ -119,7 +119,7 @@ class Quiz {
       return true
     }
     let asked = askedItemKeys
-    return session.items(from: Current.practice).contains { $0.isAskable && !asked.contains($0.key) }
+    return session.items(from: Current.practice, at: now()).contains { $0.isAskable && !asked.contains($0.key) }
   }
 
   /// The record's items this session has asked, which a record session's Ten More skips.
@@ -131,7 +131,7 @@ class Quiz {
   private(set) var level: QuizLevel = Settings.quizLevelDefault
   private let timerInterval: TimeInterval
   private var randomSource: AnyRandomNumberGenerator
-  /// The clock a daily session's streak is recorded by, which tests set to other days.
+  /// The clock the quiz reads and writes the practice record by, which tests set to other days.
   private let now: () -> Date
   private var liveActivity: LiveActivity<QuizActivityAttributes>?
   /// The one quiz whose Live Activity shows, since a quiz in a sheet can run over the Quiz tab's,
@@ -143,7 +143,7 @@ class Quiz {
   var holdsLiveActivity: Bool {
     Quiz.liveActivityHolder === self
   }
-  private var startDate = Date()
+  private var startDate: Date
   /// Names this quiz's entry in `QuizAbandonment`, since a quiz in a sheet can run beside the
   /// Quiz tab's.
   private let abandonmentID = UUID().uuidString
@@ -186,6 +186,7 @@ class Quiz {
     self.timerInterval = timerInterval
     self.randomSource = AnyRandomNumberGenerator(randomSource)
     self.now = now
+    startDate = now()
   }
 
   func start(scope: QuizScope = .allVerbs) {
@@ -197,7 +198,7 @@ class Quiz {
     }
     resetProgressState()
     roundCount = 1
-    startDate = Date()
+    startDate = now()
     isInProgress = true
     shouldShowResults = false
     startTimer()
@@ -295,7 +296,7 @@ class Quiz {
 
     questions[currentIndex].userAnswer = answer
     questions[currentIndex].isCorrect = isCorrect
-    recordPractice(of: questions[currentIndex], isCorrect: isCorrect)
+    recordPractice(of: questions[currentIndex])
 
     if isCorrect {
       acceptAnswer(preferredSpelling: questions[currentIndex].preferredSpelling(of: answer))
@@ -316,7 +317,7 @@ class Quiz {
           familyDescription: question.verb.family.displayName,
           userAnswer: answer,
           correctAnswer: question.correctAnswer,
-          timestamp: Date()
+          timestamp: now()
         ),
         getterSetter: Current.getterSetter
       )
@@ -440,14 +441,20 @@ class Quiz {
   }
 
   /// Each final answer goes into the practice record as it is given, so that a quiz quit after
-  /// six questions has still practiced six. A slip's right second attempt counts as right,
-  /// since one letter was all that stood between the learner and the conjugation.
-  private func recordPractice(of question: QuizItem, isCorrect: Bool) {
+  /// six questions has still practiced six. How the answer was reached decides what it records
+  /// (`QuizItem.practiceAnswer`): a slip's right repair may raise the item, since one letter
+  /// stood between the learner and the conjugation, but a diagnosis's repair counts as wrong,
+  /// since the learner was told what kind of error it was.
+  private func recordPractice(of question: QuizItem) {
+    guard let answer = question.practiceAnswer else {
+      return
+    }
     Current.practice.recordAnswer(
       verb: question.verb,
       conjugationgroup: question.conjugationgroup,
       readingIndex: question.readingIndex,
-      isCorrect: isCorrect
+      answer: answer,
+      at: now()
     )
   }
 
@@ -496,7 +503,7 @@ class Quiz {
 
   func quit() {
     let questionNumber = questionReached
-    let duration = Date().timeIntervalSince(startDate)
+    let duration = now().timeIntervalSince(startDate)
     stopTimer()
     QuizAbandonment.clear(id: abandonmentID, getterSetter: Current.getterSetter)
     isInProgress = false
@@ -606,7 +613,7 @@ class Quiz {
     }
     if let session = scope.recordSession {
       return QuizDraw.sessionQuestions(
-        for: session.items(from: Current.practice),
+        for: session.items(from: Current.practice, at: now()),
         verbs: verbs,
         excluded: excluded,
         limit: scope.questionCount,
@@ -648,7 +655,7 @@ class Quiz {
       }
     }
     let due = scope.mixesDueItems
-      ? QuizDraw.dueQuestions(for: Current.practice.dueItems(), pool: pool, verbs: verbs, using: &randomSource)
+      ? QuizDraw.dueQuestions(for: Current.practice.dueItems(at: now()), pool: pool, verbs: verbs, using: &randomSource)
       : []
     // One question of each default round asks a choice from Elementary up (Josh, 2026-11-15), so
     // that every ranked round of a level asks the same mix.
@@ -1174,7 +1181,7 @@ class Quiz {
     if let challenge = scope.challenge {
       challengeResult = Current.practice.recordChallenge(DailyChallengeResult(key: challenge, questions: questions))
     }
-    Current.practice.recordResult(LastQuizResult(quiz: self))
+    Current.practice.recordResult(LastQuizResult(quiz: self, date: now()))
     let isFirstRound = roundCount == 1
     if isFirstRound, scope.isRanked {
       levelPreviousBest = Current.practice.levelBest(at: level)
@@ -1750,6 +1757,24 @@ struct QuizItem: Identifiable {
     case .incorrect, .unanswered:
       return 0
     }
+  }
+
+  /// What the final answer tells the practice record. Nil until answered. A re-ask's second
+  /// attempt counts as the re-ask.
+  var practiceAnswer: PracticeRecord.Answer? {
+    guard let isCorrect else {
+      return nil
+    }
+    guard isCorrect else {
+      return .wrong
+    }
+    if isReask {
+      return .rightReask
+    }
+    if firstAttempt == nil {
+      return .right
+    }
+    return firstAttemptDiagnosis == nil ? .repairedSlip : .repairedDiagnosis
   }
 
   var state: State {

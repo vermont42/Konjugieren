@@ -151,7 +151,7 @@ extension QuizTests {
       let practice = freshPractice()
       defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let verb = try #require(Verb.verbs["singen"])
-      practice.recordAnswer(verb: verb, conjugationgroup: .präteritumIndikativ(.firstSingular), readingIndex: 0, isCorrect: false)
+      practice.recordAnswer(verb: verb, conjugationgroup: .präteritumIndikativ(.firstSingular), readingIndex: 0, answer: .wrong, at: .now)
       let quiz = started(.recordSession(.mistakes))
       try finishMissingFirst(quiz)
 

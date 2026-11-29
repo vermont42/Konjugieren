@@ -125,13 +125,45 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
     entries[item.key]
   }
 
+  /// How a quiz's final answer was reached, which decides what it does to the record.
+  enum Answer: Sendable {
+    /// Right after a diagnosed error, such as ging after gehte. The learner was told what kind
+    /// of error it was, so the item starts over and enters My Mistakes, as a wrong answer does
+    /// (Josh, 2026-11-27).
+    case repairedDiagnosis
+    /// Right after a typing slip, which may raise the item but leaves My Mistakes as it was.
+    case repairedSlip
+    /// Right at the first attempt.
+    case right
+    /// A re-ask answered right, on either attempt. The correction showed the answer a few
+    /// questions before, so it moves nothing.
+    case rightReask
+    case wrong
+  }
+
   /// A quiz's answer, recorded as it is given, so that a quiz quit after six questions has still
-  /// practiced six.
-  mutating func recordAnswer(_ item: PracticeItem, isCorrect: Bool, at date: Date, calendar: Calendar = .current) {
-    var entry = entries[item.key] ?? Entry(schedule: .new(at: date))
-    entry.schedule = entry.schedule.answered(correctly: isCorrect, at: date, calendar: calendar)
+  /// practiced six. A miss leaves My Mistakes only on a right first attempt, not on a re-ask or a
+  /// repair (Josh, 2026-11-27). With `canRaise` false, for a cell that does not show what the
+  /// item's key conjugation shows, such as wir fahren for fährt, a right answer keeps the item's
+  /// box, though a wrong one still sends it back.
+  mutating func recordAnswer(_ item: PracticeItem, answer: Answer, at date: Date, canRaise: Bool = true, calendar: Calendar = .current) {
+    let schedule = entries[item.key]?.schedule
+    var entry = entries[item.key] ?? Entry(schedule: .start(at: date, calendar: calendar))
+    switch answer {
+    case .repairedDiagnosis, .wrong:
+      entry.schedule = .start(at: date, calendar: calendar)
+      entry.lastAnswerWasRight = false
+    case .repairedSlip, .right:
+      if canRaise {
+        entry.schedule = (schedule ?? .new(at: date)).answered(correctly: true, at: date, calendar: calendar)
+      }
+      if answer == .right {
+        entry.lastAnswerWasRight = true
+      }
+    case .rightReask:
+      break
+    }
     entry.lastAnswered = date
-    entry.lastAnswerWasRight = isCorrect
     entries[item.key] = entry
   }
 
@@ -175,7 +207,8 @@ nonisolated struct PracticeRecord: Codable, Equatable, Sendable {
   }
 
   /// The items whose most recent answer was wrong, the most recently missed first, which "Practice
-  /// My Mistakes" asks. An item leaves the list once answered right (Josh, 2026-11-13).
+  /// My Mistakes" asks. An item leaves the list once answered right at the first attempt, other
+  /// than as a re-ask (Josh, 2026-11-13 and 2026-11-27).
   func missedItems() -> [PracticeItem] {
     let missed: [(key: String, answered: Date)] = entries.compactMap { key, entry in
       guard entry.lastAnswerWasRight == false, let answered = entry.lastAnswered else {

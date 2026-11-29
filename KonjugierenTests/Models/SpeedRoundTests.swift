@@ -17,8 +17,8 @@ struct SpeedRoundTests {
   /// Right answers on two days, three or more apart, which reach the third box.
   private func master(_ items: [PracticeItem], in record: inout PracticeRecord) {
     for item in items {
-      record.recordAnswer(item, isCorrect: true, at: now, calendar: calendar)
-      record.recordAnswer(item, isCorrect: true, at: now.addingTimeInterval(4 * 86_400), calendar: calendar)
+      record.recordAnswer(item, answer: .right, at: now, calendar: calendar)
+      record.recordAnswer(item, answer: .right, at: now.addingTimeInterval(4 * 86_400), calendar: calendar)
     }
   }
 
@@ -42,8 +42,8 @@ struct SpeedRoundTests {
     let missed = PracticeItem.pattern(of: .präsensIndikativ(.thirdSingular))
     var record = PracticeRecord()
     master([mastered], in: &record)
-    record.recordAnswer(learning, isCorrect: true, at: now, calendar: calendar)
-    record.recordAnswer(missed, isCorrect: false, at: now, calendar: calendar)
+    record.recordAnswer(learning, answer: .right, at: now, calendar: calendar)
+    record.recordAnswer(missed, answer: .wrong, at: now, calendar: calendar)
     record.recordLookup([.keyConjugation(infinitiv: "kommen", readingIndex: 0, stem: .präsens)], at: now, calendar: calendar)
 
     #expect(SpeedRound.masteredItems(in: record) == [mastered])
@@ -171,8 +171,8 @@ extension QuizTests {
       var record = PracticeRecord()
       let start = Date.now.addingTimeInterval(-10 * 86_400)
       for item in items {
-        record.recordAnswer(item, isCorrect: true, at: start, calendar: calendar)
-        record.recordAnswer(item, isCorrect: true, at: start.addingTimeInterval(4 * 86_400), calendar: calendar)
+        record.recordAnswer(item, answer: .right, at: start, calendar: calendar)
+        record.recordAnswer(item, answer: .right, at: start.addingTimeInterval(4 * 86_400), calendar: calendar)
       }
       let getterSetter = GetterSetterFake()
       getterSetter.set(key: PracticeRecord.storageKey, value: try #require(record.json))

@@ -52,9 +52,9 @@ final class PracticeStore {
     record.isEmpty
   }
 
-  func recordAnswer(verb: Verb, conjugationgroup: Conjugationgroup, readingIndex: Int, isCorrect: Bool, at date: Date = .now) {
-    let item = PracticeItem.exercised(by: conjugationgroup, of: verb, readingIndex: readingIndex)
-    record.recordAnswer(item, isCorrect: isCorrect, at: date, calendar: calendar)
+  func recordAnswer(verb: Verb, conjugationgroup: Conjugationgroup, readingIndex: Int, answer: PracticeRecord.Answer, at date: Date) {
+    let exercise = PracticeExercise(conjugationgroup: conjugationgroup, of: verb, readingIndex: readingIndex)
+    record.recordAnswer(exercise.item, answer: answer, at: date, canRaise: exercise.canRaise, calendar: calendar)
     save()
   }
 

@@ -28,11 +28,11 @@ struct QuizRecordSessionTests {
     let second = PracticeItem.pattern(tableKey: "praeteritum_indikativ", person: "ss")
     let rightOnly = PracticeItem.pattern(tableKey: "perfekt_indikativ", person: "ts")
     let repaired = PracticeItem.keyConjugation(infinitiv: "singen", readingIndex: 0, stem: .präteritum)
-    record.recordAnswer(first, isCorrect: false, at: daysAgo(3), calendar: calendar)
-    record.recordAnswer(second, isCorrect: false, at: daysAgo(1), calendar: calendar)
-    record.recordAnswer(rightOnly, isCorrect: true, at: daysAgo(2), calendar: calendar)
-    record.recordAnswer(repaired, isCorrect: false, at: daysAgo(4), calendar: calendar)
-    record.recordAnswer(repaired, isCorrect: true, at: daysAgo(0.5), calendar: calendar)
+    record.recordAnswer(first, answer: .wrong, at: daysAgo(3), calendar: calendar)
+    record.recordAnswer(second, answer: .wrong, at: daysAgo(1), calendar: calendar)
+    record.recordAnswer(rightOnly, answer: .right, at: daysAgo(2), calendar: calendar)
+    record.recordAnswer(repaired, answer: .wrong, at: daysAgo(4), calendar: calendar)
+    record.recordAnswer(repaired, answer: .right, at: daysAgo(0.5), calendar: calendar)
     record.recordLookup([.keyConjugation(infinitiv: "fahren", readingIndex: 0, stem: .präsens)], at: now, calendar: calendar)
 
     #expect(record.missedItems() == [second, first])
@@ -43,10 +43,10 @@ struct QuizRecordSessionTests {
     #expect(practice.daysUntilNextDue(at: now) == nil)
     let machen = try #require(Verb.verbs["machen"])
 
-    practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.firstSingular), readingIndex: 0, isCorrect: true, at: now)
+    practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.firstSingular), readingIndex: 0, answer: .right, at: now)
     #expect(practice.daysUntilNextDue(at: now) == ReviewSchedule.intervals[1])
 
-    practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, isCorrect: false, at: now)
+    practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, answer: .wrong, at: now)
     #expect(practice.daysUntilNextDue(at: now) == 1)
   }
 
@@ -144,9 +144,9 @@ extension QuizTests {
       Date.now.addingTimeInterval(-days * 86_400)
     }
 
-    private func started(_ session: QuizRecordSession, seed: UInt64 = 3) -> Quiz {
+    private func started(_ session: QuizRecordSession, seed: UInt64 = 3, now: @escaping () -> Date = Date.init) -> Quiz {
       Current.settings.quizLevel = .elementary
-      let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed))
+      let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed), now: now)
       quiz.start(scope: .recordSession(session))
       return quiz
     }
@@ -175,7 +175,7 @@ extension QuizTests {
       let verbs = QuizRecordSessionTests.strongVerbs(4)
       for (index, verb) in verbs.enumerated() {
         for cell in [Conjugationgroup.präsensIndikativ(.firstSingular), .präteritumIndikativ(.firstSingular), .perfektpartizip] {
-          practice.recordAnswer(verb: verb, conjugationgroup: cell, readingIndex: 0, isCorrect: false, at: daysAgo(Double(20 - index)))
+          practice.recordAnswer(verb: verb, conjugationgroup: cell, readingIndex: 0, answer: .wrong, at: daysAgo(Double(20 - index)))
         }
       }
       #expect(QuizRecordSession.review.askableCount(from: practice) == 12)
@@ -203,11 +203,13 @@ extension QuizTests {
       defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let machen = try #require(Verb.verbs["machen"])
       for cell in [Conjugationgroup.präsensIndikativ(.firstSingular), .perfektIndikativ(.secondPlural)] {
-        practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, isCorrect: false, at: daysAgo(5))
+        practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, answer: .wrong, at: PracticeAnswerTests.day(-5))
       }
-      practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, isCorrect: false, at: .now)
+      // Due tomorrow, so not asked, on a fixed day rather than the run's, whose midnight would
+      // make it due.
+      practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, answer: .wrong, at: PracticeAnswerTests.day(0))
 
-      let quiz = started(.review)
+      let quiz = started(.review, now: { PracticeAnswerTests.day(0) })
 
       // Equal due dates fall back to the key, so perfekt_indikativ comes first.
       #expect(quiz.questions.map(\.conjugationgroup) == [.perfektIndikativ(.secondPlural), .präsensIndikativ(.firstSingular)])
@@ -232,9 +234,9 @@ extension QuizTests {
       let practice = freshPractice()
       defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let machen = try #require(Verb.verbs["machen"])
-      practice.recordAnswer(verb: machen, conjugationgroup: .präteritumIndikativ(.firstPlural), readingIndex: 0, isCorrect: false, at: daysAgo(2))
-      practice.recordAnswer(verb: machen, conjugationgroup: .perfektpartizip, readingIndex: 0, isCorrect: false, at: daysAgo(1))
-      practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.firstSingular), readingIndex: 0, isCorrect: true, at: daysAgo(1))
+      practice.recordAnswer(verb: machen, conjugationgroup: .präteritumIndikativ(.firstPlural), readingIndex: 0, answer: .wrong, at: daysAgo(2))
+      practice.recordAnswer(verb: machen, conjugationgroup: .perfektpartizip, readingIndex: 0, answer: .wrong, at: daysAgo(1))
+      practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.firstSingular), readingIndex: 0, answer: .right, at: daysAgo(1))
 
       let quiz = started(.mistakes)
 
@@ -248,7 +250,7 @@ extension QuizTests {
       let practice = freshPractice()
       defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let machen = try #require(Verb.verbs["machen"])
-      practice.recordAnswer(verb: machen, conjugationgroup: .präteritumIndikativ(.firstPlural), readingIndex: 0, isCorrect: false, at: daysAgo(1))
+      practice.recordAnswer(verb: machen, conjugationgroup: .präteritumIndikativ(.firstPlural), readingIndex: 0, answer: .wrong, at: daysAgo(1))
 
       let quiz = started(.mistakes)
       try finish(quiz, correctly: false)
@@ -263,8 +265,8 @@ extension QuizTests {
       let practice = freshPractice()
       defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let machen = try #require(Verb.verbs["machen"])
-      practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.firstSingular), readingIndex: 0, isCorrect: false, at: daysAgo(5))
-      practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, isCorrect: false, at: daysAgo(5))
+      practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.firstSingular), readingIndex: 0, answer: .wrong, at: daysAgo(5))
+      practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, answer: .wrong, at: daysAgo(5))
       let gameCenter = Current.gameCenter as! GameCenterSpy
       let submissions = gameCenter.submissions.count
 

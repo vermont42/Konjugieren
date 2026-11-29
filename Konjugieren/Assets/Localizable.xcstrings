@@ -7690,13 +7690,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keine Fehler zum Üben. Eine Frage, die du im Quiz verfehlst, wartet hier, bis du sie richtig beantwortest."
+            "value" : "Keine Fehler zum Üben. Eine Frage, die du im Quiz verfehlst, wartet hier, bis du sie in einer anderen Runde beim ersten Versuch richtig beantwortest."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No mistakes to practice. A question you miss in a quiz waits here until you answer it right."
+            "value" : "No mistakes to practice. A question you miss in a quiz waits here until you answer it right at the first try in another round."
           }
         }
       }

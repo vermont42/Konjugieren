@@ -33,7 +33,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 7 | Done | 2026-11-29 | `05b24be` | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
 | 8 | Done | 2026-11-29 | `ef881d8` | L15, L17, C1, C2, C3 | D13 |
 | 9 | Done | 2026-11-29 | `89d9ebe` | P1, P2, P3, P4, P8 (its first step), P10 | D14, extended by Josh on 2026-11-29 to a later round's quit and abandonment |
-| 10 | Awaiting Josh | 2026-11-29 | | P5, P6, P7, G1 (already done by Phases 6 and 7), G2, G3; and `viewCollection`'s one-verb groups, which the audit raised | None; Josh reads the staged text, and left `viewCollection` to the session (2026-11-29) |
+| 10 | Done | 2026-11-29 | `0e9396c` | P5, P6, P7, G1 (already done by Phases 6 and 7), G2, G3; and `viewCollection`'s one-verb groups, which the audit raised | None; Josh reads the staged text, and left `viewCollection` to the session (2026-11-29) |
 | 11 | Not started | | | C4, C5, C8, C9, L18 | D15 |
 | 12 | Not started | | | S1, S3, S6, S8 | None |
 | 13 | Not started | | | S2, S7, S5 (the rest) | None |

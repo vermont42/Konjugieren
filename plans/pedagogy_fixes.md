@@ -36,7 +36,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 10 | Done | 2026-11-29 | `0e9396c` | P5, P6, P7, G1 (already done by Phases 6 and 7), G2, G3; and `viewCollection`'s one-verb groups, which the audit raised | None; Josh reads the staged text, and left `viewCollection` to the session (2026-11-29) |
 | 11 | Done | 2026-11-29 | `b30236f` | C4, C5, C8, C9, L18; and the custom quiz's launch crash, which the device check found | D15 |
 | 12 | Done | 2026-11-29 | `e09cc9c` | S1 (the scope, the draw, the prompt, and the files; not one submit path), S3, S6, S8 (but its guard, which Phase 14 adds) | None |
-| 13 | Awaiting Josh | 2026-11-29 | | S2, S7, S5 (the rest), and the rest of C7's stale row | None |
+| 13 | Done | 2026-11-29 | `6c0ff81` | S2, S7, S5 (the rest), and the rest of C7's stale row | None |
 | 14 | Not started | | | T3, T4, T5, T6, T7, T8, T9, G5 | None |
 | Closing | Not started | | | The audit | None |
 

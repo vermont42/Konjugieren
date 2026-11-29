@@ -8024,6 +8024,23 @@
         }
       }
     },
+    "PracticeSet.qrCodeHolds %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Code enthält die ersten %1$lld der %2$lld Verben des Übungssets. Teile den Link, um alle zu senden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This code holds the first %1$lld of the set’s %2$lld verbs. Share the link to send them all."
+          }
+        }
+      }
+    },
     "PracticeSet.qrCodeLabel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8092,6 +8109,81 @@
         }
       }
     },
+    "PracticeSet.sharesLatestStarredVerbs %lld %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilt die neuesten %1$lld deiner %2$lld Verben mit Stern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shares the latest %1$lld of your %2$lld starred verbs"
+          }
+        }
+      }
+    },
+    "PracticeSet.sharesNoStarredVerbs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Verb hat einen Stern, also wählt die Stufe die Verben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No verb is starred, so the level chooses the verbs"
+          }
+        }
+      }
+    },
+    "PracticeSet.sharesStarredVerbs.%lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Teilt dein Verb mit Stern"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Teilt deine %lld Verben mit Stern"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Shares your starred verb"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Shares your %lld starred verbs"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "PracticeSet.shareText %@ %@ %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8122,6 +8214,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show QR Code"
+          }
+        }
+      }
+    },
+    "PracticeSet.starredVerbs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verben mit Stern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starred Verbs"
           }
         }
       }

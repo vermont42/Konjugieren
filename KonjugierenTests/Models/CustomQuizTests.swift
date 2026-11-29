@@ -69,6 +69,23 @@ struct CustomQuizTests {
     #expect(Set(QuizVerbSet.band(.top100).verbs(myVerbs: []).map(\.infinitiv)) == Set(VerbCollection.top100.verbs().map(\.infinitiv)))
   }
 
+  // The app writes the stored form percent-encoded, but a value edited by hand, or written by
+  // another build, may not be, and Settings reads it as the app launches.
+  @Test func aStoredFormThatIsNotPercentEncodedIsReadAtLaunch() {
+    let settings = Settings(getterSetter: GetterSetterFake(dictionary: [Settings.customQuizKey: "groups=imperativ&infinitives=können,heißen"]))
+    #expect(settings.customQuiz == CustomQuiz(tables: [.imperativ], verbSet: .list(["können", "heißen"])))
+    #expect(CustomQuiz(rawValue: "groups=%zz,imperativ")?.tables == [.imperativ])
+  }
+
+  @Test func noCharacterInAStoredFormTraps() {
+    let scalars = (0x20...0x7E).compactMap(Unicode.Scalar.init).map(String.init) + ["ä", "ß", "€", "🦀", "%", "%%", "%4", "%C3"]
+    for text in scalars {
+      _ = CustomQuiz(rawValue: "groups=\(text)&verbs=\(text)")
+      _ = CustomQuiz(rawValue: "infinitives=gehen\(text)")
+      _ = CustomQuiz(rawValue: text)
+    }
+  }
+
   @Test func aKeyThatNamesNothingIsDropped() {
     let custom = CustomQuiz(rawValue: "groups=praesens_indikativ,bogus&verbs=ablaut-nonexistent")
     #expect(custom == CustomQuiz(tables: [.präsensIndikativ]))

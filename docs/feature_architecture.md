@@ -279,11 +279,22 @@ set without accounts or a server.
   collection's share does; Show QR Code covers the screen with the link as a QR code (`source`
   `qrCode`), drawn dark on white in either appearance, with the summary beneath and the screen kept
   awake. `QRCode.image(for:)` makes it with Core Image's generator at medium error correction.
-  `PracticeSet(sharing:level:myVerbs:)` builds the shared set.
+  `PracticeSet(sharing:level:learnerVerbs:)` builds the shared set. When the custom quiz asks My
+  Verbs, the menu's header says what goes ("Shares your 2 starred verbs", the latest 100 of more,
+  or that with none starred the level chooses), and the summary names them "Starred Verbs".
+- **Two caps (Josh, 2026-11-27).** A link carries up to 100 verbs and a QR code the first 30
+  (`maximumQRCodeListCount`), since a code of 100 is too fine to scan from the back of a classroom.
+  `deeplink(source: .qrCode)` applies the cap itself, through `forQRCode`, so no caller can draw a
+  finer code, and the QR screen says "This code holds the first 30 of the set's 40 verbs" when it
+  cuts. The densest code, the 30 longest infinitives in a link with every conjugationgroup, was
+  1,008 bytes and 121 modules a side on 2026-11-29. The hundred densest made 2,390 bytes, more than
+  any code holds at medium correction, so the old single cap could not draw its worst case.
 - **What travels.** The custom quiz's stored form (The Custom Quiz above) and, while either part is
   left to the level, the sharer's level, so every student is asked the same set (decided in the
   session, not by Josh). My Verbs are the sharer's
-  own, so they travel as `infinitives=gehen,kommen`, at most 100 (Josh, 2026-11-14); in the stored
+  own, so they travel as `infinitives=gehen,kommen`, at most 100 (Josh, 2026-11-14): the starred
+  verbs alone, the most recently starred first, and not the verbs opened lately that My Verbs also
+  lists (Josh, 2026-11-27); in the stored
   form a list is `QuizVerbSet.list`, kept apart from `verbs=` because an infinitive can equal a
   set's key (`sein`). The length does not travel: every set is ten questions, then Ten More (Josh,
   2026-11-14).
@@ -295,7 +306,7 @@ set without accounts or a server.
   this version knows shows "Practice Set Not Found" rather than doing nothing; unknown keys, unknown
   infinitives, and `verbs=myVerbs` are dropped and the rest kept.
 - **Tests.** `PracticeSetTests` pins the link's form, round-trips every table, verb set, list, and
-  level, decodes the generated QR code back to the link, and nests sessions in `QuizTests` and link
+  level, decodes the densest QR code back to its link and bounds its size, and nests sessions in `QuizTests` and link
   handling in `DeeplinkTests`.
 
 ### Grading

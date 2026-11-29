@@ -119,14 +119,15 @@ struct RecognitionQuestion: Equatable {
   ///
   /// The conjugation map names the verbs to try: those with an entry for a word of the prompt,
   /// whole (gekommen in ist gekommen) or as a finite part whose particle the prompt also holds
-  /// (kam in kam an). Each is then matched cell by cell. A finite part alone is not the verb: kam
+  /// (kam in kam an), in either spelling of ß, since a Swiss prompt writes ss where the map keeps
+  /// ß. Each is then matched cell by cell. A finite part alone is not the verb: kam
   /// is ankommen's only in a sentence that ends with an, so the prompt kam does not accept it.
   /// Nor is a cell that its reading lacks: wollt is wollen's ihr Präsens, never its Imperativ.
   static func cells(writing prompt: String, asked: RecognitionCell, map: ConjugationMap) -> [RecognitionCell] {
     let words = AnswerSpelling.normalized(prompt).split(separator: " ").map(String.init)
     var infinitives = [asked.infinitiv]
     for word in words {
-      for entry in map.entries(for: word) where entry.particle.map(words.contains) ?? true {
+      for entry in map.entriesInEitherSpellingOfSharpS(for: word) where entry.particle.map(words.contains) ?? true {
         if !infinitives.contains(entry.infinitiv) {
           infinitives.append(entry.infinitiv)
         }

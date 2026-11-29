@@ -48,6 +48,20 @@ struct RecognitionTests {
     #expect(question.cells.first?.infinitiv == "wissen")
   }
 
+  // The map's keys keep ß, and a Swiss prompt does not. The prompt is spelled here rather than
+  // through Current.settings.region, which the suites running beside this one read.
+  @Test func inSwitzerlandWeissBelongsToWissenAndWeißen() throws {
+    let asked = RecognitionCell(infinitiv: "wissen", readingIndex: 0, conjugationgroup: .präsensIndikativ(.firstSingular))
+    let prompt = try Conjugator.conjugate(infinitiv: "wissen", conjugationgroup: asked.conjugationgroup, readingIndex: 0, clause: .main).get().inRegion(.switzerland)
+    #expect(prompt.lowercased() == "weiss")
+    let cells = RecognitionQuestion.cells(writing: prompt, asked: asked, map: .bundled)
+      .filter { Self.advancedTables.contains($0.conjugationgroup.table) }
+    #expect(cells.contains(RecognitionCell(infinitiv: "weißen", readingIndex: 0, conjugationgroup: .imperativ(.secondSingular))))
+    let question = RecognitionQuestion(prompt: prompt, cells: cells, tables: Self.advancedTables)
+    #expect(question.grade(Self.answer("weißen", .imperativ, .secondSingular)).isCorrect)
+    #expect(question.grade(Self.answer("wissen", .präsensIndikativ, .thirdSingular)).isCorrect)
+  }
+
   @Test func kommenIsThePräsensAndTheKonjunktivIForWirAndSie() throws {
     let question = try Self.question("kommen", .präsensIndikativ(.firstPlural))
     #expect(Set(question.cells.map(\.conjugationgroup)) == [

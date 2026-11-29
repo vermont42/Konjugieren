@@ -13733,3 +13733,64 @@ code, and the suite now has 1,163 tests.
 The release checklist also gained a section for what a development build can settle now, starting
 with whether the Camera app offers to open a `konjugieren://` QR code. That question has been open
 since the practice sets were built, because the simulator has no camera.
+
+## Thirty verbs in a code, and a hundred that never fit (2026-11-29)
+
+Phase 11 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) collected five small findings
+about sharing, recognition, and the safety of what the app stores. Each was small. Two of them
+taught something.
+
+The first was a QR code. A practice set travels as a link, and the Custom segment can show that
+link as a QR code for a teacher to project. The cap was 100 verbs, with a comment saying it kept
+the code "coarse enough to scan from the back of a classroom", and a test called
+`theLongestListFitsACode` took the hundred longest infinitives and checked that an image came back.
+The review measured the links and said that 100 verbs make a code of 135 to 177 modules a side,
+which nobody scans from the back of a room. Josh ruled: 30 verbs for a code, 100 for a link.
+
+Building the new test turned up something worse. The old test ranked infinitives by their letters.
+A link percent-encodes its query, so ü becomes `%C3%BC`, one letter and six bytes, and
+"zurückdrängen" is 13 letters and 23 bytes. Ranked by their bytes in a link, the hundred densest
+infinitives with every conjugationgroup made 2,390 bytes. That is more than the largest QR code
+holds at medium error correction, and `QRCode.image(for:)` returned nil. The review had warned that
+a longer corpus "can pass the capacity". It already had, and the test passed because it measured the
+wrong length. The new test ranks by link length, reads the densest 30-verb code back as its own
+link, and bounds its size: 1,008 bytes and 121 modules on this date, against 93 for a typical
+thirty. The cap lives in `deeplink(source: .qrCode)` itself, so no caller can draw a finer code, and
+when a list is cut the QR screen says "This code holds the first 30 of the set's 40 verbs."
+
+The same ruling settled what a shared My Verbs carries. My Verbs lists the starred verbs and then
+the twenty opened most recently, and sharing it sent both. A teacher who starred this week's verbs
+also handed the class whatever else they had looked up. Now it sends the starred verbs alone, and
+the share menu's header says so: "Shares your 2 starred verbs". The test builds a real
+`LearnerVerbStore` with two stars and three opens, because a test that hands `PracticeSet` a list
+of verbs cannot catch the hub handing it the wrong list.
+
+The second lesson came from Name the Conjugation in Switzerland. The prompt is spelled for the
+learner's region, so wissen's ich Präsens reads "weiss" there. The question finds the other verbs
+that write its prompt through the conjugation map, whose keys keep ß, so "weiss" found wissen
+alone, and weißen's du Imperativ, a right answer in Germany, was graded wrong in Zürich. The plan
+said to fold ß inside `ConjugationMap.entries(for:)`. That would have broken search quietly, because
+search folds through its own index and decides whether a match was literal or folded by the key it
+looked up. So the fold became a second lookup beside the first, and only recognition uses it.
+
+The record's safety was the third. `PracticeStore` read seven stored values and replaced any that
+failed to decode with an empty one, which the next answer then saved over. Nothing has shipped, so
+nothing was lost, but the record's own comment warned that a new field that is not optional would
+fail every older record. Now a value that does not decode is copied to a second key and logged
+before anything can write, and a test decodes today's format from strings the store itself printed,
+so a change that breaks the format fails a test instead of a learner.
+
+Seeding the simulator for the visual check found one more hazard, by accident. I wrote a custom
+quiz into its defaults with raw umlauts, and the app crashed before its first screen:
+`CustomQuiz.init(rawValue:)` sets `URLComponents.percentEncodedQuery`, which traps on a character
+that is not encoded. The app always writes that value encoded, so no learner could reach the trap.
+But it was the same hazard as the record's in a different store, and Josh said to fix it. The value
+is now parsed with `URLComponents(string:)`, which since iOS 17 percent-encodes a stray character
+instead of failing, so a hand-edited choice is read rather than ending the launch. A test sweeps
+every printable character and a few broken escapes through the parser, and against the old code it
+took the test host down with the launch's own error.
+
+The last fix was one English sentence. "{Bring} mir bitte ein Glas Wasser!" was glossed "Please
+bring me a glass of water!", which is the answer but for its capital. It is now "Please get me a
+glass of water!", and a new test checks every sentence's English for a word that is its blank's
+answer. Of 736, that was the only one. The suite has 1,176 tests.

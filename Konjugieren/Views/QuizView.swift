@@ -1041,32 +1041,38 @@ struct QuizView: View {
 
   /// The custom quiz as a practice set, for a teacher to hand a class.
   private var sharedPracticeSet: PracticeSet {
-    PracticeSet(sharing: customQuiz, level: level, myVerbs: myVerbs)
+    PracticeSet(sharing: customQuiz, level: level, learnerVerbs: Current.learnerVerbs)
   }
 
   private var practiceSetShareMenu: some View {
     Menu {
-      Button {
-        sharedPracticeSet.signalShare(method: PracticeSet.linkMethod)
-        ShareSheet.present(
-          text: sharedPracticeSet.shareText(lang: settings.conjugationgroupLang, levelFallback: level),
-          title: L.PracticeSet.title,
-          icon: UIImage(named: settings.appIcon.previewAssetName),
-          anchorLabel: L.VerbView.share,
-          anchorRect: shareButtonFrame == .zero ? nil : shareButtonFrame
-        )
-      } label: {
-        Label(L.PracticeSet.shareLink, systemImage: "link")
-      }
-      .accessibilityIdentifier("practice_set_share_link")
+      Section {
+        Button {
+          sharedPracticeSet.signalShare(method: PracticeSet.linkMethod)
+          ShareSheet.present(
+            text: sharedPracticeSet.shareText(lang: settings.conjugationgroupLang, levelFallback: level),
+            title: L.PracticeSet.title,
+            icon: UIImage(named: settings.appIcon.previewAssetName),
+            anchorLabel: L.VerbView.share,
+            anchorRect: shareButtonFrame == .zero ? nil : shareButtonFrame
+          )
+        } label: {
+          Label(L.PracticeSet.shareLink, systemImage: "link")
+        }
+        .accessibilityIdentifier("practice_set_share_link")
 
-      Button {
-        sharedPracticeSet.signalShare(method: PracticeSet.qrCodeMethod)
-        isShowingQRCode = true
-      } label: {
-        Label(L.PracticeSet.showQRCode, systemImage: "qrcode")
+        Button {
+          sharedPracticeSet.signalShare(method: PracticeSet.qrCodeMethod)
+          isShowingQRCode = true
+        } label: {
+          Label(L.PracticeSet.showQRCode, systemImage: "qrcode")
+        }
+        .accessibilityIdentifier("practice_set_show_qr_code")
+      } header: {
+        if let note = PracticeSet.starredVerbsNote(for: customQuiz, starredCount: Current.learnerVerbs.starredVerbs.count) {
+          Text(note)
+        }
       }
-      .accessibilityIdentifier("practice_set_show_qr_code")
     } label: {
       Label(L.VerbView.share, systemImage: "square.and.arrow.up")
         .font(isLarge ? .title3.bold() : .headline)

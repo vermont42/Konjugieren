@@ -57,9 +57,9 @@ struct CustomQuiz: Equatable {
 /// anything is dropped rather than failing the whole choice.
 extension CustomQuiz: RawRepresentable {
   init?(rawValue: String) {
-    var components = URLComponents()
-    components.percentEncodedQuery = rawValue
-    let items = components.queryItems ?? []
+    // Setting percentEncodedQuery traps on a character that is not percent-encoded, which a value
+    // edited by hand can hold. Parsed as a URL's query, such a character is encoded instead.
+    let items = URLComponents(string: "?" + rawValue)?.queryItems ?? []
     let tableKeys = items.first { $0.name == Self.tablesKey }?.value?.split(separator: ",").map(String.init) ?? []
     tables = Set(tableKeys.compactMap { key in ConjugationTable.allCases.first { $0.articleKey == key } })
     if let key = items.first(where: { $0.name == Self.verbsKey })?.value {

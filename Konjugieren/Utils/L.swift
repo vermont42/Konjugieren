@@ -1736,6 +1736,10 @@ enum L {
       String(localized: "PracticeSet.kept")
     }
 
+    static func qrCodeHolds(_ heldCount: Int, of totalCount: Int) -> String {
+      String(localized: "PracticeSet.qrCodeHolds \(heldCount) \(totalCount)")
+    }
+
     static var qrCodeLabel: String {
       String(localized: "PracticeSet.qrCodeLabel")
     }
@@ -1756,8 +1760,24 @@ enum L {
       String(localized: "PracticeSet.shareLink")
     }
 
+    static func sharesLatestStarredVerbs(_ sharedCount: Int, of starredCount: Int) -> String {
+      String(localized: "PracticeSet.sharesLatestStarredVerbs \(sharedCount) \(starredCount)")
+    }
+
+    static var sharesNoStarredVerbs: String {
+      String(localized: "PracticeSet.sharesNoStarredVerbs")
+    }
+
+    static func sharesStarredVerbs(_ count: Int) -> String {
+      String(localized: "PracticeSet.sharesStarredVerbs.\(count)")
+    }
+
     static var showQRCode: String {
       String(localized: "PracticeSet.showQRCode")
+    }
+
+    static var starredVerbs: String {
+      String(localized: "PracticeSet.starredVerbs")
     }
 
     static var title: String {

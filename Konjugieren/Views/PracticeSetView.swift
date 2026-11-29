@@ -199,6 +199,10 @@ struct PracticeSetQRView: View {
   @Environment(\.dismiss) private var dismiss
   private var settings: Settings { Current.settings }
 
+  private var code: PracticeSet {
+    practiceSet.forQRCode
+  }
+
   var body: some View {
     NavigationStack {
       GeometryReader { geometry in
@@ -217,7 +221,7 @@ struct PracticeSetQRView: View {
 
               // Dark modules on white in either appearance, since some scanners misread a code
               // drawn light on dark.
-              if let url = practiceSet.deeplink(source: .qrCode), let image = QRCode.image(for: url.absoluteString) {
+              if let url = code.deeplink(source: .qrCode), let image = QRCode.image(for: url.absoluteString) {
                 Image(uiImage: image)
                   .interpolation(.none)
                   .resizable()
@@ -231,11 +235,20 @@ struct PracticeSetQRView: View {
                   .accessibilityIdentifier("practice_set_qr_code")
               }
 
-              Text(verbatim: practiceSet.summary(lang: settings.conjugationgroupLang, levelFallback: settings.quizLevel))
+              Text(verbatim: code.summary(lang: settings.conjugationgroupLang, levelFallback: settings.quizLevel))
                 .font(.title3)
                 .foregroundStyle(.customForeground)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+
+              if let totalCount = practiceSet.listCount, let heldCount = code.listCount, heldCount < totalCount {
+                Text(L.PracticeSet.qrCodeHolds(heldCount, of: totalCount))
+                  .font(.subheadline.bold())
+                  .foregroundStyle(.customForeground)
+                  .multilineTextAlignment(.center)
+                  .fixedSize(horizontal: false, vertical: true)
+                  .accessibilityIdentifier("practice_set_qr_code_holds")
+              }
 
               Text(L.PracticeSet.scanNote)
                 .font(.subheadline)

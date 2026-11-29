@@ -29,12 +29,38 @@ nonisolated struct ConjugationMap: Equatable, Sendable {
   /// before finite parts, and each kind is alphabetical.
   let entriesByConjugation: [String: [Entry]]
 
-  init(entriesByConjugation: [String: [Entry]]) { // swiftlint:disable:this unneeded_synthesized_initializer
+  /// The keys that hold ß, by their Swiss spelling: weiss to weiß.
+  private let sharpSKeysBySwissSpelling: [String: [String]]
+
+  init(entriesByConjugation: [String: [Entry]]) {
     self.entriesByConjugation = entriesByConjugation
+    sharpSKeysBySwissSpelling = Dictionary(grouping: entriesByConjugation.keys.filter { $0.contains("ß") }, by: Self.swissSpelling)
+      .mapValues { $0.sorted() }
   }
 
+  /// The entries under this spelling alone. Search folds spellings itself, through
+  /// `ConjugationIndex`, and tells a folded match from a literal one by the key it came from.
   func entries(for conjugation: String) -> [Entry] {
     entriesByConjugation[conjugation.lowercased()] ?? []
+  }
+
+  /// The entries under this spelling and under its other spelling of ß, since the keys keep ß and
+  /// a conjugation written for Switzerland does not: weiss is wissen's and weißen's there, as weiß
+  /// is in the north. The entries of the spelling given come first.
+  func entriesInEitherSpellingOfSharpS(for conjugation: String) -> [Entry] {
+    let key = conjugation.lowercased()
+    let swissKey = Self.swissSpelling(of: key)
+    var entries = entriesByConjugation[key] ?? []
+    for otherKey in [swissKey] + (sharpSKeysBySwissSpelling[swissKey] ?? []) where otherKey != key {
+      for entry in entriesByConjugation[otherKey] ?? [] where !entries.contains(entry) {
+        entries.append(entry)
+      }
+    }
+    return entries
+  }
+
+  private static func swissSpelling(of key: String) -> String {
+    key.replacingOccurrences(of: "ß", with: Umlaut.sharpSSpelling)
   }
 
   /// The copy in the app bundle, loaded on first use. Loading takes a moment, so a caller on

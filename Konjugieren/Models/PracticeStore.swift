@@ -1,6 +1,9 @@
 // Copyright © 2026 Josh Adams. All rights reserved.
 
 import Foundation
+import os
+
+nonisolated private let practiceStoreLogger = KonjugierenLogger.logger(category: "PracticeStore")
 
 /// The app's view of `PracticeRecord`: it maps questions and lookups to items, saves each change
 /// to the App Group's defaults, and answers in verbs for the review card.
@@ -44,18 +47,45 @@ final class PracticeStore {
   init(getterSetter: GetterSetter, calendar: Calendar = .autoupdatingCurrent) {
     self.getterSetter = getterSetter
     self.calendar = calendar
-    record = getterSetter.get(key: PracticeRecord.storageKey).flatMap(PracticeRecord.init(json:)) ?? PracticeRecord()
-    lastResult = getterSetter.getCodable(key: LastQuizResult.storageKey)
-    speedRoundBest = getterSetter.getCodable(key: Self.speedRoundBestKey)
-    dailyStreak = getterSetter.getCodable(key: DailyStreak.storageKey) ?? DailyStreak()
-    levelBests = getterSetter.getCodable(key: Self.levelBestsKey) ?? [:]
-    challengeResults = getterSetter.getCodable(key: DailyChallengeResult.storageKey) ?? []
-    cardDismissal = getterSetter.getCodable(key: Self.cardDismissalKey)
+    record = Self.load(PracticeRecord.storageKey, from: getterSetter, decoding: PracticeRecord.init(json:)) ?? PracticeRecord()
+    lastResult = Self.load(LastQuizResult.storageKey, from: getterSetter)
+    speedRoundBest = Self.load(Self.speedRoundBestKey, from: getterSetter)
+    dailyStreak = Self.load(DailyStreak.storageKey, from: getterSetter) ?? DailyStreak()
+    levelBests = Self.load(Self.levelBestsKey, from: getterSetter) ?? [:]
+    challengeResults = Self.load(DailyChallengeResult.storageKey, from: getterSetter) ?? []
+    cardDismissal = Self.load(Self.cardDismissalKey, from: getterSetter)
   }
 
   static let speedRoundBestKey = "speedRoundBest"
   static let levelBestsKey = "levelBests"
   static let cardDismissalKey = "reviewCardDismissal"
+
+  /// Where a stored value that does not decode is copied, under its own key with this suffix.
+  /// The store's next save would otherwise replace it with an empty one, so a change of format
+  /// that a build failed to read would cost the learner the record that a fixed build could read.
+  /// Only the latest failure is kept, since it holds everything the learner did before it.
+  static func setAsideKey(for key: String) -> String {
+    "\(key).undecodable"
+  }
+
+  private static func load<Value: Decodable>(_ key: String, from getterSetter: GetterSetter) -> Value? {
+    load(key, from: getterSetter) { json in
+      json.data(using: .utf8).flatMap { try? JSONDecoder().decode(Value.self, from: $0) }
+    }
+  }
+
+  private static func load<Value>(_ key: String, from getterSetter: GetterSetter, decoding decode: (String) -> Value?) -> Value? {
+    guard let json = getterSetter.get(key: key) else {
+      return nil
+    }
+    if let value = decode(json) {
+      return value
+    }
+    let setAsideKey = setAsideKey(for: key)
+    getterSetter.set(key: setAsideKey, value: json)
+    practiceStoreLogger.error("The stored \(key, privacy: .public) did not decode. Its \(json.utf8.count) bytes were copied to \(setAsideKey, privacy: .public).")
+    return nil
+  }
 
   var isEmpty: Bool {
     record.isEmpty
@@ -218,6 +248,9 @@ final class PracticeStore {
     getterSetter.remove(key: Self.levelBestsKey)
     cardDismissal = nil
     getterSetter.remove(key: Self.cardDismissalKey)
+    for key in [PracticeRecord.storageKey, LastQuizResult.storageKey, Self.speedRoundBestKey, DailyStreak.storageKey, Self.levelBestsKey, Self.cardDismissalKey] {
+      getterSetter.remove(key: Self.setAsideKey(for: key))
+    }
   }
 
   private func save() {

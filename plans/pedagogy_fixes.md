@@ -34,7 +34,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 8 | Done | 2026-11-29 | `ef881d8` | L15, L17, C1, C2, C3 | D13 |
 | 9 | Done | 2026-11-29 | `89d9ebe` | P1, P2, P3, P4, P8 (its first step), P10 | D14, extended by Josh on 2026-11-29 to a later round's quit and abandonment |
 | 10 | Done | 2026-11-29 | `0e9396c` | P5, P6, P7, G1 (already done by Phases 6 and 7), G2, G3; and `viewCollection`'s one-verb groups, which the audit raised | None; Josh reads the staged text, and left `viewCollection` to the session (2026-11-29) |
-| 11 | Not started | | | C4, C5, C8, C9, L18 | D15 |
+| 11 | Awaiting Josh | 2026-11-29 | | C4, C5, C8, C9, L18 | D15 |
 | 12 | Not started | | | S1, S3, S6, S8 | None |
 | 13 | Not started | | | S2, S7, S5 (the rest) | None |
 | 14 | Not started | | | T3, T4, T5, T6, T7, T8, T9, G5 | None |
@@ -592,6 +592,11 @@ test was written. The plan takes the level and counts at most ten. The probe's B
   follows what short sentences say most easily. It is recorded here so that the next batch can
   lean the other way.
 
+**Fixed on `main` (2026-11-29, Phase 11)**: the English now reads "Please get me a glass of
+water!" `noEnglishSentenceHoldsItsAnswer` checks every sentence for an English word that is a
+blank's answer, and this was the only one of the 736. The second point is a note for the next
+batch and needs no fix.
+
 <a id="l19"></a>
 ### L19. Dismissing the review card hides its items from today's Review (Read, Low)
 
@@ -696,6 +701,12 @@ that writes the prompt is right.
 
 **Fix.** Fold ß to ss on both sides of the lookup in `ConjugationMap.entries(for:)`.
 
+**Fixed on `main` (2026-11-29, Phase 11)**, not in `entries(for:)` but beside it. Search calls
+`entries(for:)` with keys it has already folded through `ConjugationIndex`, and it marks a match
+folded or literal by the key it came from, so folding inside that method would have mislabeled
+search's matches. `entriesInEitherSpellingOfSharpS(for:)` folds both sides, and
+`RecognitionQuestion.cells(writing:asked:map:)` uses it.
+
 <a id="c5"></a>
 ### C5. A record that fails to decode is replaced by an empty one (Read, Low)
 
@@ -708,6 +719,11 @@ through `getCodable`. Nothing has shipped, so nothing is at risk today.
 **Fix.** On a failed decode, copy the stored string to a second key before anything writes, and
 log it. Add a test that decodes a pinned JSON string of today's format, so that a change to the
 format fails a test rather than a learner.
+
+**Fixed on `main` (2026-11-29, Phase 11)**, for all seven values `PracticeStore` loads, the Speed
+Round's best and the card's dismissal included. A value that does not decode is copied to its key
+plus `.undecodable` and logged before anything can save over it. Reset Practice removes the copies
+of what it clears and keeps the challenge results'.
 
 <a id="c6"></a>
 ### C6. The quiz's injected clock reaches only the streak (Run, Medium)
@@ -765,6 +781,11 @@ uses. A typical 100-verb list is about 1,230 bytes, a code of about 135 modules.
 coarse, and a corpus with longer infinitives can pass the capacity, at which `QRCode.image(for:)`
 returns nil. `theLongestListFitsACode` checks only that an image came back. See [D15](#d15).
 
+**Fixed on `main` (2026-11-29, Phase 11)**, as [D15](#d15) rules. Measured by its length in a
+link, the worst case had already passed the capacity: the hundred densest infinitives made 2,390
+bytes and no code at all. The old test ranked infinitives by letters, not by their percent-encoded
+bytes, and so passed.
+
 <a id="c9"></a>
 ### C9. A shared My Verbs carries the sharer's recent lookups (Read, Low)
 
@@ -773,6 +794,10 @@ My Verbs, and `LearnerVerbs.myVerbs` is the starred verbs followed by up to 20 o
 not starred (`Shared/LearnerVerbs.swift:83-85`). A teacher who starred this week's verbs also
 hands the class whatever else she looked up, and the share menu says only "My Verbs". Beyond 100
 the oldest stars are dropped without a word. See [D15](#d15).
+
+**Fixed on `main` (2026-11-29, Phase 11)**, as [D15](#d15) rules. The menu's header also says
+when more than 100 are starred ("Shares the latest 100 of your 120 starred verbs") and when none
+is, since the level then chooses the verbs.
 
 ## Privacy
 
@@ -2611,6 +2636,70 @@ that is not starred; a list of 40 makes a link of 40 and a code of 30; the worst
 decodes to its own link.
 
 **How it differed:**
+
+- **C4's fold is a second lookup, not a change to `entries(for:)`.** Search already folds through
+  `ConjugationIndex` and tells a folded match from a literal one by the key it looked up, so a fold
+  inside `entries(for:)` would have returned a ß key's entries under a literal ss key, labeled
+  literal. The map now keeps the
+  keys that hold ß by their Swiss spelling, and `entriesInEitherSpellingOfSharpS(for:)` serves
+  Name the Conjugation. `inSwitzerlandWeissBelongsToWissenAndWeißen` spells the prompt with
+  `inRegion(.switzerland)` rather than setting `Current.settings.region`, since `RecognitionTests`
+  runs in parallel with suites that read the region. It failed against the old code (weißen's
+  Imperativ graded wrong) and passes.
+- **C5 covers seven values, not five.** The phase named the record, the streak, the level bests,
+  the last result, and the challenge results. The Speed Round's best and the card's dismissal load
+  the same way, so `PracticeStore.load` sets aside any of the seven. The second key is the first
+  plus `.undecodable`, and holds only the latest failure, which has everything before it. Reset
+  Practice removes the copies of what it clears and keeps the challenge results' copy, as it keeps
+  the results. The pinned strings in `todaysStoredFormatDecodes` were printed by the store itself
+  through a probe, now deleted. The set-aside test, parameterized over the seven keys, failed 14
+  times against the old code. No privacy text changed: the copy stays on the device, as the
+  record does.
+- **D15's share is built from the store, not from a list of verbs.** `PracticeSet(sharing:level:learnerVerbs:)`
+  takes the `LearnerVerbStore`, so `aSharedMyVerbsHoldsNoVerbThatIsNotStarred` exercises what the
+  hub passes rather than whatever a caller chose to hand in. Against the old behavior it shared all
+  five verbs of My Verbs, three of them only opened.
+- **The menu says more than "starred verbs".** Its header gives the count ("Shares your 2 starred
+  verbs"), and two cases the phase did not name: more than 100 starred ("Shares the latest 100 of
+  your 120 starred verbs") and none starred ("No verb is starred, so the level chooses the verbs"),
+  since sharing an empty list leaves the verbs to the level. The summary says "Starred Verbs · 2
+  verbs". A link does not carry the label, so the opener's summary says "Verb List", as before.
+- **The QR cap lives in `deeplink(source: .qrCode)`.** `forQRCode` cuts a list to 30, and the link
+  for a QR code always goes through it, so no caller can draw a code finer than the cap. The QR
+  screen's caption shows the code's set, and a bold line beneath says "This code holds the first 30
+  of the set's 40 verbs. Share the link to send them all."
+- **C8's warning had already come true.** Measured by its percent-encoded length in a link (an
+  umlaut or ß is six bytes), the hundred densest infinitives with every conjugationgroup made 2,390
+  bytes, more than any code holds at medium correction, and `QRCode.image(for:)` returned nil. The
+  old `theLongestListFitsACode` ranked infinitives by UTF-8 letters and so passed. The new test
+  ranks by link length, reads the densest 30-verb code back as its link, and bounds it at 1,100
+  bytes and 125 modules with the quiet zone (1,008 and 123 on 2026-11-29, a version-26 code). A
+  typical 30 verbs make a 93-module code.
+- **L18.** The English is now "Please get me a glass of water!" `noEnglishSentenceHoldsItsAnswer`
+  failed on that sentence alone of the 736, and passes. `gap_sentences.py status` reports 736
+  reviewed. `plans/gap_sentences_batch_1.md` keeps the old English, as the record of what was
+  reviewed.
+- **Found, and fixed at Josh's word: a hand-edited custom quiz crashed the app at launch.**
+  Seeding the simulator's `customQuiz` with unencoded umlauts (`infinitives=können,…`) trapped in
+  `URLComponents.percentEncodedQuery`'s setter, called from `CustomQuiz.init(rawValue:)`, before
+  the first screen. The app always writes the value percent-encoded, and a link's query reaches
+  the init already encoded, so no learner could reach it, but it was C5's hazard in another store.
+  The init now parses the value with `URLComponents(string:)`, which since iOS 17 percent-encodes
+  an invalid character rather than failing, so a hand-edited value is read as far as it can be.
+  `aStoredFormThatIsNotPercentEncodedIsReadAtLaunch`, through `Settings` as the launch reads it,
+  and `noCharacterInAStoredFormTraps`, over printable ASCII, a few non-ASCII characters, and
+  broken percent escapes, both crashed the test host against the old code and pass.
+- **The full run** passed with 1,176 tests in 115 suites, in English (serial), with one known
+  issue, the bridge test's deliberate violation. SwiftLint: 0 violations. `check_docs.py`: 0
+  problems, with README's count raised to 1,176 and its file count corrected to seventy-six, which
+  was already stale.
+- **On the devices.** The iPhone, seeded with two starred verbs and three only opened and a custom
+  quiz of the Imperativ over My Verbs: the menu read "Shares your 2 starred verbs" in English and
+  "Teilt deine 2 Verben mit Stern" in German, and the QR caption "Starred Verbs · 2 verbs", with no
+  note. Seeded with a 40-verb list: the QR caption read "Verb List · 30 verbs" with the note, in
+  English and in German ("Dieser Code enthält die ersten 30 der 40 Verben des Übungssets…"). The
+  iPad, with the 40-verb list: the QR screen and the note laid out on one line, and the menu of a
+  list showed no empty header. The simulators' seeded values were restored afterward.
 
 ## Phase 12: One Shape for a Quiz's Modes
 

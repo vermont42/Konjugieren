@@ -197,6 +197,70 @@ struct PracticeRecordTests {
     #expect(practice.cardOffer(at: date(5)) == nil)
   }
 
+  // A stored value that a later build cannot read must not be lost when the next answer saves an
+  // empty one over it, so its bytes are copied to a second key first.
+  // The keys are written out, since they are part of the stored format too.
+  @Test(arguments: ["practiceRecord", "lastQuizResult", "speedRoundBest", "dailyStreak", "levelBests", "dailyChallengeResults", "reviewCardDismissal"])
+  func aValueThatFailsToDecodeIsSetAsideBeforeAnythingSavesOverIt(key: String) throws {
+    let malformed = #"{"aFieldNoBuildWrote": true}"#
+    let getterSetter = GetterSetterFake(dictionary: [key: malformed])
+    let practice = store(getterSetter)
+    #expect(getterSetter.get(key: "\(key).undecodable") == malformed)
+
+    practice.recordAnswer(verb: try #require(Verb.verbs["singen"]), conjugationgroup: .präteritumIndikativ(.firstSingular), readingIndex: 0, answer: .right, at: date(1))
+    practice.recordResult(LastQuizResult(kind: .allVerbs, subject: nil, level: .beginner, score: 10, correctCount: 1, secondAttemptCount: 0, questionCount: 1, date: date(1)))
+    practice.recordSpeedRound(3)
+    practice.recordRankedScore(10, level: .beginner)
+    practice.dismissCard(at: date(1))
+    #expect(getterSetter.get(key: "\(key).undecodable") == malformed)
+    #expect(store(getterSetter).record == practice.record)
+  }
+
+  @Test func aValueThatDecodesIsNotSetAside() throws {
+    let getterSetter = GetterSetterFake()
+    store(getterSetter).recordAnswer(verb: try #require(Verb.verbs["singen"]), conjugationgroup: .perfektpartizip, readingIndex: 0, answer: .wrong, at: date(1))
+    _ = store(getterSetter)
+    #expect(!getterSetter.dictionary.keys.contains { $0.hasSuffix(".undecodable") })
+  }
+
+  // Today's stored format, pinned. A change that stops a field decoding, such as a new field that
+  // is not optional, fails here rather than emptying a learner's record.
+  @Test func todaysStoredFormatDecodes() throws {
+    let getterSetter = GetterSetterFake(dictionary: Self.pinnedFormat)
+    let practice = store(getterSetter)
+
+    var record = PracticeRecord()
+    record.recordAnswer(präsensDu, answer: .wrong, at: date(1), calendar: calendar)
+    record.recordLookup([.keyConjugation(infinitiv: "singen", readingIndex: 0, stem: .präteritum)], at: date(2), reschedules: true, calendar: calendar)
+    #expect(practice.record == record)
+
+    var streak = DailyStreak()
+    streak.recordSession(at: date(3), calendar: calendar)
+    #expect(practice.dailyStreak == streak)
+    #expect(practice.levelBest(at: .beginner) == 40)
+    #expect(practice.lastResult == LastQuizResult(kind: .daily, subject: nil, level: .beginner, score: 30, correctCount: 3, secondAttemptCount: 0, questionCount: 5, date: date(4)))
+    #expect(practice.challengeResults == [DailyChallengeResult(key: DailyChallenge.Key(day: "2026-11-04", level: .elementary), outcomes: [.right, .secondTry, .wrong])])
+    #expect(!getterSetter.dictionary.keys.contains { $0.hasSuffix(".undecodable") })
+  }
+
+  /// Written by the store on 2026-11-29. Dates are seconds since 2001-01-01 UTC, JSONEncoder's
+  /// default: 815227200 is 2026-11-01 at noon.
+  private static let pinnedFormat: [String: String] = [
+    "practiceRecord": #"{"entries":{"key:singen:0:praeteritum":{"lastLookedUp":815313600,"schedule":{"box":0,"due":815356800}},"pattern:praesens_indikativ:ss":{"lastAnswerWasRight":false,"lastAnswered":815227200,"schedule":{"box":0,"due":815270400}}}}"#,
+    "dailyStreak": #"{"sessions":{"2026-11-03":1}}"#,
+    "levelBests": #"{"beginner":40}"#,
+    "lastQuizResult": #"{"correctCount":3,"date":815486400,"kind":"daily","levelKey":"beginner","questionCount":5,"score":30,"secondAttemptCount":0}"#,
+    "dailyChallengeResults": #"[{"key":{"day":"2026-11-04","levelKey":"elementary"},"outcomes":["right","secondTry","wrong"]}]"#
+  ]
+
+  // Reset Practice keeps the challenge results, so it keeps a copy of them set aside too.
+  @Test func aResetForgetsWhatWasSetAsideExceptTheChallengeResults() {
+    let keys = ["practiceRecord", "lastQuizResult", "speedRoundBest", "dailyStreak", "levelBests", "dailyChallengeResults", "reviewCardDismissal"]
+    let getterSetter = GetterSetterFake(dictionary: Dictionary(uniqueKeysWithValues: keys.map { ($0, "[") }))
+    store(getterSetter).reset()
+    #expect(getterSetter.dictionary.keys.filter { $0.hasSuffix(".undecodable") } == ["dailyChallengeResults.undecodable"])
+  }
+
   @Test func aResetIsKept() throws {
     let getterSetter = GetterSetterFake()
     let practice = store(getterSetter)

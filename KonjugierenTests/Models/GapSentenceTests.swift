@@ -21,6 +21,17 @@ struct GapSentenceTests {
     return GapSentences.decode(data)[0]
   }
 
+  // The English is shown with the sentence, so a word it shares with the blank gives the answer
+  // away: "Please bring me a glass of water!" beside {Bring}.
+  @Test func noEnglishSentenceHoldsItsAnswer() {
+    for sentence in GapSentences.all {
+      let englishWords = Set(sentence.english.lowercased().split { !$0.isLetter }.map(String.init))
+      for answer in sentence.blankAnswers where englishWords.contains(answer.lowercased()) {
+        Issue.record("\(sentence.id): the English holds the answer \(answer)")
+      }
+    }
+  }
+
   @Test func theBundleHoldsTheSentences() {
     #expect(GapSentences.all.count >= 100)
   }

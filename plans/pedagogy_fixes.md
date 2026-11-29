@@ -32,7 +32,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 6 | Done | 2026-11-28 | `27e4343` | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
 | 7 | Done | 2026-11-29 | `05b24be` | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |
 | 8 | Done | 2026-11-29 | `ef881d8` | L15, L17, C1, C2, C3 | D13 |
-| 9 | Awaiting Josh | 2026-11-29 | | P1, P2, P3, P4, P8 (its first step), P10 | D14 |
+| 9 | Done | 2026-11-29 | `89d9ebe` | P1, P2, P3, P4, P8 (its first step), P10 | D14, extended by Josh on 2026-11-29 to a later round's quit and abandonment |
 | 10 | Not started | | | P5, P6, P7, G1, G2, G3 | None; Josh reads the staged text |
 | 11 | Not started | | | C4, C5, C8, C9, L18 | D15 |
 | 12 | Not started | | | S1, S3, S6, S8 | None |

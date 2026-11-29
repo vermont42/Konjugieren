@@ -1350,7 +1350,10 @@ And should Ten More avoid the questions of the session's earlier rounds while ot
 
 **Answered (Josh, 2026-11-27): the mix (a), due items (b), the points (a).** The second answer
 narrows his ruling of 2026-11-13 that a default session mixes in up to three due items: the
-first round now has none, and Ten More, the daily session, and Review ask them.
+first round now has none, and Ten More, the daily session, and Review ask them. Where three strong
+due items, two core slots, and Elementary's Präteritum leave a Ten More round six strong questions,
+the due items stay (2026-11-28, left by Josh to Phase 6's judgment): practice before examination,
+and Ten More is never ranked.
 
 <a id="d11"></a>
 **D11. Two rulings on the daily challenge.** ([L12](#l12), [L13](#l13))
@@ -2035,8 +2038,10 @@ with items due asks none of them, and its Ten More asks up to three.
   verb is strong or mixed. Three strong due items, the two core slots, and Elementary's Präteritum
   make six strong questions in a Ten More round. The first test run caught it at seed 28, through
   items an earlier test had left due in the shared record. The first round has no due items, so
-  the ranked round's five strong of ten always hold. Josh may want Ten More to take fewer strong
-  due items when that happens; nothing here does so.
+  the ranked round's five strong of ten always hold. **Settled 2026-11-28** (Josh left it to the
+  session's judgment): Ten More keeps its due items and asks the sixth strong question. Due items
+  are the learner's own weak points, Decision 2 puts practice before examination, and Ten More is
+  never ranked.
 - **Distinct questions** (D9). `QuizDraw.questions` draws without replacement over
   `QuizQuestionKey` (verb, cell, reading). A candidate with no unasked cell leaves the kind's
   matches, and a kind with none left leaves the draw, so a small scope gives every question it has
@@ -2059,7 +2064,8 @@ with items due asks none of them, and its Ten More asks up to three.
   forms, in place of the description, and VoiceOver reads it as Start's hint: "These verbs and
   conjugationgroups hold only 9 questions, and the quiz asks each of them once." / "Diese Verben
   und Conjugationgroups enthalten nur 9 Fragen, und das Quiz stellt jede davon einmal." On the
-  practice set it replaces "Someone shared this choice…" too. **Josh may reword it.** The
+  practice set it replaces "Someone shared this choice…" too, while the summary card beneath still
+  says what was shared. **Kept as written** (Josh left the wording to the session, 2026-11-28). The
   collection page's Quiz hint, which said a 10-question quiz whatever the collection held, now
   gives the same length. The default quiz, the Daily Session, and the other modes never run short
   and keep their strings.

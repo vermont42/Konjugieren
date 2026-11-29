@@ -598,7 +598,9 @@ ruling of 2026-11-13 that every round mixes them in). A key conjugation asks its
 er form of the Präsens, Präteritum, or Perfekt) of its verb; a pattern asks its cell of a weak verb
 from the level's band. An item the level does not ask, or a verb beyond the band, waits for Review,
 so the default quiz stays within its level. Every Ten More round does the same. The round's mix
-counts the due questions, so a strong due item takes one of the five strong places. The daily
+counts the due questions, so a strong due item takes one of the five strong places. Since every
+core verb is strong, three strong due items, two core slots, and Elementary's Präteritum leave six
+strong questions, and the due items stay: Ten More is never ranked (2026-11-28). The daily
 session and Review ask due items in their own rounds. Scoped quizzes mix in nothing.
 
 **Reset Practice**, in Settings' last card while there is a record, a last result, or a kept wrong

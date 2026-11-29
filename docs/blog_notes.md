@@ -13511,7 +13511,12 @@ Looking at the screen found one more untrue sentence. A practice set over bitten
 "Ten questions, and ten more whenever you like", and it now asks nine and offers nothing more.
 A custom quiz or practice set whose choice holds fewer than ten questions now says so in place of
 that line ("These verbs and conjugationgroups hold only 9 questions, and the quiz asks each of them
-once."), and VoiceOver reads it as Start's hint. Josh may reword it.
+once."), and VoiceOver reads it as Start's hint.
+
+Josh left the two open questions to my judgment. The line stays as written. And a Ten More round
+that ends up with six strong questions keeps its due items. Those items are the learner's own
+weak points, Decision 2 puts practice before examination, and Ten More is never ranked, so an
+exact five matters only in the first round, where it always holds.
 
 The full suite passed with 1,130 tests. Its testing took 245 seconds, against 257 for the code
 before the phase, measured the same evening, so the phase costs the run nothing.

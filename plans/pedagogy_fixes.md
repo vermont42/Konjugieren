@@ -27,7 +27,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 1 | Done | 2026-11-28 | `a46579b` | L4 (but its ending rules), L20, L21, S4 | None |
 | 2 | Done | 2026-11-28 | `a46579b`, `8efe47a` (the doublets) | L8, L4 (the ending rules) | D4, D8. The Duden list ([`pedagogy_phase2_doublet_audit.md`](pedagogy_phase2_doublet_audit.md)) and the three lines were settled by the session at Josh's request |
 | 3 | Done | 2026-11-28 | `852649d` | L2, L3, L5, C6 | D2, D3, D5 |
-| 4 | Awaiting Josh | 2026-11-28 | | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro, and the Speed Round's) | D6, D7 |
+| 4 | Done | 2026-11-28 | `b9cf1ee` | L6, L7, L19, P9, G4 (the schedule's comment, Mastery's intro, and the Speed Round's) | D6, D7 |
 | 5 | Not started | | | L1 | D1. Josh still reviews the list of verbs |
 | 6 | Not started | | | L9, L10, L11, L16, T1, S5 (what a level asks) | D9, D10 |
 | 7 | Not started | | | L12, L13, L14, C7, T2, G4 (the challenge's comment) | D10, D11, D12 |

@@ -140,7 +140,9 @@ Assign every swept file a tier in Phase 0.
   a Dehnungs-h does not trigger epenthesis, that *geschrien* is contracted from *geschrieen*.
   Conjugar: why me and nos may follow any command (they are also objects: dime, dinos). Conjuguer:
   why pleuvoir is named as impersonal outright (its defect group also holds poindre, which takes a
-  real subject).
+  real subject). A note saying which *sense* of a multi-reading verb takes which auxiliary stays
+  too: Konjugieren's expected value `"IST umgelaufen"` holds the auxiliary, not that it belongs to
+  the sense *kursieren*.
 - **Apple-framework, concurrency, and isolation constraints**, SE-number and radar workarounds,
   and forum URLs that document a workaround.
 - **Ordering guarantees, deliberate silent failures, measured costs, and magic numbers** (color
@@ -169,6 +171,13 @@ keeping, rewrite it so that it is true; otherwise delete it. Konjugieren: "Germa
 convert ß→ss after short vowel, but conjugator preserves consonant" sat above an expected value of
 `"schlOSS"`. The truth was the reverse of what it implied: the conjugator applies no ß/ss rule, so
 the ablaut group in `AblautGroups.xml` spells the ss itself (`OSS`).
+
+**Figures drift with the data.** A count or probability that was true of the data when written
+goes stale as the data grows, and nothing fails. Konjugieren: a many-seeds note said a broken draw
+would pass "two times in five", true of a pool of three and three sentences; the bundle grew to
+six and five, which makes it nearly one in two. A fixture comment counted "22 of these 30 answers"
+for a fixture whose export had been cut to its first ten. Recompute such a figure from the data,
+or cut it; never soften it into "several".
 
 ### Uncertain: collect, don't guess
 
@@ -203,6 +212,17 @@ ruling that names an app applies only in that app; there the name is scope, not 
   a regression test's reasoning. Keep the reasoning, restated as the rule the test pins rather
   than the bug it fixed ("`-1` passes the upper-bound check but must be rejected", not "the old
   fallback appended…").
+- **A bare date inside a ruling's sentence** (`… only a group of several verbs (2026-11-29)`,
+  beside a `(Josh, 2026-11-27)`) dates a ruling and stays.
+- **A `///` whose contract a rename could carry** (`Quiz.questionCount`'s "of a session's first
+  round, and of each Ten More"): keep the doc, and list the rename candidate in the sweep commit's
+  body so that a later code change can rename and then drop it.
+- **A one-word worked example on an enum case** (`/// gestudiert.` above a case whose name states
+  the rule): keep it. The case name abstracts the error; the example shows it.
+- **A why explained in two files**: keep one copy, at the code that implements the behavior, and
+  delete the other. Keep any contract sentence that sat beside the deleted copy.
+- **A thin doc that mostly restates its declaration**: keep it only if its extra clause states a
+  fact the signature cannot (what nil means, an ordering, which element is current).
 
 **Konjugieren**
 
@@ -254,8 +274,12 @@ this one spends the same window, so treat it as a gauge and keep headroom.
 
 ### Calibration
 
-No run has been measured yet. Until one has, plan with the split and the first-wave calibration
-alone.
+- **Konjugieren, full sweep:** about 3,850 non-header comment lines in twelve batches of 220 to 460
+  lines (ten Strict, one Permissive, one Docs), three waves of 2, 6, and 4 Sonnet agents. A batch
+  cost 0.3 to 0.5 points of the window. Phase 2 and Phase 3, with the orchestrator reading every
+  deletion and checking each correction against the data, cost about 3. The whole run went from 5%
+  to 15%, so a full sweep of a repo this size fits one window with room to spare, and a delta
+  sweep should cost a fraction of that.
 
 ## Procedure
 
@@ -293,7 +317,8 @@ alone.
    ```
 
    The awk counts lines with `//` anywhere, so deeplink strings inflate it slightly. It is a sizing
-   tool, not a verdict.
+   tool, not a verdict. **For a full sweep**, size by the comment lines below each file's header
+   instead: file headers run five to ten lines each and would otherwise double the count.
 6. **Find the drifted comments**: those older than `BASE` whose code, in the five lines below,
    changed since. Save the [drift finder](#the-drift-finder) to the scratchpad and run
    `python3 <scratchpad>/drift_finder.py "$BASE"` from the repo root. Each line it prints is a
@@ -360,6 +385,13 @@ Rules:
 - Never change code, string literals (`//` inside a string is code), or user-facing copy.
 - Read the code under each comment before deciding. Lean toward deletion.
 - Write no new comments. When trimming, follow <PROSE RULES>: no em dash between clauses.
+  Rewrap a trimmed comment to the file's width (about 100 columns).
+- Do not soften a specific figure into a vague one ("eleven" into "several"): keep it if it
+  is still true, or delete the sentence.
+- Do not move comments between declarations. A doc stacked above the wrong one is deleted,
+  or listed under UNCERTAIN.
+- When a trim drops a "so that …" clause as history, check that the why survives: restate it
+  as the current reason rather than lose it.
 - Run no git command that changes the tree or index (no checkout, restore, stash, add,
   commit), and do not build or test. The orchestrator does both once, after all agents.
 - Ignore SourceKit diagnostics such as "Cannot find type X in scope"; a comment edit
@@ -374,7 +406,10 @@ UNCERTAIN: <file>:<line> | <comment text> | <class> | <your recommendation>
 ```
 
 The Docs-tier agent gets the same brief with its tier's narrower mandate, and is told to leave
-`docs/blog_notes.md` alone.
+`docs/blog_notes.md` alone. It is also told which docs are records of their day (research
+reports, audits), which leave a phase that names a live pipeline's stage alone, and, where the
+repo has a doc checker (Konjugieren's `scripts/check_docs.py`, which verifies the commit hashes
+`roadmap.md` cites), to run it before and after.
 
 ### Phase 2: Verify (orchestrator)
 
@@ -382,10 +417,14 @@ Sonnet's judgment is good and its lean toward deletion is what Josh wants, so th
 against is a lost *why*, not a surviving label.
 
 1. **Prove comment-only.** Run the [checker](#the-comment-only-checker) against `HEAD`. For each
-   file it flags, find the code change with `git diff` and undo it with Edit. Review any changed
-   non-Swift file by eye: in a `.py` file only `#` lines and docstrings may change.
+   file it flags, find the code change with `git diff` and undo it with Edit. For a changed `.py`
+   file, compare `ast.dump` of both copies with every docstring blanked; for a `.sh` file, compare
+   the lines that are not `#` comments. Equal means comment-only.
 2. **Read the deletions yourself**, root by root (`git diff -- <root>`), with the most attention on
-   the engine, model files, and tests with linguistic content. Restore any deleted comment that
+   the engine, model files, and tests with linguistic content. **Read the diff, not the reports:**
+   an agent can leave a deletion out of its report, and in Konjugieren's first run one omitted
+   the deletion of the ge- placement rule above `perfektpartizipWithGeAndPrefix`, the very kind of
+   comment CLAUDE.md names as the model keep. Restore any deleted comment that
    passes the governing test. Read every EDIT in the reports for quality and style, and verify
    each correction against the code or data it cites, since a wrong correction is worse than the
    stale comment it replaced.

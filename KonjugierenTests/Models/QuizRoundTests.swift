@@ -287,14 +287,14 @@ extension QuizTests {
       Current.settings.quizLevel = .intermediate
     }
 
-    @Test func aQuizInProgressRecordsTheQuestionReached() {
+    @Test func aQuizInProgressRecordsTheQuestionReached() throws {
       reset()
       let quiz = Quiz(timerInterval: 0.001)
       quiz.start()
       #expect(QuizAbandonment.entries(getterSetter: getterSetter).values.map(\.questionNumber) == [1])
 
-      quiz.submitAnswer(quiz.questions[0].correctAnswer)
-      quiz.submitAnswer(quiz.questions[1].correctAnswer)
+      try QuizDriver.answer(quiz)
+      try QuizDriver.answer(quiz)
       let entry = QuizAbandonment.entries(getterSetter: getterSetter).values.first
       #expect(entry == QuizAbandonment.Entry(level: "intermediate", source: "tab", questionNumber: 3))
 

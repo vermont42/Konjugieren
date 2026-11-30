@@ -354,6 +354,7 @@ KonjugierenTests/
 │   ├── DeeplinkTests.swift     # The deeplink grammar: every route, the `source` and `match` query items, the search route, stable-key articles, every WidgetDeeplink, the control and quick-action links, a link to nothing leaving a pending search, and Handoff and the Open Verb shortcut going through the route
 │   ├── MixedCaseAccessibilityTests.swift  # VoiceOver label generation tests
 │   ├── MixedCaseSegmenterTests.swift  # Ablaut segmentation tests (empty/all-regular/all-irregular/formal Sie)
+│   ├── QuizTestSupport.swift   # Not a test: what the quiz's suites share. `.freshPractice`, the trait `QuizTests` carries, gives each test an empty practice record and error history and puts back the quiz level; `QuizDriver` answers each kind of question as the app's views do; `Signals` reads the analytics spy
 │   ├── SearchPromptTests.swift # SearchPrompt: the prompt chosen by field width, text size, and size class, including a 375-point iPhone at XXXL
 │   ├── SettingsTests.swift     # Settings persistence and default-value tests
 │   ├── StringExtensionsTests.swift  # Rich text parsing and error handling tests

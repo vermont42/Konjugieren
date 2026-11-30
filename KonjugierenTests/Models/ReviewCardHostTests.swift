@@ -14,10 +14,10 @@ struct ReviewCardHostTests {
   private let clock = Clock()
 
   private final class Clock {
-    var now = Date.now
+    var now = Date(timeIntervalSince1970: 1_800_000_000)
   }
 
-  private static let monthAgo = Date.now.addingTimeInterval(-30 * 24 * 60 * 60)
+  private static let monthAgo = Date(timeIntervalSince1970: 1_800_000_000).addingTimeInterval(-30 * 24 * 60 * 60)
   private static let day: TimeInterval = 24 * 60 * 60
 
   private func host(lookingUp infinitivs: String...) throws -> ReviewCardHost {

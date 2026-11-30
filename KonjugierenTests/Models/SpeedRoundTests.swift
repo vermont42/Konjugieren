@@ -82,20 +82,28 @@ struct SpeedRoundTests {
   }
 
   /// Each item is asked once before any is asked again, and none twice running, across a cycle's
-  /// end and across batches.
-  @Test func itemsComeRoundInTurnAndNeverTwiceRunning() throws {
-    let items = fiveItems
-    var rng = SeededRNG(seed: 8)
+  /// end and across batches. Over many seeds, since one seed's shuffles often oblige by chance:
+  /// five items in a random order repeat across a cycle's end one time in five, and two items one
+  /// time in two.
+  @Test(arguments: [2, 5])
+  func itemsComeRoundInTurnAndNeverTwiceRunning(itemCount: Int) throws {
+    let items = Array(fiveItems.prefix(itemCount))
     let pool = QuizLevel.elementary.pool
     let verbs = Quiz.defaultVerbs(for: .elementary)
-    let first = QuizDraw.speedRoundQuestions(for: items, pool: pool, verbs: verbs, count: 10, using: &rng).map(item)
-    let last = try #require(first.last)
-    let second = QuizDraw.speedRoundQuestions(for: items, pool: pool, verbs: verbs, count: 10, after: last, using: &rng).map(item)
+    for seed in UInt64(1)...100 {
+      var rng = SeededRNG(seed: seed)
+      let first = QuizDraw.speedRoundQuestions(for: items, pool: pool, verbs: verbs, count: 10, using: &rng).map(item)
+      let last = try #require(first.last)
+      let second = QuizDraw.speedRoundQuestions(for: items, pool: pool, verbs: verbs, count: 10, after: last, using: &rng).map(item)
 
-    #expect(Set(first.prefix(5)).count == 5)
-    #expect(Set(first.suffix(5)).count == 5)
-    let sequence = first + second
-    #expect(zip(sequence, sequence.dropFirst()).allSatisfy { $0 != $1 })
+      for batch in [first, second] {
+        for start in stride(from: 0, to: batch.count, by: itemCount) {
+          #expect(Set(batch[start..<(start + itemCount)]) == Set(items), "seed \(seed)")
+        }
+      }
+      let sequence = first + second
+      #expect(zip(sequence, sequence.dropFirst()).allSatisfy { $0 != $1 }, "seed \(seed)")
+    }
   }
 
   @Test func oneItemIsAskedOverAndOver() {
@@ -185,7 +193,7 @@ extension QuizTests {
     @discardableResult
     private func practice(mastering items: [PracticeItem]) throws -> PracticeStore {
       var record = PracticeRecord()
-      let start = Date.now.addingTimeInterval(-10 * 86_400)
+      let start = Date(timeIntervalSince1970: 1_800_000_000)
       for item in items {
         record.recordAnswer(item, answer: .right, at: start, calendar: calendar)
         record.recordAnswer(item, answer: .right, at: start.addingTimeInterval(4 * 86_400), calendar: calendar)
@@ -211,9 +219,9 @@ extension QuizTests {
 
     /// The quiz reads `clock`, which the tests move, and they read it with `clockTicked()`, so the
     /// real timer is set never to fire.
-    private func started() -> Quiz {
+    private func started(seed: UInt64 = 21) -> Quiz {
       Current.settings.quizLevel = .elementary
-      let quiz = Quiz(timerInterval: 10_000, randomSource: SeededRNG(seed: 21), now: clock.read)
+      let quiz = Quiz(timerInterval: 10_000, randomSource: SeededRNG(seed: seed), now: clock.read)
       quiz.start(scope: .speedRound())
       return quiz
     }
@@ -224,9 +232,26 @@ extension QuizTests {
       quiz.clockTicked()
     }
 
+    /// The quiz draws its next batch on reaching the last question of this one, and the new batch
+    /// must not open with the item on screen. Two items repeat across a batch's start one time in
+    /// two without that rule, so twenty seeds leave chance no room.
+    @Test func noItemIsAskedTwiceRunningAcrossABatch() throws {
+      try practice(mastering: Array(items.prefix(2)))
+      for seed in UInt64(1)...20 {
+        let quiz = started(seed: seed)
+        while quiz.isInProgress, quiz.questions.count <= SpeedRound.batchSize {
+          try QuizDriver.answer(quiz)
+        }
+        try QuizDriver.answer(quiz)
+        let asked = quiz.questions.map { PracticeItem.exercised(by: $0.conjugationgroup, of: $0.verb, readingIndex: $0.readingIndex) }
+        #expect(asked.count == 2 * SpeedRound.batchSize, "seed \(seed)")
+        #expect(zip(asked, asked.dropFirst()).allSatisfy { $0 != $1 }, "seed \(seed)")
+        quiz.quit()
+      }
+    }
+
     @Test func nothingMasteredStartsNothing() throws {
       try practice(mastering: [])
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
 
       #expect(!quiz.isInProgress)
@@ -234,7 +259,6 @@ extension QuizTests {
 
     @Test func aRightAnswerCountsAndAMissMovesOnAtOnce() throws {
       try practice(mastering: items)
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
       let first = try #require(quiz.currentQuestion)
 
@@ -261,7 +285,6 @@ extension QuizTests {
     /// A slip is no second attempt in a Speed Round: it is a miss.
     @Test func aSlipIsAMiss() throws {
       try practice(mastering: items)
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
       let question = try #require(quiz.currentQuestion)
       quiz.submitAnswer(String(question.correctAnswer.dropLast()))
@@ -273,7 +296,6 @@ extension QuizTests {
 
     @Test func theRecordAndTheErrorHistoryAreUntouched() throws {
       let practice = try practice(mastering: items)
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let before = practice.record
       let errorsBefore = QuizErrorHistory.load(getterSetter: Current.getterSetter).count
       let quiz = started()
@@ -289,7 +311,6 @@ extension QuizTests {
 
     @Test func everyQuestionIsAMasteredItem() throws {
       try practice(mastering: items)
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
       for _ in 0..<25 {
         quiz.submitAnswer(try #require(quiz.currentQuestion).correctAnswer)
@@ -306,7 +327,6 @@ extension QuizTests {
     /// The minute ends the round, drops the question left unanswered, and keeps a new best.
     @Test func sixtySecondsEndTheRoundAndKeepTheBest() throws {
       let practice = try practice(mastering: items)
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
       for index in 0..<4 {
         let question = try #require(quiz.currentQuestion)
@@ -342,7 +362,6 @@ extension QuizTests {
 
     @Test func aRoundPostsNoScoreAndSendsNoCounts() throws {
       try practice(mastering: items)
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let spy = Current.analytics as! AnalyticsSpy
       let gameCenter = Current.gameCenter as! GameCenterSpy
       let initialSignals = spy.signalNames.count
@@ -369,7 +388,6 @@ extension QuizTests {
     /// after the deadline, however late, ends it there.
     @Test func theRoundEndsAtItsDeadlineWhateverTheTicks() throws {
       try practice(mastering: items)
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
       for _ in 0..<(SpeedRound.duration * 3) {
         quiz.clockTicked()
@@ -395,7 +413,6 @@ extension QuizTests {
     /// the question on screen dropped.
     @Test func pausingStopsADefaultQuizButNotASpeedRound() throws {
       try practice(mastering: items)
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
       quiz.submitAnswer(try #require(quiz.currentQuestion).correctAnswer)
       tick(quiz, seconds: 20)

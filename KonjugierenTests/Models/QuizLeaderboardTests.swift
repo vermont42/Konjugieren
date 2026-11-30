@@ -19,12 +19,6 @@ extension QuizTests {
       return quiz
     }
 
-    private func finishRight(_ quiz: Quiz) {
-      while quiz.isInProgress {
-        quiz.submitAnswer(quiz.currentQuestion!.correctAnswer)
-      }
-    }
-
     private func miss(_ quiz: Quiz) {
       quiz.submitAnswer("definitelywrong")
       quiz.continueAfterCorrection()
@@ -46,21 +40,21 @@ extension QuizTests {
     }
 
     @Test(arguments: QuizLevel.allCases)
-    func aRankedSessionPostsToItsLevelsLeaderboard(level: QuizLevel) {
+    func aRankedSessionPostsToItsLevelsLeaderboard(level: QuizLevel) throws {
       let before = spy.submissions.count
       let quiz = startedQuiz(level: level)
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
 
       #expect(Array(spy.submissions.dropFirst(before)) == [
         GameCenterSpy.Submission(score: Quiz.questionCount * Quiz.pointsPerCorrect, level: level)
       ])
     }
 
-    @Test func theLevelIsTheOneTheQuizStartedAt() {
+    @Test func theLevelIsTheOneTheQuizStartedAt() throws {
       let before = spy.submissions.count
       let quiz = startedQuiz(level: .beginner)
       Current.settings.quizLevel = .advanced
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
 
       #expect(spy.submissions.dropFirst(before).map(\.level) == [.beginner])
     }
@@ -73,7 +67,7 @@ extension QuizTests {
       try #require(quiz.currentQuestion!.isSlip(slip))
       quiz.submitAnswer(slip)
       #expect(quiz.isAwaitingSecondAttempt)
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
 
       let expected = (Quiz.questionCount - 2) * Quiz.pointsPerCorrect + Quiz.pointsPerSecondAttempt
       #expect(quiz.reaskCount == 1)
@@ -81,17 +75,17 @@ extension QuizTests {
       #expect(spy.submissions.dropFirst(before).map(\.score) == [expected])
     }
 
-    @Test func tenMorePostsNothing() {
+    @Test func tenMorePostsNothing() throws {
       let quiz = startedQuiz()
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
       let afterFirstRound = spy.submissions.count
       quiz.continueSession()
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
 
       #expect(spy.submissions.count == afterFirstRound)
     }
 
-    @Test func aScopedQuizPostsNowhere() {
+    @Test func aScopedQuizPostsNowhere() throws {
       let before = spy.submissions.count
       for scope in [
         QuizScope.myVerbs([Verb.verbs["gehen"]!, Verb.verbs["sein"]!]),
@@ -100,7 +94,7 @@ extension QuizTests {
       ] {
         #expect(!scope.isRanked)
         let quiz = startedQuiz(scope: scope)
-        finishRight(quiz)
+        try QuizDriver.finish(quiz)
       }
 
       #expect(spy.submissions.count == before)

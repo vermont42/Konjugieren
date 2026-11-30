@@ -51,16 +51,28 @@ struct VerbEssentialsTests {
     #expect(!items[0].accepts(answers[1]))
   }
 
-  @Test func aRoundDrawsDistinctStrongVerbsFromTheBand() {
+  /// Five distinct verbs from six, over many seeds: five draws from six with repeats allowed are
+  /// all distinct about one time in eleven, so a draw that lost its guarantee fails here at once.
+  @Test func aRoundDrawsDistinctStrongVerbs() {
+    let verbs = Self.strongVerbs(QuizScope.verbEssentialsVerbCount + 1)
+    for seed in UInt64(1)...100 {
+      var generator = SeededRNG(seed: seed)
+      let steps = QuizDraw.verbEssentialsSteps(verbs: verbs, count: QuizScope.verbEssentialsVerbCount, using: &generator)
+
+      #expect(steps.count == QuizScope.verbEssentialsVerbCount)
+      #expect(Set(steps.map { $0[0].verb.infinitiv }).count == steps.count, "seed \(seed)")
+      #expect(steps.allSatisfy { $0.map(\.conjugationgroup) == Self.keyCells })
+    }
+  }
+
+  @Test func aRoundDrawsStrongVerbsFromTheBand() {
     let band = Quiz.defaultVerbs(for: .beginner)
     var generator = SeededRNG(seed: 11)
 
     let steps = QuizDraw.verbEssentialsSteps(verbs: band, count: QuizScope.verbEssentialsVerbCount, using: &generator)
 
     #expect(steps.count == QuizScope.verbEssentialsVerbCount)
-    #expect(Set(steps.map { $0[0].verb.infinitiv }).count == steps.count)
     for step in steps {
-      #expect(step.map(\.conjugationgroup) == Self.keyCells)
       #expect(band.contains(step[0].verb))
       #expect(step[0].verb.reading(at: step[0].readingIndex).map(QuizDraw.isStrong) == true)
     }
@@ -155,12 +167,6 @@ extension QuizTests {
   @MainActor
   @Suite("Verb Essentials sessions")
   struct VerbEssentialsSessionTests {
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
     private func started(_ scope: QuizScope = .verbEssentials(), level: QuizLevel = .beginner, seed: UInt64 = 3) -> Quiz {
       Current.settings.quizLevel = level
       let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed))
@@ -202,9 +208,6 @@ extension QuizTests {
     }
 
     @Test func aRoundAsksFiveVerbsOfTheBandInStepsOfThree() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
-
       let quiz = started()
       defer { quiz.quit() }
 
@@ -223,8 +226,7 @@ extension QuizTests {
     }
 
     @Test func eachBlankIsGradedAloneAndRecordsItsOwnItem() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let singen = try #require(Verb.verbs["singen"])
       let quiz = started(.verbEssentials([singen]))
       defer { quiz.quit() }
@@ -246,8 +248,6 @@ extension QuizTests {
     }
 
     @Test func aMissedBlankReturnsAsItsOwnStepWithTheOthersGiven() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let verbs = VerbEssentialsTests.strongVerbs(3)
       let quiz = started(.verbEssentials(verbs))
       defer { quiz.quit() }
@@ -274,8 +274,6 @@ extension QuizTests {
     }
 
     @Test func aDiagnosedBlankGetsOneMoreTryForHalfPoints() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let gehen = try #require(Verb.verbs["gehen"])
       let quiz = started(.verbEssentials([gehen]))
       defer { quiz.quit() }
@@ -292,25 +290,33 @@ extension QuizTests {
       #expect(rowKinds(quiz) == ["answered", "answered", "current"])
     }
 
-    @Test func fiveMoreVerbsAreNewWhileTheBandLasts() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
-      let quiz = started()
-      try finish(quiz, correctly: true)
-      #expect(quiz.canContinue)
-      let firstRound = Set(quiz.questions.map(\.verb.infinitiv))
+    /// Ten verbs make two rounds of five new ones and then start over. Two rounds drawn without the
+    /// fresh-first rule share no verb one time in 252, and a third round over the ten is five
+    /// distinct verbs either way.
+    @Test func fiveMoreVerbsAreNewWhileTheVerbsLast() throws {
+      let verbs = VerbEssentialsTests.strongVerbs(2 * QuizScope.verbEssentialsVerbCount)
+      for seed in UInt64(1)...5 {
+        let quiz = started(.verbEssentials(verbs), seed: seed)
+        try finish(quiz, correctly: true)
+        #expect(quiz.canContinue)
+        let firstRound = Set(quiz.questions.map(\.verb.infinitiv))
 
-      quiz.continueSession()
+        quiz.continueSession()
+        #expect(quiz.questions.count == 30)
+        #expect(quiz.questionCount == 30)
+        let secondRound = Set(quiz.questions.dropFirst(15).map(\.verb.infinitiv))
+        #expect(firstRound.isDisjoint(with: secondRound), "seed \(seed)")
+        #expect(firstRound.union(secondRound) == Set(verbs.map(\.infinitiv)), "seed \(seed)")
 
-      #expect(quiz.questions.count == 30)
-      #expect(quiz.questionCount == 30)
-      #expect(firstRound.isDisjoint(with: quiz.questions.dropFirst(15).map(\.verb.infinitiv)))
-      quiz.quit()
+        try finish(quiz, correctly: true)
+        quiz.continueSession()
+        #expect(Set(quiz.questions.dropFirst(30).map(\.verb.infinitiv)).count == QuizScope.verbEssentialsVerbCount)
+        quiz.quit()
+      }
     }
 
     @Test func aFinishedRoundSignalsItsSourceKeepsItsResultAndPostsNoScore() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let gameCenter = Current.gameCenter as! GameCenterSpy
       let submissions = gameCenter.submissions.count
       let before = spy.signalNames.count

@@ -185,13 +185,15 @@ extension QuizTests {
       return practice
     }
 
+    private static let now = Date(timeIntervalSince1970: 1_800_000_000)
+
     private func daysAgo(_ days: Double) -> Date {
-      Date.now.addingTimeInterval(-days * 86_400)
+      Self.now.addingTimeInterval(-days * 86_400)
     }
 
     private func started(_ scope: QuizScope = .allVerbs, level: QuizLevel = .elementary) -> Quiz {
       Current.settings.quizLevel = level
-      let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: 11))
+      let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: 11), now: { Self.now })
       quiz.start(scope: scope)
       return quiz
     }
@@ -217,8 +219,7 @@ extension QuizTests {
     /// The milestone reached by a quiz's last right answer is reported as the quiz finishes: eight
     /// of Beginner's nine patterns mastered, and the ninth due for Review in the second box.
     @Test func theAnswerThatReachesAMilestoneReportsIt() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let machen = try #require(Verb.verbs["machen"])
       let cells = Mastery.patternTables(at: .beginner).flatMap(\.cells)
       for cell in cells.dropLast() {
@@ -242,8 +243,6 @@ extension QuizTests {
     }
 
     @Test func quittingReportsTooSinceTheAnswersAreKept() {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let before = spy.achievementReports.count
       let quiz = started()
       quiz.submitAnswer(quiz.currentQuestion?.correctAnswer ?? "")
@@ -253,8 +252,7 @@ extension QuizTests {
     }
 
     @Test func theFirstRankedScoreIsANewBest() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let quiz = started()
       try finish(quiz)
 
@@ -267,8 +265,7 @@ extension QuizTests {
 
     /// A miss is ninety, since the re-ask's half points do not count, as on the leaderboard.
     @Test func aLowerScoreShowsTheBestItDidNotBeat() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       try finish(started())
       let quiz = started()
       try finish(quiz, missingFirst: true)
@@ -280,8 +277,7 @@ extension QuizTests {
     }
 
     @Test func aHigherScoreReplacesTheBest() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       try finish(started(level: .advanced), missingFirst: true)
       let quiz = started(level: .advanced)
       try finish(quiz)
@@ -292,8 +288,7 @@ extension QuizTests {
     }
 
     @Test func eachLevelKeepsItsOwnBest() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       try finish(started(level: .beginner), missingFirst: true)
       try finish(started(level: .intermediate))
 
@@ -303,8 +298,6 @@ extension QuizTests {
     }
 
     @Test func tenMoresResultsShowNoBest() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
       try finish(quiz)
       #expect(quiz.showsLevelBest)
@@ -316,8 +309,7 @@ extension QuizTests {
     }
 
     @Test func anUnrankedQuizSetsNoBest() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let quiz = started(.daily())
       try finish(quiz)
 
@@ -328,7 +320,6 @@ extension QuizTests {
     @Test func theBestsSurviveALaunchAndAResetForgetsThem() throws {
       let getterSetter = GetterSetterFake()
       _ = freshPractice(getterSetter: getterSetter)
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       try finish(started())
 
       let relaunched = PracticeStore(getterSetter: getterSetter)
@@ -340,8 +331,7 @@ extension QuizTests {
     }
 
     @Test func aScoreOfNothingSetsNoBest() {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
 
       #expect(!practice.recordRankedScore(0, level: .beginner))
       #expect(practice.levelBest(at: .beginner) == nil)

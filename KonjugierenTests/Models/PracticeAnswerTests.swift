@@ -235,7 +235,7 @@ extension QuizTests {
     /// one tap after the correction showed the answer.
     @Test(arguments: [0, 3])
     func aRightReaskLeavesTheMissUntilALaterRightAnswer(missedIndex: Int) throws {
-      let practice = freshPractice()
+      let practice = Current.practice
       defer { restore() }
       _ = dueKeyConjugations(practice)
       let review = started(.recordSession(.review), on: Self.day(0))
@@ -264,7 +264,7 @@ extension QuizTests {
     }
 
     @Test func aRepairedDiagnosisStartsTheItemOverAndPutsItOnTheList() throws {
-      let practice = freshPractice()
+      let practice = Current.practice
       defer { restore() }
       let gehen = try #require(Verb.verbs["gehen"])
       let ging = PracticeItem.keyConjugation(infinitiv: "gehen", readingIndex: 0, stem: .präteritum)
@@ -286,7 +286,7 @@ extension QuizTests {
 
     /// bliep for blIEb changes a letter the conjugator does not mark.
     @Test func aRepairedSlipRaisesADueItemAndLeavesItsMiss() throws {
-      let practice = freshPractice()
+      let practice = Current.practice
       defer { restore() }
       let bleiben = try #require(Verb.verbs["bleiben"])
       let blieb = PracticeItem.keyConjugation(infinitiv: "bleiben", readingIndex: 0, stem: .präteritum)
@@ -309,7 +309,7 @@ extension QuizTests {
 
     /// The quiz's clock, not the wall clock, dates the miss.
     @Test func aMissOnDayZeroIsDueInDayOnesDailySession() throws {
-      let practice = freshPractice()
+      let practice = Current.practice
       defer { restore() }
       let machen = try #require(Verb.verbs["machen"])
       let pattern = PracticeItem.pattern(of: .perfektIndikativ(.secondPlural))

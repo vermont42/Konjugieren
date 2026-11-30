@@ -34,8 +34,10 @@ struct QuizVerbMixTests {
     question.verb.reading(at: question.readingIndex) ?? question.verb.primaryReading
   }
 
-  @Test(arguments: zip(QuizLevel.allCases, [100, 300, 1_000, 3_572]))
-  func eachLevelDrawsFromItsBand(level: QuizLevel, bandSize: Int) {
+  // Advanced's band is the whole corpus, nil here, which grows with each import.
+  @Test(arguments: zip(QuizLevel.allCases, [100, 300, 1_000, nil]))
+  func eachLevelDrawsFromItsBand(level: QuizLevel, bandSize: Int?) {
+    let bandSize = bandSize ?? Verb.verbs.count
     #expect(Quiz.defaultVerbs(for: level).count == bandSize)
     for seed in Self.seeds {
       #expect(defaultQuiz(level, seed: seed).allSatisfy { $0.verb.frequency <= bandSize })

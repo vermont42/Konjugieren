@@ -196,12 +196,6 @@ extension QuizTests {
   @MainActor
   @Suite("Recognition sessions")
   struct RecognitionSessionTests {
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
     private func started(level: QuizLevel = .elementary, seed: UInt64 = 7) -> Quiz {
       Current.settings.quizLevel = level
       let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed))
@@ -235,8 +229,6 @@ extension QuizTests {
     }
 
     @Test func aRoundAsksTenPromptsOfTheLevelsBandAndTables() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started(level: .beginner)
       defer { quiz.quit() }
 
@@ -254,8 +246,7 @@ extension QuizTests {
     }
 
     @Test func aRightAnswerScoresAndLeavesTheRecordAlone() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let errorsBefore = QuizErrorHistory.load(getterSetter: Current.getterSetter).count
       let quiz = started()
       defer { quiz.quit() }
@@ -271,8 +262,6 @@ extension QuizTests {
     }
 
     @Test func aPartlyRightAnswerGetsOneMoreTryForHalfPoints() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
       defer { quiz.quit() }
       let question = try #require(quiz.currentQuestion)
@@ -290,8 +279,6 @@ extension QuizTests {
     }
 
     @Test func aWrongAnswerHoldsItsCorrectionAndReturnsOnce() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
       defer { quiz.quit() }
       let question = try #require(quiz.currentQuestion)
@@ -314,8 +301,7 @@ extension QuizTests {
     }
 
     @Test func aFinishedRoundSignalsItsSourceKeepsItsResultAndPostsNoScore() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let gameCenter = Current.gameCenter as! GameCenterSpy
       let submissions = gameCenter.submissions.count
       let before = spy.signalNames.count

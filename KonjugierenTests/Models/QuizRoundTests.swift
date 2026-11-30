@@ -16,28 +16,9 @@ extension QuizTests {
       return quiz
     }
 
-    private func answerRight(_ quiz: Quiz) {
-      quiz.submitAnswer(quiz.currentQuestion!.correctAnswer)
-    }
-
     private func miss(_ quiz: Quiz) {
       quiz.submitAnswer("definitelywrong")
       quiz.continueAfterCorrection()
-    }
-
-    private func finishRight(_ quiz: Quiz) {
-      while quiz.isInProgress {
-        answerRight(quiz)
-      }
-    }
-
-    private func signals(since count: Int) -> [(AnalyticsName, [String: String])] {
-      let spy = Current.analytics as! AnalyticsSpy
-      return Array(zip(spy.signalNames, spy.signalParameters).dropFirst(count))
-    }
-
-    private var signalCount: Int {
-      (Current.analytics as! AnalyticsSpy).signalNames.count
     }
 
     @Test func aMissedQuestionReturnsAFewQuestionsLater() {
@@ -59,10 +40,10 @@ extension QuizTests {
       quiz.quit()
     }
 
-    @Test func aQuestionMissedNearTheEndReturnsBeforeTheResults() {
+    @Test func aQuestionMissedNearTheEndReturnsBeforeTheResults() throws {
       let quiz = startedQuiz()
       for _ in 0..<(Quiz.questionCount - 1) {
-        answerRight(quiz)
+        try QuizDriver.answer(quiz)
       }
       miss(quiz)
 
@@ -71,16 +52,16 @@ extension QuizTests {
       #expect(quiz.currentQuestion?.isReask == true)
       #expect(quiz.questions.count == Quiz.questionCount + 1)
 
-      answerRight(quiz)
+      try QuizDriver.answer(quiz)
 
       #expect(quiz.shouldShowResults)
     }
 
-    @Test func aMissedReaskDoesNotReturnAgain() {
+    @Test func aMissedReaskDoesNotReturnAgain() throws {
       let quiz = startedQuiz()
       miss(quiz)
       for _ in 0..<Quiz.reaskGap {
-        answerRight(quiz)
+        try QuizDriver.answer(quiz)
       }
       #expect(quiz.currentQuestion?.isReask == true)
       quiz.submitAnswer("definitelywrong")
@@ -89,16 +70,16 @@ extension QuizTests {
       #expect(quiz.questions.count == Quiz.questionCount + 1)
 
       quiz.continueAfterCorrection()
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
 
       #expect(quiz.reaskCount == 1)
       #expect(quiz.reaskCorrectCount == 0)
     }
 
-    @Test func aRightReaskEarnsHalfPointsAndCountsApart() {
+    @Test func aRightReaskEarnsHalfPointsAndCountsApart() throws {
       let quiz = startedQuiz()
       miss(quiz)
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
 
       #expect(quiz.correctCount == Quiz.questionCount - 1)
       #expect(quiz.secondAttemptCount == 0)
@@ -119,10 +100,10 @@ extension QuizTests {
       quiz.quit()
     }
 
-    @Test func tenMoreContinuesTheSameSession() {
+    @Test func tenMoreContinuesTheSameSession() throws {
       let quiz = startedQuiz()
       miss(quiz)
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
       let firstRound = quiz.questions.map(\.id)
       let scoreAfterFirstRound = quiz.score
       let firstRoundScore = quiz.firstRoundScore
@@ -139,7 +120,7 @@ extension QuizTests {
       #expect(quiz.currentIndex == firstRound.count)
       #expect(quiz.score == scoreAfterFirstRound)
 
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
 
       #expect(quiz.shouldShowResults)
       #expect(quiz.score == scoreAfterFirstRound + Quiz.questionCount * Quiz.pointsPerCorrect)
@@ -147,21 +128,21 @@ extension QuizTests {
       #expect(quiz.firstRoundScore == firstRoundScore)
     }
 
-    @Test func twoRoundsOfTenMoreReachThirty() {
+    @Test func twoRoundsOfTenMoreReachThirty() throws {
       let quiz = startedQuiz()
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
       quiz.continueSession()
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
       quiz.continueSession()
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
 
       #expect(quiz.questionCount == 30)
       #expect(quiz.correctCount == 30)
     }
 
-    @Test func aVerbPageQuizDoesNotContinue() {
+    @Test func aVerbPageQuizDoesNotContinue() throws {
       let quiz = startedQuiz(scope: .verbPage(Verb.verbs["gehen"]!, readingIndex: 0))
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
 
       #expect(!quiz.canContinue)
       quiz.continueSession()
@@ -188,24 +169,24 @@ extension QuizTests {
       #expect(!QuizScope.verbPage(Verb.verbs["gehen"]!, readingIndex: 0).continues)
     }
 
-    @Test func completeQuizCountsTheSessionsQuestions() {
+    @Test func completeQuizCountsTheSessionsQuestions() throws {
       let quiz = startedQuiz()
-      let before = signalCount
+      let before = Signals.count
       miss(quiz)
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
       quiz.continueSession()
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
 
-      let counts = signals(since: before).filter { $0.0 == .completeQuiz }.map { $0.1[ParameterKey.questionCount.rawValue] }
+      let counts = Signals.since(before).filter { $0.0 == .completeQuiz }.map { $0.1[ParameterKey.questionCount.rawValue] }
       #expect(counts == ["10", "20"])
     }
 
     @Test func quitQuizCarriesADurationBand() {
       let quiz = startedQuiz()
-      let before = signalCount
+      let before = Signals.count
       quiz.quit()
 
-      let parameters = signals(since: before).first { $0.0 == .quitQuiz }?.1
+      let parameters = Signals.since(before).first { $0.0 == .quitQuiz }?.1
       #expect(parameters?[ParameterKey.duration.rawValue] == "0-3s")
     }
 
@@ -239,10 +220,10 @@ extension QuizTests {
       tab.quit()
     }
 
-    @Test func endingTheHoldersQuizFreesTheLiveActivityForTheNextQuiz() {
+    @Test func endingTheHoldersQuizFreesTheLiveActivityForTheNextQuiz() throws {
       let tab = startedQuiz()
       let activeCount = liveActivities.activeIDs.count
-      finishRight(tab)
+      try QuizDriver.finish(tab)
       #expect(!tab.holdsLiveActivity)
       #expect(liveActivities.activeIDs.count == activeCount - 1)
 
@@ -264,9 +245,9 @@ extension QuizTests {
       next.quit()
     }
 
-    @Test func tenMoreStartsANewLiveActivity() {
+    @Test func tenMoreStartsANewLiveActivity() throws {
       let quiz = startedQuiz()
-      finishRight(quiz)
+      try QuizDriver.finish(quiz)
       let startsBefore = liveActivities.startCount
       quiz.continueSession()
       #expect(quiz.holdsLiveActivity)
@@ -369,13 +350,11 @@ extension QuizTests {
       #expect(quit?.1[ParameterKey.questionNumber.rawValue] == "\(reached)")
     }
 
-    @Test func reachingTheResultsClearsTheRecordAndTenMoreRestoresIt() {
+    @Test func reachingTheResultsClearsTheRecordAndTenMoreRestoresIt() throws {
       reset()
       let quiz = Quiz(timerInterval: 0.001)
       quiz.start()
-      while quiz.isInProgress {
-        quiz.submitAnswer(quiz.currentQuestion!.correctAnswer)
-      }
+      try QuizDriver.finish(quiz)
       #expect(QuizAbandonment.entries(getterSetter: getterSetter).isEmpty)
 
       quiz.continueSession()

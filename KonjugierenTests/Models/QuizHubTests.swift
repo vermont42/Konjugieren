@@ -191,37 +191,24 @@ extension QuizTests {
   @MainActor
   @Suite("The last result, kept by quizzes")
   struct LastResultTests {
-    /// A fresh store for the test, since the unit-test world's is shared. Each test puts back an
-    /// empty one with `defer`.
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     private func started(_ scope: QuizScope = .allVerbs, level: QuizLevel = .intermediate) -> Quiz {
       Current.settings.quizLevel = level
-      let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: 11))
+      let now = now
+      let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: 11), now: { now })
       quiz.start(scope: scope)
       return quiz
     }
 
     /// Answers the first question wrongly and the rest rightly, re-ask included.
     private func finishMissingFirst(_ quiz: Quiz) throws {
-      var isFirst = true
-      while quiz.isInProgress {
-        let question = try #require(quiz.currentQuestion)
-        quiz.submitAnswer(isFirst ? "definitelywrong" : question.correctAnswer)
-        isFirst = false
-        if quiz.correction != nil {
-          quiz.continueAfterCorrection()
-        }
-      }
+      try QuizDriver.answer(quiz, rightly: false)
+      try QuizDriver.finish(quiz)
     }
 
     @Test func aFinishedQuizKeepsItsResult() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let quiz = started()
       try finishMissingFirst(quiz)
 
@@ -231,12 +218,11 @@ extension QuizTests {
       #expect(result.correctCount == Quiz.questionCount - 1)
       #expect(result.questionCount == Quiz.questionCount)
       #expect(result.score == quiz.score)
-      #expect(Date.now.timeIntervalSince(result.date) < 60)
+      #expect(result.date == now)
     }
 
     @Test func tenMoreReplacesItWithTheSessionSoFar() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let quiz = started()
       try finishMissingFirst(quiz)
       quiz.continueSession()
@@ -249,8 +235,7 @@ extension QuizTests {
     }
 
     @Test func aQuitQuizKeepsNothing() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let quiz = started()
       let question = try #require(quiz.currentQuestion)
       quiz.submitAnswer(question.correctAnswer)
@@ -260,10 +245,9 @@ extension QuizTests {
     }
 
     @Test func aRecordSessionKeepsNoLevel() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let verb = try #require(Verb.verbs["singen"])
-      practice.recordAnswer(verb: verb, conjugationgroup: .präteritumIndikativ(.firstSingular), readingIndex: 0, answer: .wrong, at: .now)
+      practice.recordAnswer(verb: verb, conjugationgroup: .präteritumIndikativ(.firstSingular), readingIndex: 0, answer: .wrong, at: now)
       let quiz = started(.recordSession(.mistakes))
       try finishMissingFirst(quiz)
 
@@ -273,8 +257,7 @@ extension QuizTests {
     }
 
     @Test func aVerbPageQuizNamesItsVerb() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let verb = try #require(Verb.verbs["fahren"])
       let quiz = started(.verbPage(verb, readingIndex: 0))
       try finishMissingFirst(quiz)

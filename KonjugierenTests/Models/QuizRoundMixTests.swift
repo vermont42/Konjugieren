@@ -36,7 +36,7 @@ extension QuizTests {
 
     /// With `freshRecord`, the default, the quiz starts over an empty practice record, so that no
     /// item another suite left due joins a Ten More round.
-    private static func startedQuiz(_ scope: QuizScope, level: QuizLevel, seed: UInt64, now: Date = .now, freshRecord: Bool = true) -> Quiz {
+    private static func startedQuiz(_ scope: QuizScope, level: QuizLevel, seed: UInt64, now: Date = Date(timeIntervalSince1970: 1_800_000_000), freshRecord: Bool = true) -> Quiz {
       if freshRecord {
         Current.practice = PracticeStore(getterSetter: GetterSetterFake())
       }
@@ -44,12 +44,6 @@ extension QuizTests {
       let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed), now: { now })
       quiz.start(scope: scope)
       return quiz
-    }
-
-    private static func finishRight(_ quiz: Quiz) {
-      while quiz.isInProgress, let question = quiz.currentQuestion {
-        quiz.submitAnswer(question.correctAnswer)
-      }
     }
 
     private func reading(_ question: QuizItem) -> Reading {
@@ -152,7 +146,7 @@ extension QuizTests {
         #expect(quiz.questions.count == 9, "seed \(seed)")
         #expect(Set(keys(quiz.questions)) == everyQuestion(of: scope, level: .beginner), "seed \(seed)")
         let before = spy.signalNames.count
-        Self.finishRight(quiz)
+        try QuizDriver.finish(quiz)
         #expect(quiz.shouldShowResults)
         #expect(!quiz.canContinue, "seed \(seed)")
         quiz.continueSession()
@@ -164,7 +158,7 @@ extension QuizTests {
     }
 
     // D9, its second part: Ten More asks none of the session's questions while others remain.
-    @Test func tenMoreOverTheModalsAsksNoneOfTheSessionsQuestionsUntilNoneRemain() {
+    @Test func tenMoreOverTheModalsAsksNoneOfTheSessionsQuestionsUntilNoneRemain() throws {
       let scope = QuizScope.collection(.modals)
       let every = everyQuestion(of: scope, level: .beginner)
       #expect(every.count > Quiz.questionCount * 2)
@@ -180,7 +174,7 @@ extension QuizTests {
           #expect(asked.isDisjoint(with: round), "seed \(seed), round \(roundLengths.count + 1)")
           asked.formUnion(round)
           roundLengths.append(round.count)
-          Self.finishRight(quiz)
+          try QuizDriver.finish(quiz)
           guard quiz.canContinue, roundLengths.count < 10 else {
             break
           }
@@ -238,7 +232,6 @@ extension QuizTests {
     // D10 (b): the first round, the ranked one, is the level's own mix whatever is due.
     @Test func aFirstRoundWithItemsDueAsksNoneOfThem() throws {
       let now = Date(timeIntervalSinceReferenceDate: 815_000_000)
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       for seed in Self.seeds.prefix(6) {
         Current.practice = PracticeStore(getterSetter: GetterSetterFake())
         let withNothingDue = Self.startedQuiz(.allVerbs, level: .elementary, seed: seed, now: now)
@@ -254,13 +247,12 @@ extension QuizTests {
     // D10 (b): Ten More asks up to three, most overdue first, and none the session has asked.
     @Test func tenMoreAsksUpToThreeDueItems() throws {
       let now = Date(timeIntervalSinceReferenceDate: 815_000_000)
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       for seed in Self.seeds.prefix(6) {
         let (practice, dueQuestions) = try recordWithDueItems(now: now)
         let quiz = Self.startedQuiz(.allVerbs, level: .elementary, seed: seed, now: now, freshRecord: false)
         let firstRound = quiz.questions.filter { !$0.isReask }
         let exercisedInFirstRound = Set(firstRound.map { PracticeItem.exercised(by: $0.conjugationgroup, of: $0.verb, readingIndex: $0.readingIndex).key })
-        Self.finishRight(quiz)
+        try QuizDriver.finish(quiz)
         let start = quiz.questions.count
         let stillDue = practice.dueItems(at: now).map(\.key)
         quiz.continueSession()
@@ -278,10 +270,10 @@ extension QuizTests {
     }
 
     // D10 (a): Ten More's round is mixed as a whole too.
-    @Test func eachRoundOfTenMoreIsMixedLikeTheFirst() {
+    @Test func eachRoundOfTenMoreIsMixedLikeTheFirst() throws {
       for seed in Self.seeds {
         let quiz = Self.startedQuiz(.allVerbs, level: .elementary, seed: seed)
-        Self.finishRight(quiz)
+        try QuizDriver.finish(quiz)
         let start = quiz.questions.count
         quiz.continueSession()
         let secondRound = quiz.questions.dropFirst(start)

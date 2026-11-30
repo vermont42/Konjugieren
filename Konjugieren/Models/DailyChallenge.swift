@@ -34,8 +34,8 @@ enum DailyChallenge {
       levelKey = level.rawValue
     }
 
-    init(date: Date, level: QuizLevel) {
-      self.init(day: DailyChallenge.dayString(for: date), level: level)
+    init(date: Date, level: QuizLevel, timeZone: TimeZone = .current) {
+      self.init(day: DailyChallenge.dayString(for: date, timeZone: timeZone), level: level)
     }
 
     /// The challenge a shared link names, or nil for a day that is not a date.
@@ -123,12 +123,13 @@ enum DailyChallenge {
   static let maximumScore = questionCount * Quiz.pointsPerCorrect
 
   /// The day of `date` in the learner's calendar, as the widget's question IDs write it.
-  static func dayString(for date: Date) -> String {
-    dayFormatter.string(from: date)
+  static func dayString(for date: Date, timeZone: TimeZone = .current) -> String {
+    dayFormatter(in: timeZone).string(from: date)
   }
 
   static func date(fromDayString day: String) -> Date? {
-    guard let start = dayFormatter.date(from: day), dayFormatter.string(from: start) == day else {
+    let formatter = dayFormatter(in: .current)
+    guard let start = formatter.date(from: day), formatter.string(from: start) == day else {
       return nil
     }
     return WidgetConstants.gregorianCalendar.date(byAdding: .hour, value: 12, to: start)
@@ -136,8 +137,7 @@ enum DailyChallenge {
 
   /// Built once and set to the time zone of each call, so that a learner who travels gets the
   /// day where they are, as a formatter built on each call did.
-  private static var dayFormatter: DateFormatter {
-    let timeZone = TimeZone.current
+  private static func dayFormatter(in timeZone: TimeZone) -> DateFormatter {
     if localDayFormatter.timeZone != timeZone {
       localDayFormatter.timeZone = timeZone
     }

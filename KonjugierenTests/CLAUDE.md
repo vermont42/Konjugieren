@@ -17,6 +17,33 @@ The project uses Swift Testing (`import Testing`), not XCTest.
 - A suite that mutates shared global state (the `@MainActor var Current` world, or any `static`) must be `@Suite(.serialized)` so its tests don't race each other. That's why `SettingsTests`, `DeeplinkTests`, `QuizTests`, `QuizErrorHistoryTests`, and the `Unterminated Delimiters` sub-suite of `StringExtensionsTests` are serialized: each one swaps out parts of `Current` (e.g. `Current.fatalError = spy`) or touches UserDefaults-backed state.
 - There is no `setUp`/`tearDown`. Do per-test setup in the suite `init` or in a helper called at the top of each `@Test`. SwiftLint 0.52.3 flagged such a side-effecting `init()` as `unneeded_synthesized_initializer`, and its `--fix` deleted eight of them on 2026-11-24. 0.65.1 does not flag them, so a suite `init()` is fine. If an older SwiftLint flags one, upgrade rather than delete it.
 
+## The quiz's shared fixtures: `Utils/QuizTestSupport.swift`
+
+- **`.freshPractice`** is a trait on `QuizTests`, so every suite nested in `QuizTests` inherits it.
+  Each test starts on an empty `Current.practice` and an empty error history, and the quiz level
+  it found is put back afterward. Do not reset the store by hand in a nested suite; read it as
+  `let practice = Current.practice`. A test that needs a store of its own (a calendar, a stored
+  record) still installs it, and the trait puts an empty one back. Apply the trait only to a
+  serialized suite: its setup and the test's body are separate turns on the main actor.
+- **`QuizDriver.answer(_:rightly:)` and `finish(_:rightly:)`** answer as the app's views do: a
+  choice through `submitChoice`, Name the Conjugation through `submitRecognition`, a sentence by
+  its frame, and Continue past whatever holds. **`Quiz.submitAnswer` refuses a choice and a Name
+  the Conjugation question**, so a loop that types `correctAnswer` into every question of a default
+  quiz at Elementary or above never ends. Use the driver.
+- **`Signals.count` and `Signals.since(_:)`** read the analytics spy.
+- **Inject the date.** A pedagogy test passes `now:` to `Quiz` and `at:` to the store, from a fixed
+  date such as `Date(timeIntervalSince1970: 1_800_000_000)`. An API with a defaulted `at: Date =
+  .now` reads the wall clock when the argument is left out, and a test whose dates also came from
+  the wall clock passes anyway.
+
+## A guarantee needs many seeds or a small pool
+
+A test of "distinct", "new", or "never twice running" on one seed over a large pool usually
+passes with the guarantee deleted, because chance obliges. Loop over 100 seeds, or shrink the pool
+until chance cannot oblige (six verbs for five distinct, two items for no repeat), and say in the
+doc comment how often the broken draw would pass. Then break the code by hand and watch the test
+fail before trusting it.
+
 ## Test Suites Need `@MainActor`
 
 Test suites that call into `@MainActor`-isolated app code must be annotated `@MainActor`. In Swift Testing, **`@MainActor` does not propagate to nested `@Suite` structs**. Each nested struct needs its own annotation:

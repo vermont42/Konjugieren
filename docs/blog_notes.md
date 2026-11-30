@@ -13888,3 +13888,55 @@ the rows lined up. Eleven pairs matched to the pixel. The other five differed in
 momentum stopped, in the pulse of the Start button's symbol, and in two first shots taken while the
 Verbs tab was still fading out under the hub. A pixel diff that has not been aligned reports scroll
 offsets as layout changes, and one that has been aligned still needs a human look at what is left.
+
+## Tests that fail when they should (2026-11-29)
+
+Phase 14 of the pedagogy fix plan took the tests that the review had found could not fail for the
+reason their names gave. The method was the same for each: rewrite the test, break the code under
+it by hand, watch the test go red, and put the code back. Twenty mutations, every one caught.
+
+The commonest flaw was a guarantee tested on one seed over a pool so large that chance usually
+kept it anyway. Five distinct verbs drawn from a band of a hundred are distinct about nine times
+in ten even if the draw allows repeats. The fix is arithmetic before code: shrink the pool until a
+broken draw would pass rarely, then run enough seeds that rarely becomes never. Five of six verbs
+with repeats allowed are distinct one time in eleven, so a hundred seeds leave a broken draw no
+chance. Two Speed Round items repeat across a cycle's end one time in two. Each rewritten test now
+says in its doc comment how often the broken draw would pass, which is the number that makes the
+test worth trusting.
+
+The shared state went into one file, `KonjugierenTests/Utils/QuizTestSupport.swift`. The first
+piece is a Swift Testing trait, `.freshPractice`, a `TestScoping` conformance that wraps each test.
+`QuizTests` carries it, and the twenty-three suites nested in `QuizTests` inherit it, so seventy-five
+hand-written resets of the practice store came down to ten. It has to sit on a serialized suite:
+the trait's setup and the test's body run as separate turns on the main actor, and in a parallel
+suite another test could run between them. The test target's approachable-concurrency setting made
+the protocol's closure parameter read as `nonisolated(nonsending)`, which no longer matched the
+requirement, and the cure was spelling it `@concurrent`.
+
+The second piece is a driver that answers each kind of question as the app's views do. The review
+had noted that tests answered the choice question through `submitAnswer`, a path no view takes.
+Before adding a guard there, a probe printed a stack trace on every such call. It found 49 calls
+from ten places, nearly all of them helpers that typed `correctAnswer` into every question of a
+default quiz. Each call graded the choice's conjugation as typed and wrote it to the practice
+record, which the app never does. With the guard in place, those loops would have spun forever,
+so the probe came first, then the driver, then the guard.
+
+One suspicion from the review turned out not to be real: the error history's cap of 200 was never
+reached before the three tests that count it, which saw 39, 44, and 44. Another was a fair charge.
+The reminder test, said to pass by accident after 18:00, read the real clock. It now runs on a Berlin morning and first
+confirms that today's reminder exists, so the test sees the removal happen rather than inferring it.
+
+Setting the scheme's test language to English settled a question the journal had left open on
+2026-11-16. With the simulator switched to German, the suite passed; with the two scheme attributes
+removed on the same simulator, eight tests failed. A pass is only evidence when the control fails.
+
+Moving the pedagogy tests off the wall clock found one test that had been passing by luck. It
+called `askableCount(from:)` and left out the `at:` argument, which defaults to now. Its records
+were dated relative to now as well, so the two errors cancelled. Pinned to a date in 2027, it
+failed at once. The app always passes the date; only the test had leaned on the default. A
+defaulted `at: Date = .now` is convenient in app code and a trap in a test.
+
+One change reached app code beyond the guard. The daily challenge's key read `TimeZone.current`,
+which a test could set only by changing the whole process's time zone while other suites run. The
+day function now takes a time zone, the current one by default, and a test pins a minute either
+side of Berlin's midnight and the same instant in New York.

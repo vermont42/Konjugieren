@@ -100,6 +100,18 @@ struct QuizItem: Identifiable {
     return nil
   }
 
+  /// Whether the answer is typed. A choice is a tap and Name the Conjugation a verb and a cell,
+  /// each with its own submit, so a typed answer to either is refused rather than graded against
+  /// a conjugation the screen never asked for.
+  var takesTypedAnswer: Bool {
+    switch prompt {
+    case .choice, .recognition:
+      return false
+    case .conjugation, .sentence:
+      return true
+    }
+  }
+
   var stepID: UUID? {
     if case .conjugation(let stepID) = prompt {
       return stepID

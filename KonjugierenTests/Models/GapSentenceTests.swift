@@ -82,19 +82,40 @@ struct GapSentenceTests {
   /// auxiliary (habe gestanden) as the answer.
   @Test func everyBlankIsTheConjugatorsConjugation() {
     for sentence in GapSentences.all {
-      guard let conjugationgroup = sentence.conjugationgroup, Verb.verbs[sentence.verb] != nil else {
-        continue
+      Self.expectConjugatorsConjugation(sentence)
+    }
+  }
+
+  /// Records an issue unless the sentence's blanks, read in order, are the conjugator's
+  /// conjugation of its cell in one clause's word order, in every region. The north and Austria
+  /// compare exactly but for case, so that an authored "muß" or "weiss" fails there. Switzerland
+  /// writes ss for ß, so the authored ß is respelled for it alone, by the app's own rule.
+  static func expectConjugatorsConjugation(_ sentence: GapSentence, sourceLocation: SourceLocation = #_sourceLocation) {
+    guard let conjugationgroup = sentence.conjugationgroup, Verb.verbs[sentence.verb] != nil else {
+      return
+    }
+    for region in Region.allCases {
+      let answer = sentence.answer.inRegion(region).lowercased()
+      let conjugations = Clause.allCases.map { clause in
+        RegionalConjugator.conjugateUnsafely(infinitiv: sentence.verb, conjugationgroup: conjugationgroup, region: region, readingIndex: sentence.readingIndex, clause: clause).lowercased()
       }
-      let answer = Self.folded(sentence.answer)
-      for region in Region.allCases {
-        let conjugations = Clause.allCases.map { clause in
-          Self.folded(RegionalConjugator.conjugateUnsafely(infinitiv: sentence.verb, conjugationgroup: conjugationgroup, region: region, readingIndex: sentence.readingIndex, clause: clause))
-        }
-        if !conjugations.contains(answer) {
-          Issue.record("\(sentence.id): the blanks give \"\(sentence.answer)\", but \(region) conjugates \(conjugations.joined(separator: " or "))")
-        }
+      if !conjugations.contains(answer) {
+        Issue.record("\(sentence.id): the braces give \"\(sentence.answer)\", but \(region) conjugates \(conjugations.joined(separator: " or "))", sourceLocation: sourceLocation)
       }
     }
+  }
+
+  /// The check itself: the old spelling muß and a Swiss weiss fail in the north and Austria, and
+  /// the north's muss passes everywhere.
+  @Test func theContentCheckRefusesASpellingOfTheWrongRegion() {
+    withKnownIssue {
+      Self.expectConjugatorsConjugation(Self.sentence(verb: "müssen", table: "praesens_indikativ", person: "fs", german: "Ich {muß} jetzt gehen."))
+    }
+    withKnownIssue {
+      Self.expectConjugatorsConjugation(Self.sentence(verb: "wissen", table: "praesens_indikativ", person: "fs", german: "Ich {weiss} es nicht."))
+    }
+    Self.expectConjugatorsConjugation(Self.sentence(verb: "müssen", table: "praesens_indikativ", person: "fs", german: "Ich {muss} jetzt gehen."))
+    Self.expectConjugatorsConjugation(Self.sentence(verb: "wissen", table: "praesens_indikativ", person: "fs", german: "Ich {weiß} es nicht."))
   }
 
   @Test func everySentenceIsAskedAtSomeLevel() {
@@ -126,10 +147,6 @@ struct GapSentenceTests {
         Issue.record("\(verb.infinitiv) (#\(index + 1)) has \(count) sentences, not \(wanted)")
       }
     }
-  }
-
-  private static func folded(_ text: String) -> String {
-    text.lowercased().replacingOccurrences(of: "ß", with: "ss")
   }
 
   @Test func thePerfektTakesTwoBlanksAroundTheSentence() throws {
@@ -235,11 +252,21 @@ struct GapSentenceTests {
     #expect(GapSentences.askable(at: .advanced, from: [draft, reviewed], includesDrafts: true).count == 2)
   }
 
-  @Test func aRoundAsksOneSentenceAVerbWhereItCan() {
-    var generator = SeededRNG(seed: 3)
-    let round = QuizDraw.sentences(from: GapSentences.all, count: 10, excluded: [], using: &generator)
-    #expect(round.count == 10)
-    #expect(Set(round.map(\.verb)).count == 10)
+  /// Over the sentences of two verbs, so that chance cannot oblige: a round of two drawn without
+  /// the rule would ask one verb twice about two times in five. A larger round then repeats a verb,
+  /// since it must.
+  @Test func aRoundAsksOneSentenceAVerbWhereItCan() throws {
+    let pool = GapSentences.all.filter { $0.verb == "kommen" || $0.verb == "gehen" }
+    try #require(pool.count >= 4)
+    for seed in UInt64(1)...100 {
+      var generator = SeededRNG(seed: seed)
+      let two = QuizDraw.sentences(from: pool, count: 2, excluded: [], using: &generator)
+      #expect(Set(two.map(\.verb)) == ["kommen", "gehen"], "seed \(seed)")
+
+      let four = QuizDraw.sentences(from: pool, count: 4, excluded: [], using: &generator)
+      #expect(Set(four.prefix(2).map(\.verb)) == ["kommen", "gehen"], "seed \(seed)")
+      #expect(Set(four.map(\.id)).count == 4)
+    }
   }
 
   @Test func unaskedSentencesComeFirst() {
@@ -277,12 +304,6 @@ extension QuizTests {
   @MainActor
   @Suite("Sentence sessions")
   struct SentenceSessionTests {
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
     private func started(level: QuizLevel = .elementary, seed: UInt64 = 7) -> Quiz {
       Current.settings.quizLevel = level
       let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed))
@@ -300,8 +321,6 @@ extension QuizTests {
     }
 
     @Test func aRoundAsksTenSentencesOfTheLevel() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started(level: .beginner)
       defer { quiz.quit() }
 
@@ -315,8 +334,7 @@ extension QuizTests {
     }
 
     @Test func aRightAnswerScoresAndIsRecorded() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let quiz = started()
       defer { quiz.quit() }
 
@@ -327,8 +345,6 @@ extension QuizTests {
     }
 
     @Test func aWrongAnswerHoldsItsCorrectionAndReturnsWithItsSentence() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started()
       defer { quiz.quit() }
       let question = try #require(quiz.currentQuestion)
@@ -341,8 +357,7 @@ extension QuizTests {
     }
 
     @Test func aFinishedRoundSignalsItsSourceKeepsItsResultAndPostsNoScore() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let gameCenter = Current.gameCenter as! GameCenterSpy
       let submissions = gameCenter.submissions.count
       let before = spy.signalNames.count

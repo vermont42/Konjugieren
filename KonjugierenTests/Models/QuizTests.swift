@@ -19,7 +19,7 @@ final class QuizTestClock {
   }
 }
 
-@Suite(.serialized)
+@Suite(.serialized, .freshPractice)
 @MainActor
 struct QuizTests {
   init() {
@@ -320,13 +320,12 @@ struct QuizTests {
     #expect(quiz.score == 0)
   }
 
-  @Test func submitAllAnswersFinishesQuiz() {
+  @Test func submitAllAnswersFinishesQuiz() throws {
     let quiz = Quiz(timerInterval: 0.001)
     quiz.start()
 
-    for i in 0..<Quiz.questionCount {
-      let answer = quiz.questions[i].correctAnswer
-      quiz.submitAnswer(answer)
+    for _ in 0..<Quiz.questionCount {
+      try QuizDriver.answer(quiz)
     }
 
     #expect(quiz.isInProgress == false)
@@ -539,16 +538,14 @@ struct QuizTests {
     }
   }
 
-  @Test func completeQuizFiresAnalytics() {
+  @Test func completeQuizFiresAnalytics() throws {
     let spy = Current.analytics as! AnalyticsSpy
     let quiz = Quiz(timerInterval: 0.001)
     Current.settings.quizLevel = .advanced
     quiz.start()
 
     let initialCount = spy.signalNames.count
-    for i in 0..<Quiz.questionCount {
-      quiz.submitAnswer(quiz.questions[i].correctAnswer)
-    }
+    try QuizDriver.finish(quiz)
 
     let newNames = Array(spy.signalNames.dropFirst(initialCount))
     let newParams = Array(spy.signalParameters.dropFirst(initialCount))
@@ -778,7 +775,7 @@ struct QuizTests {
   }
 
   @Test(arguments: ["tab", "myVerbs", "verbPage"])
-  func quizSignalsCarryTheSource(sourceName: String) {
+  func quizSignalsCarryTheSource(sourceName: String) throws {
     let gehen = Verb.verbs["gehen"]!
     let source = AnalyticsSource(rawValue: sourceName)!
     let scope: QuizScope
@@ -796,9 +793,7 @@ struct QuizTests {
     quiz.start(scope: scope)
     quiz.quit()
     quiz.start(scope: scope)
-    for index in 0..<quiz.questionCount {
-      quiz.submitAnswer(quiz.questions[index].correctAnswer)
-    }
+    try QuizDriver.finish(quiz)
 
     let signals = zip(spy.signalNames, spy.signalParameters).dropFirst(initialCount)
     for name in [AnalyticsName.startQuiz, .quitQuiz, .completeQuiz] {

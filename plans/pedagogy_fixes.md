@@ -37,7 +37,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 11 | Done | 2026-11-29 | `b30236f` | C4, C5, C8, C9, L18; and the custom quiz's launch crash, which the device check found | D15 |
 | 12 | Done | 2026-11-29 | `e09cc9c` | S1 (the scope, the draw, the prompt, and the files; not one submit path), S3, S6, S8 (but its guard, which Phase 14 adds) | None |
 | 13 | Done | 2026-11-29 | `6c0ff81` | S2, S7, S5 (the rest), and the rest of C7's stale row | None |
-| 14 | Not started | | | T3, T4, T5, T6, T7, T8, T9, G5 | None |
+| 14 | Awaiting Josh | 2026-11-29 | | T3, T4, T5, T6, T7, T8, T9, G5, and S8's guard | None |
 | Closing | Not started | | | The audit | None |
 
 ## Verdict
@@ -1073,6 +1073,9 @@ verb would drop its variants silently.
 
 **Fix.** A test that every key names a verb of the expected family.
 
+**Fixed on `main` (2026-11-29, Phase 14)**, and more strictly: each key must name a verb whose
+conjugation its row still changes, which a reclassified verb fails even where its family matches.
+
 ## Smells, Duplication, and Elegance
 
 <a id="s1"></a>
@@ -1232,6 +1235,8 @@ the local one to the time zone of each call, and `LastQuizResultRow` keeps one r
 formatter. The guard waits for Phase 14, which first moves the tests that rely on its absence to
 `submitChoice`.
 
+**The guard, fixed on `main` (2026-11-29, Phase 14)**, for Name the Conjugation as well as a choice.
+
 ## Tests
 
 Josh asked whether the tests that use `SeededRNG` prove what they claim. Of 522 tests in the 29
@@ -1310,6 +1315,11 @@ it uses has a reading outside the group.
 verbs for the Essentials tests, the sentences of two verbs, every choice of the level across as
 many rounds.
 
+**Fixed on `main` (2026-11-29, Phase 14).** Each of the six now fails against its guarantee's
+removal; the mutations are listed in the phase's note. The reviewer's ablaut test became two: five
+distinct verbs of fahren's group over 100 seeds, and a made group whose fahren may be asked only in
+its second reading.
+
 <a id="t4"></a>
 ### T4. Four tests cannot fail for what their names claim (Read for the first two, Reviewer for the rest, Medium)
 
@@ -1325,6 +1335,10 @@ many rounds.
 - `AblautPracticeTests.aRoundAnsweredWrongLeavesTheGroupUnknown` (`:427`) also passes if the
   round asks nothing.
 
+**Fixed on `main` (2026-11-29, Phase 14), but for the first**, which Phase 8 had already rewritten
+as `pausingStopsADefaultQuizButNotASpeedRound`. The other three now fail against the mutation each
+names.
+
 <a id="t5"></a>
 ### T5. Six assertions are tied to today's corpus (Reviewer, Low)
 
@@ -1333,6 +1347,8 @@ many rounds.
 conjugations (`:415`), and three fresh verbs after `prefix(9)` (`:437`). The next import breaks
 each. Compute the expectation, build the group with `madeGroup`, or say in a comment that the
 number is a tripwire, which is the standard browse fix T4 applied.
+
+**Fixed on `main` (2026-11-29, Phase 14)**, all six computed or built, none left as a tripwire.
 
 <a id="t6"></a>
 ### T6. Shared state is set up by hand and restored unevenly (Reviewer, Low)
@@ -1355,6 +1371,11 @@ number is a tripwire, which is the standard browse fix T4 applied.
 answers each kind of question as the app would, and the signal reader. Skip the fixture switch
 under `World.isRunningUnitTests`.
 
+**Fixed on `main` (2026-11-29, Phase 14)**, in `KonjugierenTests/Utils/QuizTestSupport.swift`; the
+fixture switch was Phase 12's. **The full error history was not real:** the three tests saw 39,
+44, and 44 records in a full run, far from 200. The trait clears the history for each test all the
+same, so the counts cannot stop moving.
+
 <a id="t7"></a>
 ### T7. The suite depends on the simulator's language (Read, Low)
 
@@ -1362,6 +1383,10 @@ Five pedagogy tests assert English text, and the scheme sets no test language, w
 suite must be run with `-testLanguage en`. Setting the language and region on the scheme's test
 action would make `run_tests.sh` right on any simulator and retire that instruction from
 `CLAUDE.md`. Asserting on the `L.` accessor instead would make each of these a tautology.
+
+**Fixed on `main` (2026-11-29, Phase 14).** The scheme's test action has `language = "en"` and
+`region = "US"`. `CLAUDE.md` no longer held the instruction (Josh removed it on 2026-11-16), so it
+now says what the scheme does.
 
 <a id="t8"></a>
 ### T8. Both content checks fold ß on both sides (Reviewer, Low)
@@ -1374,6 +1399,9 @@ twice.
 
 **Fix.** Compare the north's and Austria's spellings exactly and fold for Switzerland alone, in
 one shared helper.
+
+**Fixed on `main` (2026-11-29, Phase 14)**: `GapSentenceTests.expectConjugatorsConjugation`, which
+respells for Switzerland with the app's own `inRegion`. Every bundled sentence passes.
 
 <a id="t9"></a>
 ### T9. One duplicate, and what has no test (Reviewer, Low)
@@ -1388,6 +1416,9 @@ Behavior that no test reaches, by risk, beyond what the findings above name:
 5. Choice exclusion across more than one Ten More, and the wrap once every choice is asked.
 6. `DailyChallenge.draw` when all twenty attempts repeat a verb.
 7. A mixed ablaut round when the known groups change between rounds.
+
+**Fixed on `main` (2026-11-29, Phase 14).** The duplicate was deleted in Phase 6, and the first two
+behaviors were tested in Phase 3. Phase 14 tests the other five.
 
 ## Decisions for Josh
 
@@ -1630,9 +1661,9 @@ text.
    code first and see it fail. Where a property is guaranteed by construction, test it over many
    seeds or on a pool small enough that chance cannot pass it ([T3](#t3) is what happens
    otherwise). Inject dates, and do not read the wall clock.
-2. Build and run the suite with the `ios-build-verify` skill, as `CLAUDE.md` describes, in
-   English: `xcodebuild … -testLanguage en test`, until Phase 14 makes that the scheme's own
-   setting. **Read the run's test count, not only its exit status.** The baseline at `8f0c3db` is
+2. Build and run the suite with the `ios-build-verify` skill, as `CLAUDE.md` describes. The
+   scheme's test action runs in English since Phase 14, so no language flag is needed.
+   **Read the run's test count, not only its exit status.** The baseline at `8f0c3db` is
    1,062 tests in 107 suites, the two skipped harnesses among them.
 3. Run `swiftlint` from the repo root. The tree stays at zero violations.
 4. For a change a learner can see, launch the app and look, on the Konjugieren iPhone 17 in
@@ -2926,6 +2957,99 @@ findings. This phase takes what is left. **Decisions:** none.
 a date it compares.
 
 **How it differed:**
+
+- **The scoped fresh practice is a Swift Testing trait**, `.freshPractice` (`TestScoping`), on
+  `QuizTests`. The 23 suites nested in it inherit it, so each test starts on an empty practice
+  record and an empty error history and leaves the quiz level as it found it. The hand resets fell
+  from 75 to 10 and the `freshPractice()` copies from 12 to 4, the rest being stores with a
+  calendar or a stored record of their own, or in top-level suites. The trait is applied only to the
+  serialized `QuizTests`, since its setup and the test's body are separate turns on the main actor,
+  and a parallel suite could run another test between them; the top-level suites keep their
+  in-body setup. One snag: the test target's approachable concurrency reads a plain async closure
+  as `nonisolated(nonsending)`, so the protocol's `performing` parameter must be written
+  `@concurrent @Sendable`.
+- **Who typed into a choice.** A probe in `submitAnswer` found 49 calls from ten sites, all through
+  helpers that typed `correctAnswer` into every question of a default quiz (`RoundTests`,
+  `RoundMixTests`, `LeaderboardTests`, `LastResultTests`, `PracticeTests`, `AbandonmentTests`, and
+  three of `QuizTests`' own). Each now answers through `QuizDriver`, which taps a choice, names a
+  cell for Name the Conjugation, fills a sentence's frame, and continues past a hold. The old path
+  had graded the choice's conjugation as if typed and written it to the practice record, which the
+  app never does. The guard (`QuizItem.takesTypedAnswer`) then refuses Name the Conjugation as well
+  as a choice, and `aTypedAnswerToAChoiceOrANameTheConjugationIsRefused` pins it.
+- **What T6 suspected of the error history was not real.** The three before-and-after tests saw 39,
+  44, and 44 records in a full run, against a cap of 200. The trait clears the history anyway.
+- **T3's six.** `itemsComeRoundInTurnAndNeverTwiceRunning` runs over 100 seeds with five items and
+  with two. `aRoundDrawsDistinctStrongVerbs` draws five of six verbs over 100 seeds, and the band
+  check moved to `aRoundDrawsStrongVerbsFromTheBand`. `fiveMoreVerbsAreNewWhileTheVerbsLast` takes
+  ten verbs over five seeds, so that two rounds must use all ten and a third starts over.
+  `aRoundAsksOneSentenceAVerbWhereItCan` draws from kommen's and gehen's sentences alone, over 100
+  seeds. `tenMoreAsksEveryChoiceOnceAndThenStartsOver` plays thirteen rounds at Elementary, whose
+  twelve choices must all appear before the thirteenth round repeats one; that is also T9's fifth
+  behavior. The reviewer's ablaut test became `practiceAloneDrawsFiveDistinctVerbsOfTheGroup` (100
+  seeds) and `aMemberIsDrawnOnlyInItsReadingsOfTheGroup`, over a made group in which fahren may be
+  asked only in its second reading.
+- **T4's four.** `pausingStopsTheClock` had been rewritten by Phase 8. `tenMoreTakesAtMostThreeDueItems`
+  (was `aDefaultRoundTakesAtMostThreeDueItems`) leaves six items due on the two rarest strong verbs
+  at Advanced, where a round's own draw almost never reaches them, and expects three in each of two
+  Ten More rounds, over five seeds, each with a record of its own. Its first version shared one
+  record across seeds, so the first seed answered every item and the rest had nothing due.
+  `finishingReschedulesTheReminderWhileItIsOn` runs on a Berlin morning before an 18:00 reminder,
+  and first confirms that today's reminder is scheduled. `aRoundAnsweredWrongLeavesTheGroupUnknown`
+  expects fifteen questions, each recorded wrong.
+- **T5.** The 3,572 is `Verb.verbs.count`. The one-verb groups are those whose ablaut collection
+  holds one verb. "Fewer than ten in singen's" became every group below the limit. The two-verb round
+  is a made group. The 24 became "at most twice the round's fifteen". The three fresh verbs are
+  however many the first round left, three questions each.
+- **T7.** The scheme's test action has `language = "en"` and `region = "US"`. With the Konjugieren
+  iPhone 17 set to German (`de-DE`, `de_DE`), `run_tests.sh` passed 1,196 tests; with the two
+  attributes taken out on the same simulator, eight tests failed with 30 issues. The simulator was set
+  back to `en-US`, `de-US` and `en_US` afterward. `CLAUDE.md` had no `-testLanguage` instruction left
+  (Josh removed it on 2026-11-16), so it now says what the scheme does, and step 2 above no longer
+  asks for the flag.
+- **T8.** One helper, `GapSentenceTests.expectConjugatorsConjugation`, with `#_sourceLocation`
+  forwarded, compares exactly but for case in the north and Austria and respells for Switzerland
+  with the app's own `inRegion`. Every bundled sentence and choice passes.
+  `theContentCheckRefusesASpellingOfTheWrongRegion` pins muß and weiss failing and muss and weiß
+  passing.
+- **T9's five.** `noItemIsAskedTwiceRunningAcrossABatch` (a running Speed Round over two items and
+  twenty seeds), `theKeysDayIsTheLearnersOwnAtMidnightAndAcrossTimeZones`,
+  `aDrawThatCannotAvoidRepeatingAVerbStillAsksFive`, the choices above, and
+  `aMixedRoundDrawsOnTheGroupsKnownWhenItIsDrawn` (essen becomes known between rounds of bleiben's
+  mix and gives one of the next round's two partner verbs). The key test needed one change to app
+  code: `DailyChallenge.dayString(for:timeZone:)` and `Key(date:level:timeZone:)` take a time zone,
+  `.current` by default, since the key read `TimeZone.current` and a test could not set it without
+  changing the process's.
+- **G5.** `konjunktivIIVowels`, `doublets`, and `Doublet` are internal rather than private, so that
+  three tests can sweep them: each vowel row's verb still has its shipped vowel and gets the
+  alternative, each doublet's base is an unprefixed verb that gets its alternative Präteritum and
+  participle, and anerkennen is still encoded joined and gets the split form.
+- **The wall clock.** Seven pedagogy files read it for dates they compared: `QuizPracticeTests`,
+  `QuizRecordSessionTests`, `QuizRoundMixTests`, `ReviewCardHostTests`, `AchievementTests`,
+  `QuizHubTests` (whose last result was "within a minute of now" and is now the quiz's date), and
+  one `DailyChallengeTests` record. Each now uses `Date(timeIntervalSince1970: 1_800_000_000)` and
+  passes it to the quiz. The move found one test that had passed by accident:
+  `reviewAsksTheMostOverdueTenThenTheRest` called `askableCount(from:)` without its `at:`, which
+  defaults to `.now`, and its dates had come from the wall clock too. The app always passes the date.
+  The rest of the sweep's matches are fallbacks of a `?? .now` or tests that compare no date.
+- **Mutations**, each tried against the code under test, the test seen to fail, and the code
+  restored (two batches of mutations, with the targeted tests run by `--only-testing`):
+  the Speed Round's swap at a cycle's start removed, and its cycle drawn with repeats (the rotation
+  test, both ways); `freshFirst` drawing with repeats (the distinct-verbs test and the
+  practice-alone test) and ignoring what was asked (the five-more test); the step drawn over every
+  reading (the readings test); the sentences' one-a-verb pass removed; the choice ignoring what was
+  asked, and refusing to start over (the choice test, both ways); `limit: 10` on Ten More's due
+  items; `rescheduleReminders` removed from the end of a daily session; practice alone asking
+  nothing; `after: nil` in the quiz's next batch; a mix's partners frozen at the session's first
+  round; the content check folding ß on both sides; a renamed vowel row, a renamed doublet, and a
+  misspelled anerkennen; the day's formatter ignoring the time zone; the challenge's draw returning
+  nothing when it cannot avoid a repeat; and the guard removed. Every test failed against its mutation.
+  The recomputed counts of T5 were not mutated, since each now follows the corpus by construction.
+- **Tests: 11 new**, 1,196 in 117 suites, 2 skipped. **The full run** passed in English (serial)
+  with five known issues, the bridge test's and the four the content-check test expects, in 83
+  seconds of testing, against 85 at the phase's start. SwiftLint: 0 violations. `check_docs.py`: 0
+  problems, with README's count raised to 1,196 and its files to seventy-seven.
+- **On the devices.** Nothing a learner sees changed. The guard refuses only what no view sends, so
+  no screen was opened.
 
 ## Closing
 

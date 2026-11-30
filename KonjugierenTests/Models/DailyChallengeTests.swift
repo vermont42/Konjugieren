@@ -116,6 +116,35 @@ struct DailyChallengeTests {
 
   static let pinnedContentVersion = "3d37d11b"
 
+  /// The challenge's day is the learner's own: a minute either side of midnight in Berlin are two
+  /// days, and the later minute is still the day before in New York. The day's formatter is kept
+  /// and set to each call's time zone, so a learner who travels gets the day where they are, and a
+  /// call in one zone does not leave the next call its day.
+  @Test func theKeysDayIsTheLearnersOwnAtMidnightAndAcrossTimeZones() throws {
+    let berlin = try #require(TimeZone(identifier: "Europe/Berlin"))
+    let newYork = try #require(TimeZone(identifier: "America/New_York"))
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = berlin
+    let midnight = try #require(calendar.date(from: DateComponents(year: 2026, month: 11, day: 30)))
+    let before = midnight.addingTimeInterval(-60)
+    let after = midnight.addingTimeInterval(60)
+
+    #expect(DailyChallenge.Key(date: before, level: .beginner, timeZone: berlin).day == "2026-11-29")
+    #expect(DailyChallenge.Key(date: after, level: .beginner, timeZone: berlin).day == "2026-11-30")
+    #expect(DailyChallenge.Key(date: after, level: .beginner, timeZone: newYork).day == "2026-11-29")
+    #expect(DailyChallenge.Key(date: after, level: .beginner, timeZone: berlin).day == "2026-11-30")
+  }
+
+  /// The draw tries for five distinct verbs, and a band too small to give them, as no level's is,
+  /// still gets a full challenge: the last attempt's.
+  @Test func aDrawThatCannotAvoidRepeatingAVerbStillAsksFive() throws {
+    let verbs = try ["machen", "sagen"].map { try #require(Verb.verbs[$0]) }
+    let drawn = DailyChallenge.draw(for: DailyChallenge.Key(day: "2026-11-15", level: .beginner), pool: [QuizPoolEntry(.präsensIndikativ)], verbs: verbs)
+
+    #expect(drawn.count == DailyChallenge.questionCount)
+    #expect(drawn.allSatisfy { verbs.contains($0.verb) })
+  }
+
   @Test func aDayRoundTrips() throws {
     let date = try #require(DailyChallenge.date(fromDayString: "2026-11-15"))
     #expect(DailyChallenge.dayString(for: date) == "2026-11-15")
@@ -316,9 +345,10 @@ extension QuizTests {
 
       Current.settings.quizLevel = .advanced
       let practice = PracticeStore(getterSetter: GetterSetterFake())
-      practice.recordAnswer(verb: try #require(Verb.verbs["machen"]), conjugationgroup: .perfektIndikativ(.secondPlural), readingIndex: 0, answer: .wrong, at: .now.addingTimeInterval(-3 * 86_400))
+      let now = Date(timeIntervalSince1970: 1_800_000_000)
+      practice.recordAnswer(verb: try #require(Verb.verbs["machen"]), conjugationgroup: .perfektIndikativ(.secondPlural), readingIndex: 0, answer: .wrong, at: now.addingTimeInterval(-3 * 86_400))
       Current.practice = practice
-      let second = Quiz(timerInterval: 10_000, randomSource: SeededRNG(seed: 99))
+      let second = Quiz(timerInterval: 10_000, randomSource: SeededRNG(seed: 99), now: { now })
       second.start(scope: .challenge(key))
 
       #expect(firstAsked == expected)

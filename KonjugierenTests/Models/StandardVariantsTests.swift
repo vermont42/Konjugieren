@@ -237,6 +237,52 @@ struct StandardVariantsTests {
     #expect(!(try accepts("anerkennen", .perfektpartizip, "erkannt an")))
   }
 
+  // The tables are keyed by infinitive or ending, which nothing else checks, so a renamed or
+  // reclassified verb would drop its variants silently. Each key must name a verb whose
+  // conjugation its row still changes.
+
+  @Test func everyKonjunktivIIVowelRowNamesAVerbWithThatVowel() throws {
+    let cell = Conjugationgroup.präteritumKonjunktivII(.firstSingular)
+    for row in StandardVariants.konjunktivIIVowels {
+      let verb = try #require(Verb.verbs[row.ending], "\(row.ending)")
+      let shipped = RegionalConjugator.conjugateUnsafely(infinitiv: row.ending, conjugationgroup: cell, region: .north, readingIndex: 0, clause: .main)
+      #expect(shipped.contains(row.shipped), "\(row.ending) gives \(shipped)")
+      let alternative = shipped.replacingOccurrences(of: String(row.shipped), with: String(row.alternative)).lowercased()
+      let variants = StandardVariants.variants(of: shipped, reading: verb.primaryReading, conjugationgroup: cell, region: .north).map { $0.lowercased() }
+      #expect(variants.contains(alternative), "\(row.ending): \(variants)")
+    }
+  }
+
+  @Test func everyDoubletNamesAVerbThatTakesItsAlternatives() throws {
+    for doublet in StandardVariants.doublets {
+      let verb = try #require(Verb.verbs[doublet.base], "\(doublet.base)")
+      let reading = verb.primaryReading
+      #expect(reading.prefixes.isEmpty, "\(doublet.base) is a base verb")
+      if let stem = doublet.präteritumStem {
+        let cell = Conjugationgroup.präteritumIndikativ(.firstSingular)
+        let ending = doublet.präteritumIsWeak ? (doublet.takesEpentheticE ? "ete" : "te") : ""
+        let shipped = RegionalConjugator.conjugateUnsafely(infinitiv: doublet.base, conjugationgroup: cell, region: .north, readingIndex: 0, clause: .main)
+        let variants = StandardVariants.variants(of: shipped, reading: reading, conjugationgroup: cell, region: .north).map { $0.lowercased() }
+        #expect(variants.contains(stem + ending), "\(doublet.base): \(variants)")
+      }
+      if let participle = doublet.participle {
+        let shipped = RegionalConjugator.conjugateUnsafely(infinitiv: doublet.base, conjugationgroup: .perfektpartizip, region: .north, readingIndex: 0, clause: .main)
+        let variants = StandardVariants.variants(of: shipped, reading: reading, conjugationgroup: .perfektpartizip, region: .north).map { $0.lowercased() }
+        #expect(variants.contains("ge" + participle), "\(doublet.base): \(variants)")
+      }
+    }
+  }
+
+  /// anerkennen's row holds only while the corpus encodes it inseparable, so that the conjugator
+  /// writes it joined and the split one is the variant.
+  @Test func anerkennenIsStillEncodedJoined() throws {
+    let anerkennen = try #require(Verb.verbs["anerkennen"])
+    let cell = Conjugationgroup.präsensIndikativ(.thirdSingular)
+    let shipped = RegionalConjugator.conjugateUnsafely(infinitiv: "anerkennen", conjugationgroup: cell, region: .north, readingIndex: 0, clause: .main)
+    #expect(shipped.lowercased() == "anerkennt")
+    #expect(StandardVariants.variants(of: shipped, reading: anerkennen.primaryReading, conjugationgroup: cell, region: .north).map { $0.lowercased() }.contains("erkennt an"))
+  }
+
   @Test func scheidenAndVergleichenAreGradedRight() throws {
     #expect(try accepts("vergleichen", .präteritumIndikativ(.firstSingular), "verglich"))
     #expect(try accepts("scheiden", .perfektIndikativ(.thirdSingular), "hat geschieden"))

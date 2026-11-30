@@ -7,7 +7,7 @@ import Testing
 @MainActor
 @Suite("Review and My Mistakes")
 struct QuizRecordSessionTests {
-  private let now = Date.now
+  private let now = Date(timeIntervalSince1970: 1_800_000_000)
   private let calendar = Calendar.current
 
   private func daysAgo(_ days: Double) -> Date {
@@ -132,19 +132,13 @@ extension QuizTests {
   @MainActor
   @Suite("Record sessions")
   struct RecordSessionTests {
-    /// A fresh record for the test, since the unit-test world's is shared. Each test puts back an
-    /// empty one with `defer`.
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
+    private static let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     private func daysAgo(_ days: Double) -> Date {
-      Date.now.addingTimeInterval(-days * 86_400)
+      Self.now.addingTimeInterval(-days * 86_400)
     }
 
-    private func started(_ session: QuizRecordSession, seed: UInt64 = 3, now: @escaping () -> Date = Date.init) -> Quiz {
+    private func started(_ session: QuizRecordSession, seed: UInt64 = 3, now: @escaping () -> Date = { Self.now }) -> Quiz {
       Current.settings.quizLevel = .elementary
       let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed), now: now)
       quiz.start(scope: .recordSession(session))
@@ -165,20 +159,15 @@ extension QuizTests {
       Current.analytics as! AnalyticsSpy
     }
 
-    private func signals(since count: Int) -> [(AnalyticsName, [String: String])] {
-      Array(zip(spy.signalNames, spy.signalParameters).dropFirst(count))
-    }
-
     @Test func reviewAsksTheMostOverdueTenThenTheRest() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let verbs = QuizRecordSessionTests.strongVerbs(4)
       for (index, verb) in verbs.enumerated() {
         for cell in [Conjugationgroup.präsensIndikativ(.firstSingular), .präteritumIndikativ(.firstSingular), .perfektpartizip] {
           practice.recordAnswer(verb: verb, conjugationgroup: cell, readingIndex: 0, answer: .wrong, at: daysAgo(Double(20 - index)))
         }
       }
-      #expect(QuizRecordSession.review.askableCount(from: practice) == 12)
+      #expect(QuizRecordSession.review.askableCount(from: practice, at: Self.now) == 12)
 
       let quiz = started(.review)
 
@@ -212,8 +201,7 @@ extension QuizTests {
     /// would say that more than ten were due or missed.
     @Test func aSessionOfTwoRoundsSendsOneCompletion() throws {
       for session in QuizRecordSession.allCases {
-        let practice = freshPractice()
-        defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+        let practice = Current.practice
         missTwelve(in: practice)
         let before = spy.signalNames.count
 
@@ -224,15 +212,14 @@ extension QuizTests {
         try finish(quiz, correctly: true)
 
         #expect(quiz.roundCount == 2, "\(session)")
-        #expect(signals(since: before).filter { $0.0 == .completeQuiz }.count == 1, "\(session)")
+        #expect(Signals.since(before).filter { $0.0 == .completeQuiz }.count == 1, "\(session)")
       }
     }
 
     /// A quit or an abandonment in a second round would say as much as a second completion.
     @Test func aSecondRoundIsQuitAndLeftWithoutASignal() throws {
       for session in QuizRecordSession.allCases {
-        let practice = freshPractice()
-        defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+        let practice = Current.practice
         missTwelve(in: practice)
         let quiz = started(session)
         try finish(quiz, correctly: true)
@@ -245,7 +232,7 @@ extension QuizTests {
 
         #expect(QuizAbandonment.entries(getterSetter: Current.getterSetter).count == entriesAfterTheFirstRound, "\(session)")
         quiz.quit()
-        #expect(signals(since: before).isEmpty, "\(session)")
+        #expect(Signals.since(before).isEmpty, "\(session)")
       }
     }
 
@@ -261,12 +248,11 @@ extension QuizTests {
 
       quiz.quit()
 
-      #expect(signals(since: before).map(\.0) == [.quitQuiz])
+      #expect(Signals.since(before).map(\.0) == [.quitQuiz])
     }
 
     @Test func aShortReviewAsksWhatIsDueAndDoesNotContinue() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let machen = try #require(Verb.verbs["machen"])
       for cell in [Conjugationgroup.präsensIndikativ(.firstSingular), .perfektIndikativ(.secondPlural)] {
         practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, answer: .wrong, at: PracticeAnswerTests.day(-5))
@@ -286,9 +272,6 @@ extension QuizTests {
     }
 
     @Test func anEmptyRecordStartsNoSession() {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
-
       for session in QuizRecordSession.allCases {
         let quiz = started(session)
         #expect(!quiz.isInProgress)
@@ -297,8 +280,7 @@ extension QuizTests {
     }
 
     @Test func aMistakeLeavesOnceAnsweredRight() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let machen = try #require(Verb.verbs["machen"])
       practice.recordAnswer(verb: machen, conjugationgroup: .präteritumIndikativ(.firstPlural), readingIndex: 0, answer: .wrong, at: daysAgo(2))
       practice.recordAnswer(verb: machen, conjugationgroup: .perfektpartizip, readingIndex: 0, answer: .wrong, at: daysAgo(1))
@@ -313,8 +295,7 @@ extension QuizTests {
     }
 
     @Test func aMistakeMissedAgainStaysButIsNotAskedAgainInTheSession() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let machen = try #require(Verb.verbs["machen"])
       practice.recordAnswer(verb: machen, conjugationgroup: .präteritumIndikativ(.firstPlural), readingIndex: 0, answer: .wrong, at: daysAgo(1))
 
@@ -328,8 +309,7 @@ extension QuizTests {
     }
 
     @Test func recordSessionsSendNoCountsAndPostNoScore() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let machen = try #require(Verb.verbs["machen"])
       practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.firstSingular), readingIndex: 0, answer: .wrong, at: daysAgo(5))
       practice.recordAnswer(verb: machen, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, answer: .wrong, at: daysAgo(5))
@@ -342,7 +322,7 @@ extension QuizTests {
         let inProgress = QuizAbandonment.entries(getterSetter: Current.getterSetter).values
         #expect(inProgress.contains { $0.source == session.source.rawValue && $0.questionNumber == nil })
         quiz.quit()
-        let quizRecordSessionSignals = signals(since: before)
+        let quizRecordSessionSignals = Signals.since(before)
         let start = try #require(quizRecordSessionSignals.first { $0.0 == .startQuiz })
         #expect(start.1[ParameterKey.source.rawValue] == session.source.rawValue)
         let quit = try #require(quizRecordSessionSignals.first { $0.0 == .quitQuiz })
@@ -353,7 +333,7 @@ extension QuizTests {
       let before = spy.signalNames.count
       let quiz = started(.mistakes)
       try finish(quiz, correctly: true)
-      let complete = try #require(signals(since: before).first { $0.0 == .completeQuiz })
+      let complete = try #require(Signals.since(before).first { $0.0 == .completeQuiz })
       #expect(complete.1[ParameterKey.questionCount.rawValue] == nil)
       #expect(complete.1[ParameterKey.source.rawValue] == "mistakes")
       #expect(gameCenter.submissions.count == submissions)

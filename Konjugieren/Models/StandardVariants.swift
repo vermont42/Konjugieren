@@ -145,7 +145,7 @@ enum StandardVariants {
   /// Verbs whose Konjunktiv II Duden gives with either vowel, keyed by the infinitive's ending
   /// so that derivatives match (verstehen, entgelten). The conjugator writes the first vowel,
   /// in capitals, since it is ablaut.
-  private static let konjunktivIIVowels: [(ending: String, shipped: Character, alternative: Character)] = [
+  static let konjunktivIIVowels: [(ending: String, shipped: Character, alternative: Character)] = [
     ("beginnen", "Ä", "Ö"),
     ("empfehlen", "Ä", "Ö"),
     ("gelten", "Ö", "Ä"),
@@ -169,7 +169,7 @@ enum StandardVariants {
 
   /// A verb that Duden conjugates two ways, keyed by the base verb, which a derivative ends
   /// with (versenden, abwinken). The conjugator writes one way; this gives the other.
-  private struct Doublet {
+  struct Doublet {
     let base: String
     /// The alternative Präteritum's stem, before its endings (sand: sandte), or nil.
     var präteritumStem: String?
@@ -190,7 +190,7 @@ enum StandardVariants {
 
   // E3 of the Phase 1 audit, and glimmen, saugen, and weben from the Phase 2 audit
   // (plans/pedagogy_phase2_doublet_audit.md), which also added the Konjunktiv II rows.
-  private static let doublets: [Doublet] = [
+  static let doublets: [Doublet] = [
     Doublet(base: "gären", präteritumStem: "gär", participle: "gärt", hasKonjunktivII: true),
     Doublet(base: "glimmen", präteritumStem: "glimm", participle: "glimmt", hasKonjunktivII: true),
     Doublet(base: "hauen", präteritumStem: "hieb", präteritumIsWeak: false, hasKonjunktivII: true, derivativesShare: false),

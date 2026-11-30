@@ -48,13 +48,17 @@ struct AblautPracticeTests {
     #expect(bleiben.verbs.first?.infinitiv == "bleiben")
   }
 
+  /// Every group below the limit, rather than one named group, since an import can carry any
+  /// group past it.
   @Test func aSmallGroupIsAllOfItsVerbsMostFrequentFirst() throws {
-    let singen = try group("singen")
-    let all = VerbCollection.ablautGroup("singen").verbs()
+    let small = AblautPracticeGroup.all.filter { VerbCollection.ablautGroup($0.exemplar).verbs().count < AblautPracticeGroup.verbLimit }
+    try #require(!small.isEmpty)
 
-    #expect(all.count < AblautPracticeGroup.verbLimit)
-    #expect(Set(singen.verbs) == Set(all))
-    #expect(singen.verbs.map(\.frequency) == singen.verbs.map(\.frequency).sorted())
+    for group in small {
+      let all = VerbCollection.ablautGroup(group.exemplar).verbs()
+      #expect(Set(group.verbs) == Set(all), "\(group.exemplar)")
+      #expect(group.verbs.map(\.frequency) == group.verbs.map(\.frequency).sorted(), "\(group.exemplar)")
+    }
   }
 
   @Test func everyGroupOfTheAblautPageHasItsPracticeGroup() {
@@ -65,8 +69,9 @@ struct AblautPracticeTests {
   /// One verb is not a pattern (Josh, 2026-11-13).
   @Test func theSingleVerbGroupsOfferNoPracticeAlone() throws {
     let single = AblautPracticeGroup.all.filter { !$0.offersPracticeAlone }
+    let oneVerbGroups = AblautGroupInfo.allGroups.map(\.exemplar).filter { VerbCollection.ablautGroup($0).verbs().count == 1 }
 
-    #expect(single.count == 18)
+    #expect(single.map(\.exemplar) == oneVerbGroups)
     #expect(single.allSatisfy { $0.members.count == 1 })
     #expect(Set(single.map(\.exemplar)).isSuperset(of: ["sein", "essen", "wissen"]))
     #expect(try group("singen").offersPracticeAlone)
@@ -192,29 +197,45 @@ struct AblautPracticeTests {
     #expect(!bleiben.isKnown(in: record))
   }
 
-  @Test func practiceAloneDrawsFiveDistinctVerbsOfTheGroupInItsReadings() throws {
+  /// Over many seeds, since five draws from fahren's ten verbs with repeats allowed are all
+  /// distinct about three times in ten.
+  @Test func practiceAloneDrawsFiveDistinctVerbsOfTheGroup() throws {
     let fahren = try group("fahren")
-    var generator = SeededRNG(seed: 4)
+    for seed in UInt64(1)...100 {
+      var generator = SeededRNG(seed: seed)
+      let steps = QuizDraw.ablautPracticeSteps(for: AblautPracticeSession(exemplar: "fahren", mode: .alone), record: PracticeRecord(), using: &generator)
 
-    let steps = QuizDraw.ablautPracticeSteps(for: AblautPracticeSession(exemplar: "fahren", mode: .alone), record: PracticeRecord(), using: &generator)
-
-    #expect(steps.count == QuizScope.verbEssentialsVerbCount)
-    #expect(Set(infinitives(steps)).count == steps.count)
-    for step in steps {
-      let member = try #require(fahren.members.first { $0.verb == step[0].verb })
-      #expect(step.map(\.conjugationgroup) == VerbEssentialsTests.keyCells)
-      #expect(step.allSatisfy { member.readingIndices.contains($0.readingIndex) })
+      #expect(steps.count == QuizScope.verbEssentialsVerbCount)
+      #expect(Set(infinitives(steps)).count == steps.count, "seed \(seed)")
+      for step in steps {
+        #expect(fahren.members.contains { $0.verb == step[0].verb })
+        #expect(step.map(\.conjugationgroup) == VerbEssentialsTests.keyCells)
+      }
     }
   }
 
-  @Test func aGroupOfTwoVerbsMakesARoundOfTwo() throws {
-    let werfen = try group("werfen")
+  /// A member is asked only its readings of the group. No member of a corpus group has a reading
+  /// outside it that the draw could reach, so the group is made: fahren in its second reading
+  /// alone, which a draw over all of fahren's readings would leave half the time.
+  @Test func aMemberIsDrawnOnlyInItsReadingsOfTheGroup() throws {
+    let fahren = try #require(Verb.verbs["fahren"])
+    let others = VerbEssentialsTests.strongVerbs(4).map { AblautPracticeGroup.Member(verb: $0, readingIndices: [0]) }
+    let members = [AblautPracticeGroup.Member(verb: fahren, readingIndices: [1])] + others
+    for seed in UInt64(1)...100 {
+      var generator = SeededRNG(seed: seed)
+      let steps = QuizDraw.verbEssentialsSteps(members: members, count: QuizScope.verbEssentialsVerbCount, using: &generator)
+      let fahrenStep = try #require(steps.first { $0[0].verb == fahren })
+      #expect(fahrenStep.allSatisfy { $0.readingIndex == 1 }, "seed \(seed)")
+    }
+  }
+
+  @Test func aGroupOfTwoVerbsMakesARoundOfTwo() {
+    let two = madeGroup("two", VerbEssentialsTests.strongVerbs(2))
     var generator = SeededRNG(seed: 4)
 
-    let steps = QuizDraw.ablautPracticeSteps(for: AblautPracticeSession(exemplar: "werfen", mode: .alone), record: PracticeRecord(), using: &generator)
+    let steps = QuizDraw.verbEssentialsSteps(members: two.members, count: QuizScope.verbEssentialsVerbCount, using: &generator)
 
-    #expect(werfen.members.count == 2)
-    #expect(Set(infinitives(steps)) == Set(werfen.verbs.map(\.infinitiv)))
+    #expect(infinitives(steps).sorted() == two.verbs.map(\.infinitiv).sorted())
   }
 
   @Test func anotherRoundAsksTheGroupsUnaskedVerbsFirst() throws {
@@ -367,12 +388,6 @@ extension QuizTests {
   @MainActor
   @Suite("Ablaut practice sessions")
   struct AblautPracticeSessionTests {
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
     private func started(_ exemplar: String, _ mode: AblautPracticeSession.Mode, seed: UInt64 = 3) -> Quiz {
       let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed))
       quiz.start(scope: .ablautPractice(AblautPracticeSession(exemplar: exemplar, mode: mode)))
@@ -393,15 +408,10 @@ extension QuizTests {
       Current.analytics as! AnalyticsSpy
     }
 
-    private func signals(since count: Int) -> [(AnalyticsName, [String: String])] {
-      Array(zip(spy.signalNames, spy.signalParameters).dropFirst(count))
-    }
-
     /// Ablaut practice end to end in one session: a group practiced alone becomes known, and
     /// then another group's mix draws on it.
     @Test func aGroupPracticedAloneBecomesKnownAndJoinsAnotherGroupsMix() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let singen = try #require(AblautPracticeGroup.group("singen"))
       let bleiben = try #require(AblautPracticeGroup.group("bleiben"))
       #expect(bleiben.mixPartners(in: practice.record).isEmpty)
@@ -411,8 +421,9 @@ extension QuizTests {
       #expect(alone.questions.allSatisfy { singen.verbs.contains($0.verb) && $0.stepID != nil })
       try finish(alone, correctly: true)
 
-      // A round moves fifteen of the group's twenty-four key conjugations past the first box.
-      #expect(singen.keyConjugations.count == 24)
+      // A round moves fifteen key conjugations past the first box, at least half of a group of
+      // ten verbs or fewer.
+      #expect(singen.keyConjugations.count <= 2 * alone.questions.count)
       #expect(singen.isKnown(in: practice.record))
       #expect(bleiben.mixPartners(in: practice.record).map(\.exemplar) == ["singen"])
 
@@ -424,19 +435,56 @@ extension QuizTests {
       #expect(verbs.filter { singen.verbs.contains($0) }.count == 2)
     }
 
-    @Test func aRoundAnsweredWrongLeavesTheGroupUnknown() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+    /// Every answer of the round wrong, and every item it asked recorded so, which a round that
+    /// asked nothing would not satisfy.
+    /// Every key conjugation of the group answered right once, which makes it known.
+    private func makeKnown(_ group: AblautPracticeGroup, in practice: PracticeStore) {
+      for member in group.members {
+        for cell in VerbEssentialsTests.keyCells {
+          practice.recordAnswer(verb: member.verb, conjugationgroup: cell, readingIndex: member.readingIndices[0], answer: .right, at: Date(timeIntervalSince1970: 1_800_000_000))
+        }
+      }
+    }
+
+    /// Ten More draws a mix's partners from the record as it stands then, so a group that became
+    /// known during the session joins the next round. With two partners, each gives one of a
+    /// round's two partner verbs.
+    @Test func aMixedRoundDrawsOnTheGroupsKnownWhenItIsDrawn() throws {
+      let practice = Current.practice
       let singen = try #require(AblautPracticeGroup.group("singen"))
+      let essen = try #require(AblautPracticeGroup.group("essen"))
+      makeKnown(singen, in: practice)
+      let quiz = started("bleiben", .mixed)
+      defer { quiz.quit() }
+      let firstRound = Set(quiz.questions.map(\.verb))
+      #expect(firstRound.filter { singen.verbs.contains($0) }.count == 2)
+      #expect(firstRound.isDisjoint(with: essen.verbs))
+      try finish(quiz, correctly: true)
 
-      try finish(started("singen", .alone), correctly: false)
+      makeKnown(essen, in: practice)
+      #expect(essen.isKnown(in: practice.record))
+      let start = quiz.questions.count
+      quiz.continueSession()
 
+      let secondRound = Set(quiz.questions.dropFirst(start).map(\.verb))
+      #expect(secondRound.filter { singen.verbs.contains($0) }.count == 1)
+      #expect(secondRound.filter { essen.verbs.contains($0) }.count == 1)
+    }
+
+    @Test func aRoundAnsweredWrongLeavesTheGroupUnknown() throws {
+      let practice = Current.practice
+      let singen = try #require(AblautPracticeGroup.group("singen"))
+      let quiz = started("singen", .alone)
+      let asked = quiz.questions.map { PracticeItem.exercised(by: $0.conjugationgroup, of: $0.verb, readingIndex: $0.readingIndex) }
+
+      try finish(quiz, correctly: false)
+
+      #expect(asked.count == QuizScope.verbEssentialsVerbCount * VerbEssentialsTests.keyCells.count)
+      #expect(asked.allSatisfy { practice.record.entry(for: $0)?.lastAnswerWasRight == false })
       #expect(!singen.isKnown(in: practice.record))
     }
 
     @Test func anotherRoundAsksTheRestOfTheGroupFirst() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let singen = try #require(AblautPracticeGroup.group("singen"))
       let quiz = started("singen", .alone)
       try finish(quiz, correctly: true)
@@ -448,20 +496,19 @@ extension QuizTests {
 
       let secondRound = quiz.questions.dropFirst(15).map(\.verb.infinitiv)
       let fresh = Set(singen.verbs.map(\.infinitiv)).subtracting(firstRound)
-      #expect(fresh.count == 3)
-      #expect(Set(secondRound.prefix(9)) == fresh)
+      try #require((1..<QuizScope.verbEssentialsVerbCount).contains(fresh.count))
+      #expect(Set(secondRound.prefix(fresh.count * VerbEssentialsTests.keyCells.count)) == fresh)
     }
 
     @Test func practiceAloneSignalsItsGroupAndKeepsItsResultWithoutALevel() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let gameCenter = Current.gameCenter as! GameCenterSpy
       let submissions = gameCenter.submissions.count
       let before = spy.signalNames.count
 
       try finish(started("singen", .alone), correctly: true)
 
-      let signals = signals(since: before)
+      let signals = Signals.since(before)
       let start = try #require(signals.first { $0.0 == .startQuiz })
       #expect(start.1[ParameterKey.source.rawValue] == "ablautAlone")
       #expect(start.1[ParameterKey.collection.rawValue] == "ablautGroup")
@@ -475,14 +522,9 @@ extension QuizTests {
     }
 
     @Test func aMixedSessionSignalsNoCounts() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let singen = try #require(AblautPracticeGroup.group("singen"))
-      for member in singen.members {
-        for cell in VerbEssentialsTests.keyCells {
-          practice.recordAnswer(verb: member.verb, conjugationgroup: cell, readingIndex: member.readingIndices[0], answer: .right, at: .now)
-        }
-      }
+      makeKnown(singen, in: practice)
       #expect(singen.isKnown(in: practice.record))
       let before = spy.signalNames.count
 
@@ -490,7 +532,7 @@ extension QuizTests {
       quit.quit()
       try finish(started("bleiben", .mixed), correctly: true)
 
-      let signals = signals(since: before)
+      let signals = Signals.since(before)
       let start = try #require(signals.first { $0.0 == .startQuiz })
       #expect(start.1[ParameterKey.source.rawValue] == "ablautMixed")
       let quitSignal = try #require(signals.first { $0.0 == .quitQuiz })

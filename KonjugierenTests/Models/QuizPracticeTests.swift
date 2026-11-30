@@ -9,14 +9,16 @@ extension QuizTests {
   @MainActor
   @Suite("Practice record")
   struct PracticeTests {
-    private let tenDaysAgo = Date.now.addingTimeInterval(-10 * 86_400)
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
-    /// A fresh record for the test, since the unit-test world's is shared. Each test puts back an
-    /// empty one with `defer`, so that its overdue items reach no other suite's quiz.
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
+    private var tenDaysAgo: Date {
+      now.addingTimeInterval(-10 * 86_400)
+    }
+
+    /// A quiz on the test's clock, which the due items are counted against.
+    private func makeQuiz(seed: UInt64) -> Quiz {
+      let now = now
+      return Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed), now: { now })
     }
 
     /// A strong verb with one reading in the Elementary band, so that its key conjugations are
@@ -32,10 +34,9 @@ extension QuizTests {
     }
 
     @Test func answersAreRecordedAsGivenAndKeptOnQuit() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       Current.settings.quizLevel = .elementary
-      let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: 11))
+      let quiz = makeQuiz(seed: 11)
       quiz.start()
       let first = try #require(quiz.currentQuestion)
       quiz.submitAnswer(first.correctAnswer)
@@ -51,10 +52,9 @@ extension QuizTests {
     }
 
     @Test func everyScopeWritesToTheRecord() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let machen = try #require(Verb.verbs["machen"])
-      let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: 3))
+      let quiz = makeQuiz(seed: 3)
       quiz.start(scope: .verbPage(machen, readingIndex: 0))
       let question = try #require(quiz.currentQuestion)
 
@@ -95,20 +95,17 @@ extension QuizTests {
     // Due items join from Ten More on, so that the first round is the level's own mix (Josh,
     // 2026-11-27). `RoundMixTests` checks the first round over many seeds.
     @Test func aDefaultSessionMixesInDueItemsFromTenMore() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let verb = try strongBandVerb()
       practice.recordAnswer(verb: verb, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, answer: .wrong, at: tenDaysAgo)
       Current.settings.quizLevel = .elementary
 
       for seed in UInt64(1)...5 {
-        let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed))
+        let quiz = makeQuiz(seed: seed)
         quiz.start()
         #expect(quiz.questions.count == Quiz.questionCount)
         let askedTheVerb = quiz.questions.contains { $0.verb == verb }
-        while quiz.isInProgress, let question = quiz.currentQuestion {
-          quiz.submitAnswer(question.correctAnswer)
-        }
+        try QuizDriver.finish(quiz)
         let start = quiz.questions.count
         quiz.continueSession()
         // A first round that asked the verb's Präsens has exercised the item, which Ten More then
@@ -118,35 +115,49 @@ extension QuizTests {
       }
     }
 
-    @Test func aDefaultRoundTakesAtMostThreeDueItems() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
-      let cells: [Conjugationgroup] = [.präsensIndikativ(.firstSingular), .präsensIndikativ(.secondSingular), .präsensIndikativ(.firstPlural), .perfektIndikativ(.firstSingular), .perfektIndikativ(.secondPlural)]
-      let machen = try #require(Verb.verbs["machen"])
-      for cell in cells {
-        practice.recordAnswer(verb: machen, conjugationgroup: cell, readingIndex: 0, answer: .wrong, at: tenDaysAgo)
+    /// Six items due, of the two rarest strong verbs at Advanced, so that a round's own draw asks
+    /// them by chance almost never. The first round asks none, and each Ten More asks three.
+    @Test func tenMoreTakesAtMostThreeDueItems() throws {
+      let verbs = Verb.verbs.values
+        .filter { $0.readings.count == 1 && QuizDraw.isStrong($0.primaryReading) && !QuizDraw.isDerivative($0.primaryReading) }
+        .sorted { $0.frequency > $1.frequency }
+        .prefix(2)
+      let cells: [Conjugationgroup] = [.präsensIndikativ(.thirdSingular), .präteritumIndikativ(.thirdSingular), .perfektIndikativ(.thirdSingular)]
+      Current.settings.quizLevel = .advanced
+
+      for seed in UInt64(1)...5 {
+        // Each seed's own record, since a session answers its due items and they stop being due.
+        let practice = PracticeStore(getterSetter: GetterSetterFake())
+        Current.practice = practice
+        for verb in verbs {
+          for cell in cells {
+            practice.recordAnswer(verb: verb, conjugationgroup: cell, readingIndex: 0, answer: .wrong, at: tenDaysAgo)
+          }
+        }
+        let due = Set(practice.dueItems(at: now))
+        try #require(due.count == verbs.count * cells.count)
+        let quiz = makeQuiz(seed: seed)
+        quiz.start()
+        #expect(!quiz.questions.contains { due.contains(item(of: $0)) }, "seed \(seed)")
+        for round in 1...2 {
+          try QuizDriver.finish(quiz)
+          let start = quiz.questions.count
+          quiz.continueSession()
+          let asked = quiz.questions.dropFirst(start).map(item(of:))
+          #expect(asked.filter(due.contains).count == QuizDraw.dueItemLimit, "seed \(seed), round \(round + 1)")
+        }
+        quiz.quit()
       }
-      Current.settings.quizLevel = .elementary
-      let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: 9))
-
-      quiz.start()
-
-      #expect(quiz.questions.count == Quiz.questionCount)
-      quiz.quit()
-      var generator = SeededRNG(seed: 1)
-      let due = QuizDraw.dueQuestions(for: practice.dueItems(), level: .elementary, verbs: Quiz.defaultVerbs(for: .elementary), using: &generator)
-      #expect(due.count == QuizDraw.dueItemLimit)
     }
 
     @Test func aScopedQuizMixesInNothing() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let verb = try strongBandVerb()
       practice.recordAnswer(verb: verb, conjugationgroup: .präsensIndikativ(.secondSingular), readingIndex: 0, answer: .wrong, at: tenDaysAgo)
       let machen = try #require(Verb.verbs["machen"])
 
       for scope in [QuizScope.myVerbs([machen]), .verbPage(machen, readingIndex: 0)] {
-        let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: 2))
+        let quiz = makeQuiz(seed: 2)
         quiz.start(scope: scope)
         #expect(quiz.questions.allSatisfy { $0.verb == machen })
         quiz.quit()

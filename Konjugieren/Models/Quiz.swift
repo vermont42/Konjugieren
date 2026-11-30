@@ -315,7 +315,7 @@ class Quiz {
   }
 
   func submitAnswer(_ answer: String) {
-    guard isInProgress, !isHeld, currentIndex < questions.count else {
+    guard isInProgress, !isHeld, currentIndex < questions.count, questions[currentIndex].takesTypedAnswer else {
       return
     }
     if scope.isSpeedRound {

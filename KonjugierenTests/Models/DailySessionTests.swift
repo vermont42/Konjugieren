@@ -413,7 +413,7 @@ extension QuizTests {
     }
 
     @Test func aDailySessionAsksTenQuestionsAtTheLevelDueItemsIncluded() throws {
-      let practice = freshPractice()
+      let practice = Current.practice
       defer { restore() }
       let due = PracticeItem.pattern(of: .perfektIndikativ(.secondPlural))
       practice.recordAnswer(verb: try #require(Verb.verbs["machen"]), conjugationgroup: .perfektIndikativ(.secondPlural), readingIndex: 0, answer: .wrong, at: day(-1))
@@ -429,7 +429,7 @@ extension QuizTests {
     }
 
     @Test func finishingExtendsTheStreakAndSendsItsBand() throws {
-      let practice = freshPractice()
+      let practice = Current.practice
       defer { restore() }
       let spy = Current.analytics as! AnalyticsSpy
       let gameCenter = Current.gameCenter as! GameCenterSpy
@@ -449,7 +449,7 @@ extension QuizTests {
     }
 
     @Test func aQuitSessionDoesNotCount() throws {
-      let practice = freshPractice()
+      let practice = Current.practice
       defer { restore() }
       let quiz = Quiz(timerInterval: 10_000, randomSource: SeededRNG(seed: 8), now: { day(0) })
       quiz.start(scope: .daily())
@@ -462,7 +462,7 @@ extension QuizTests {
 
     /// Two days, a missed day, then two sessions: the results offer the second, which repairs.
     @Test func aStreakIsRepairedAcrossDays() throws {
-      let practice = freshPractice()
+      let practice = Current.practice
       defer { restore() }
       try finishDailySession(on: day(0))
       try finishDailySession(on: day(1))
@@ -479,26 +479,36 @@ extension QuizTests {
       #expect(practice.streakStatus(at: day(4)) == .active(length: 3, isDoneToday: false))
     }
 
-    /// On the real clock and calendar, which the plan reads.
+    /// A morning in Berlin, before the reminder's time, so that today's reminder is scheduled
+    /// until the session is finished and gone after. On the real clock, an evening run would find
+    /// it gone because its time had passed, whether or not finishing removed it.
     @Test func finishingReschedulesTheReminderWhileItIsOn() throws {
-      Current.practice = PracticeStore(getterSetter: GetterSetterFake())
+      freshPractice()
       defer { restore() }
       let reminders = Current.reminderScheduler as! ReminderSchedulerSpy
+      let minutes = Current.settings.dailyReminderMinutes
+      defer { Current.settings.dailyReminderMinutes = minutes }
+      Current.settings.dailyReminderMinutes = 18 * 60
       Current.settings.dailyReminder = .on
+      let morning = day(0, hour: 9)
+      let today = DailyReminderPlan.identifierPrefix + DailyStreak.dayKey(morning, calendar: berlin)
+      let tomorrow = DailyReminderPlan.identifierPrefix + DailyStreak.dayKey(day(1), calendar: berlin)
+      Current.rescheduleReminders(now: morning)
+      #expect(reminders.scheduled.contains { $0.identifier == today })
       let before = reminders.schedules.count
-      try finishDailySession(on: .now)
+
+      try finishDailySession(on: morning)
 
       #expect(reminders.schedules.count == before + 1)
-      #expect(!reminders.scheduled.isEmpty)
-      #expect(!reminders.scheduled.contains { $0.identifier == DailyReminderPlan.identifierPrefix + DailyStreak.dayKey(.now) })
+      #expect(!reminders.scheduled.contains { $0.identifier == today })
+      #expect(reminders.scheduled.contains { $0.identifier == tomorrow })
 
       Current.settings.dailyReminder = .off
-      Current.rescheduleReminders()
+      Current.rescheduleReminders(now: morning)
       #expect(reminders.scheduled.isEmpty)
     }
 
     @Test func theReminderNamesItselfAsTheSource() throws {
-      freshPractice()
       defer { restore() }
       let spy = Current.analytics as! AnalyticsSpy
       try finishDailySession(on: day(0), source: .reminder)

@@ -102,20 +102,8 @@ struct ChoiceQuestionTests {
   /// for ß aside, so that neither sentence can show a wrong conjugation.
   @Test func bothSentencesAreTheConjugatorsConjugations() {
     for item in ChoiceQuestions.all {
-      for sentence in [item.rightSentence, item.otherSentence] {
-        guard let conjugationgroup = sentence.conjugationgroup, Verb.verbs[sentence.verb] != nil else {
-          continue
-        }
-        let answer = Self.folded(sentence.answer)
-        for region in Region.allCases {
-          let conjugations = Clause.allCases.map { clause in
-            Self.folded(RegionalConjugator.conjugateUnsafely(infinitiv: sentence.verb, conjugationgroup: conjugationgroup, region: region, readingIndex: sentence.readingIndex, clause: clause))
-          }
-          if !conjugations.contains(answer) {
-            Issue.record("\(sentence.id): the braces give \"\(sentence.answer)\", but \(region) conjugates \(conjugations.joined(separator: " or "))")
-          }
-        }
-      }
+      GapSentenceTests.expectConjugatorsConjugation(item.rightSentence)
+      GapSentenceTests.expectConjugatorsConjugation(item.otherSentence)
     }
   }
 
@@ -147,10 +135,6 @@ struct ChoiceQuestionTests {
     #expect(Set(ChoiceQuestions.all.compactMap(\.choiceReason)) == Set(ChoiceReason.allCases))
     #expect(Set(ChoiceQuestions.all.compactMap(\.choiceSetting)) == Set(ChoiceSetting.allCases))
     #expect(Set(ChoiceQuestions.all.compactMap(\.quizLevel)) == [.elementary, .intermediate, .advanced])
-  }
-
-  private static func folded(_ text: String) -> String {
-    text.lowercased().replacingOccurrences(of: "ß", with: "ss")
   }
 
   @Test func anItemReadsItsTwoSentences() throws {
@@ -251,12 +235,6 @@ extension QuizTests {
   @MainActor
   @Suite("Choice questions in the quiz")
   struct ChoiceSessionTests {
-    private func freshPractice() -> PracticeStore {
-      let practice = PracticeStore(getterSetter: GetterSetterFake())
-      Current.practice = practice
-      return practice
-    }
-
     private func started(level: QuizLevel = .elementary, scope: QuizScope = .allVerbs, seed: UInt64 = 7) -> Quiz {
       Current.settings.quizLevel = level
       let quiz = Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed))
@@ -274,8 +252,6 @@ extension QuizTests {
 
     @Test(arguments: [QuizLevel.elementary, .intermediate, .advanced])
     func aDefaultRoundAsksOneChoiceOfItsLevel(level: QuizLevel) throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       for seed in UInt64(1)...5 {
         let quiz = started(level: level, seed: seed)
         defer { quiz.quit() }
@@ -288,8 +264,6 @@ extension QuizTests {
     }
 
     @Test func beginnerAsksNoChoice() {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started(level: .beginner)
       defer { quiz.quit() }
       #expect(quiz.questions.count == Quiz.questionCount)
@@ -297,8 +271,6 @@ extension QuizTests {
     }
 
     @Test func otherQuizzesAskNoChoice() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let verbs = try ["kommen", "gehen", "machen"].map { try #require(Verb.verbs[$0]) }
       for scope in [QuizScope.myVerbs(verbs), .sentences(), .recognition(), .verbPage(verbs[0], readingIndex: 0)] {
         #expect(!scope.mixesChoiceQuestions)
@@ -310,8 +282,7 @@ extension QuizTests {
     }
 
     @Test func aRightChoiceScoresAndHoldsItsReasonUntilContinue() throws {
-      let practice = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
+      let practice = Current.practice
       let quiz = started()
       defer { quiz.quit() }
       let choice = try advanceToChoice(quiz)
@@ -341,9 +312,29 @@ extension QuizTests {
       #expect(quiz.currentIndex == index + 1 || !quiz.isInProgress)
     }
 
+    /// The views send a choice to `submitChoice` and Name the Conjugation to `submitRecognition`,
+    /// so a typed answer to either is refused rather than graded against its conjugation.
+    @Test func aTypedAnswerToAChoiceOrANameTheConjugationIsRefused() throws {
+      let quiz = started()
+      defer { quiz.quit() }
+      let choice = try advanceToChoice(quiz)
+      let index = quiz.currentIndex
+      quiz.submitAnswer(quiz.questions[index].correctAnswer)
+      #expect(quiz.currentIndex == index)
+      #expect(quiz.questions[index].state == .unanswered)
+      #expect(!quiz.isHeld)
+      quiz.submitChoice(choice.rightIndex)
+      #expect(quiz.questions[index].state == .correct)
+
+      let recognition = started(scope: .recognition())
+      defer { recognition.quit() }
+      let question = try #require(recognition.currentQuestion)
+      recognition.submitAnswer(question.correctAnswer)
+      #expect(recognition.currentIndex == 0)
+      #expect(recognition.questions[0].state == .unanswered)
+    }
+
     @Test func aWrongChoiceHoldsAndIsNotAskedAgain() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let quiz = started(level: .intermediate, seed: 3)
       defer { quiz.quit() }
       let choice = try advanceToChoice(quiz)
@@ -360,32 +351,32 @@ extension QuizTests {
       #expect(!quiz.questions.contains { $0.isReask && $0.choice != nil })
     }
 
-    @Test func tenMoreAsksAnotherChoiceNotYetAsked() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
-      let quiz = started(level: .elementary, seed: 11)
-      while let question = quiz.currentQuestion {
-        if let choice = question.choice {
-          quiz.submitChoice(choice.rightIndex)
-          quiz.continueAfterCorrection()
-        } else {
-          quiz.submitAnswer(question.correctAnswer)
+    /// Each round of Ten More asks a choice the session has not asked, until every choice of the
+    /// level has been asked once, and the round after that starts over. One seed's later rounds
+    /// would pass by chance, so this runs every round the level's choices allow.
+    @Test func tenMoreAsksEveryChoiceOnceAndThenStartsOver() throws {
+      let level = QuizLevel.elementary
+      let askable = Set(ChoiceQuestions.askable(at: level).map(\.id))
+      try #require(askable.count > 1)
+      let quiz = started(level: level, seed: 11)
+      defer { quiz.quit() }
+      var asked: [String] = []
+      for round in 0...askable.count {
+        if round > 0 {
+          #expect(quiz.canContinue)
+          quiz.continueSession()
         }
+        let choices = quiz.questions.suffix(Quiz.questionCount).compactMap(\.choice)
+        #expect(choices.count == 1, "round \(round)")
+        asked += choices.map(\.question.id)
+        try QuizDriver.finish(quiz)
       }
-      #expect(quiz.shouldShowResults)
-      #expect(quiz.score == Quiz.questionCount * Quiz.pointsPerCorrect)
-      let first = try #require(quiz.questions.compactMap(\.choice).first)
 
-      quiz.continueSession()
-      let second = quiz.questions.suffix(Quiz.questionCount).compactMap(\.choice)
-      #expect(second.count == 1)
-      #expect(second.first?.question != first.question)
-      quiz.quit()
+      #expect(Set(asked.prefix(askable.count)) == askable)
+      #expect(asked.last.map(askable.contains) == true)
     }
 
     @Test func aRankedRoundPostsOutOfAHundred() throws {
-      _ = freshPractice()
-      defer { Current.practice = PracticeStore(getterSetter: GetterSetterFake()) }
       let gameCenter = Current.gameCenter as! GameCenterSpy
       let quiz = started(level: .advanced, seed: 5)
       while let question = quiz.currentQuestion {

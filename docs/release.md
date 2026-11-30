@@ -51,6 +51,14 @@ development build at hand. Record each result where it says, then delete its ite
    [`game_center_setup.md`](game_center_setup.md) § The Achievements, with the artwork Josh chose,
    add them to the version, and on the development build open View Achievements on the Quiz tab:
    the eight should be listed, with progress on any the build's record has begun.
+   **First reword the four pattern achievements' descriptions** (Foundation Stones, Masonry,
+   Vault, Keystone) in `GameCenterResources.gamekit` and in `game_center_setup.md`'s table. Each
+   ends "A pattern is mastered once its next review is a week or more away" / "Beherrscht ist,
+   was frühestens in einer Woche wieder ansteht", which is not what the code asks
+   (G4 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md)): mastery is the third box of
+   the ladder or later, however overdue. A draft that matches the Mastery page: "A pattern is mastered
+   after two right answers some days apart." / "Beherrscht ist ein Muster, wenn du es zweimal
+   im Abstand einiger Tage richtig beantwortet hast." Phase 4 left the wording to Josh.
 4. **Write the release notes** in English and German in
    [`release_notes.txt`](release_notes.txt), as for 1.3 and 1.4.
 5. **Redo the App Store description**, [`description.md`](description.md), in English and German
@@ -90,6 +98,7 @@ development build at hand. Record each result where it says, then delete its ite
 1. **The privacy policy.** Analytics added on `main` since the last release need lines in the
    policy on the day the release ships, and not before. They wait in
    [`privacy_policy_pending.md`](privacy_policy_pending.md), which says how to apply them.
+   They include section 4's correction from "salted and hashed" to "hashed" (Josh, 2026-11-29).
 2. **Archive the old leaderboard**, `Leaderboard`, once the release is live, and consider making
    Beginner the default. See [`game_center_setup.md`](game_center_setup.md) § On Release Day.
 

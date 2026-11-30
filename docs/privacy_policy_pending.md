@@ -1426,3 +1426,31 @@ Ein neuer Absatz folgt:
 ```
 Solange die Seite eines Verbs geöffnet ist, bietet die App sie über Handoff Ihren anderen Apple-Geräten an, die mit demselben Apple Account angemeldet sind, damit Sie dieselbe Seite dort öffnen können. Handoff, ein Dienst von Apple, gibt den Namen des Verbs nur zwischen Ihren eigenen Geräten weiter; die App sendet ihn sonst nirgendwohin.
 ```
+
+## Hashed, not salted (2026-11-29)
+
+No new signal, key, or value. This corrects a published line rather than adding one, so it goes
+into **section 4**, replacing its first bullet, not after the taps bullet in section 2. The
+published policy says identifiers are "salted and hashed" on the device. `AnalyticsReal` calls
+`TelemetryDeck.Config(appID:)` with no salt, and TelemetryDeck's Swift SDK (2.11.0) then salts with
+an empty string, so the identifier is hashed with SHA-256 on the device and not salted. Found by
+Conjuguer's pedagogy fix plan, whose app had the same line. **Josh chose to reword the line rather
+than set a salt (2026-11-29)**, since a salt set now would change every install's hash, and the
+dashboard would count each as new once. The server's second hashing is unchanged, so the bullet
+after it and the paragraph about reconstructing identifiers stand.
+
+### English
+
+The first bullet of section 4 now reads:
+
+```
+- On your device, any identifiers are hashed before leaving the app.
+```
+
+### German
+
+Der erste Punkt von Abschnitt 4 lautet nun:
+
+```
+- Auf Ihrem Gerät werden alle Kennungen vor dem Verlassen der App gehasht.
+```

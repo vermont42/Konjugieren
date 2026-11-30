@@ -292,7 +292,7 @@ Run it after any change to the corpus, the test suite, or the docs:
 python3 scripts/check_docs.py
 ```
 
-It asserts the claims this repo's documentation makes that a machine can settle: corpus, ablaut-group, and test counts in the four cache files (`README.md`, `CLAUDE.md`, `docs/description.md`, `docs/project_structure.md`); every relative Markdown link resolving; commit hashes cited in `roadmap.md`; the CC BY-SA invariant that kaikki-derived verbs shipping implies `creditsText` crediting kaikki; and `etymology_pipeline.md` not claiming completeness while coverage is short.
+It asserts the claims this repo's documentation makes that a machine can settle: corpus, ablaut-group, and test counts in the four cache files (`README.md`, `CLAUDE.md`, `docs/description.md`, `docs/project_structure.md`); every relative Markdown link resolving; commit hashes cited in `roadmap.md`; the CC BY-SA invariant that kaikki-derived verbs shipping implies `creditsText` crediting kaikki; every `AnalyticsName`, `ParameterKey`, and `AnalyticsSource` case named in `feature_architecture.md` § Analytics; and `etymology_pipeline.md` not claiming completeness while coverage is short.
 
 Two design rules govern extending it, and both were learned by getting them wrong on the first run:
 

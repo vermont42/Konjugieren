@@ -513,7 +513,7 @@ prompts/                       # What Josh wrote to get Claude to do something. 
 └── verb_browse_review.md      # Asks for a review of the code that plans/browse_and_verb_implementation.md built; answered by docs/verb_browse_review.md
 
 scripts/
-├── check_docs.py              # Asserts the checkable claims the docs make about themselves: corpus/ablaut/test counts in the four cache files, relative-link targets, roadmap commit hashes, the kaikki attribution invariant, and etymology completeness
+├── check_docs.py              # Asserts the checkable claims the docs make about themselves: corpus/ablaut/test counts in the four cache files, relative-link targets, roadmap commit hashes, the kaikki attribution invariant, every analytics signal, key, and source named in feature_architecture.md § Analytics, and etymology completeness
 ├── choice_questions.py        # Choice questions' content: `review` writes a Markdown sheet of the drafts with each reason as the app words it, `approve` marks items reviewed, `status` counts them by level
 ├── count_conjugationgroups.py # Counts each conjugationgroup in the corpus, from ConjugationMapTool --cells-json; see docs/conjugationgroup_frequency.md
 ├── gap_sentences.py           # Sentences' content: `review` writes a Markdown sheet of the drafts, `approve` marks sentences reviewed, `status` counts them

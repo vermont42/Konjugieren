@@ -588,6 +588,62 @@ Small things the pipeline surfaced that no plan currently owns. None blocks the 
   infinitives (headline, nav title, browse rows, quiz prompt, results, family cards) and search
   normalizes both sides. Widget snapshots and the Tutor still emit conjugations only; neither
   displays a bare infinitive today, but a future surface that does needs the same treatment.
+- **weben's page shows only wob and gewoben** (Phase 2 of `plans/pedagogy_fixes.md`, 2026-11-28).
+  Duden gives webte and gewebt unlabeled for the literal sense and marks the strong conjugations
+  Swiss or elevated. The quiz accepts both since Phase 2, through `StandardVariants`, but the page
+  is the strong paradigm alone. It is one case of the dual paradigms above, and changing it means
+  changing weben's encoding and re-running the classify-and-verify regression
+  ([`plans/pedagogy_phase2_doublet_audit.md`](../plans/pedagogy_phase2_doublet_audit.md)).
+
+### Left by the pedagogy fix plan (2026-11-29)
+
+Not the corpus, but these are owned by no plan since
+[`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) finished, and its Closing put them here.
+None is a defect a learner meets today.
+
+- **One submit path for a quiz** ([S1](../plans/pedagogy_fixes.md#s1), Phase 12's note). `Quiz`
+  still has four: `submitAnswer`, `submitRecognition`, `submitChoice`, and
+  `submitSpeedRoundAnswer`. The next step is a `QuizItem.grade(_:)` over a typed or recognition
+  answer, returning right with its preferred spelling, a second attempt with its line, or wrong
+  with its correction, with `submitAnswer` and `submitRecognition` kept as entry points so that the
+  tests stand, and then the Speed Round's path folded in by a scope flag for holding. Phase 14's
+  `QuizDriver` has since moved the tests that typed into a choice, which was the step's
+  precondition.
+- **A closed `enum Signal`** ([P8](../plans/pedagogy_fixes.md#p8)'s second step). Cases with typed
+  payloads that encode themselves in one file, so that a collection's parameter cannot be built
+  from an ablaut group and a record session cannot express a count. `AnalyticsAllowList` already
+  catches both in any test that sends them, so what the enum would add is a compile error in place
+  of a test failure, for 44 call sites in some twenty files. With it, a related question for Josh:
+  `AnalyticsReal` does not consult the allow-list, and making it drop a signal outside the list
+  would fail closed in a release build too.
+- **`WidgetSnapshot`'s day offset** is a fourth copy of the day arithmetic that
+  `PracticeRecord.daysBetween` now serves for the streak and the verb of the day (Phase 13). It is
+  in the widget's code and was left alone.
+
+**Found by Conjuguer's pedagogy fix plan, and checked here at `70119d4`.** Its Closing (2026-11-29,
+§ For Konjugieren and Conjugar) lists what its review found that Konjugieren's did not. None of
+these is in Konjugieren's plan.
+
+- **The salt.** `AnalyticsReal` calls `TelemetryDeck.Config(appID:)` with no salt, and the
+  published `docs/privacy_policy.txt` says "any identifiers are salted and hashed before leaving
+  the app". Confirmed by reading. Conjuguer staged "hashed" and left the code, since a salt set now
+  would count every install as new once. **Settled 2026-11-29: Josh chose to reword**, and the
+  corrected line is staged in `privacy_policy_pending.md` § Hashed, not salted, in both languages.
+- **The held correction is one accessibility element** (`QuizCorrectionView`,
+  `.accessibilityElement(children: .ignore)` with one label), so the German answer may be read in
+  the interface's voice. Confirmed in the code; not listened to.
+- **Reset Practice leaves the achievements.** Nothing calls `resetAchievements`. The staged policy
+  already says that achievement progress goes to Game Center, so the gap is behavior, not privacy.
+- **A link during a practice set's quiz** closes the set's sheet and its quiz, since
+  `World.clearDeeplinkTargets()` sets `practiceSet` to nil, and no `quitQuiz` is sent. Confirmed
+  by reading; not run. Conjugar holds such links (`AppRouter`'s `heldLinks`).
+- **A set's link under onboarding** may open beneath the onboarding cover. Not run, here or there.
+- **The streak's day keys** are formatted in `Calendar.current`, so a Buddhist or Chinese calendar
+  writes other keys (`DailyStreak.dayKey`). The challenge's keys are already Gregorian. Confirmed
+  by reading.
+- **Not real here: an empty Return is graded.** `Quiz.submitAnswer` has no guard, but the field's
+  Return on an empty blank moves to that blank rather than submitting
+  (`AnswerFrame.blankAfterReturn`), so nothing sends one.
 
 ## Done, for the record
 

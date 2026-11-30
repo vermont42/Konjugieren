@@ -13940,3 +13940,43 @@ One change reached app code beyond the guard. The daily challenge's key read `Ti
 which a test could set only by changing the whole process's time zone while other suites run. The
 day function now takes a time zone, the current one by default, and a test pins a minute either
 side of Berlin's midnight and the same instant in New York.
+
+## Closing the pedagogy fix plan, and what a sibling saw first (2026-11-29)
+
+The Closing of `plans/pedagogy_fixes.md` was an audit, and the audit's most useful finding came
+from another app. Conjuguer's fix plan finished a few hours earlier, and its Closing has a section
+addressed to Konjugieren: nine things its own review found that ours did not. Two had since been
+done here and one was not real (an empty Return is never submitted, because the answer field's
+Return moves to the empty blank instead). The other six are confirmed or probable, and one of them
+is a promise already published. Konjugieren's privacy policy says identifiers are "salted and
+hashed before leaving the app", and the app initializes TelemetryDeck with no salt. Nothing was
+changed, because a salt set now would count every install as new once, and whether to change the
+code or the sentence was Josh's call. He chose the sentence: section 4 will say "hashed", which
+TelemetryDeck's SDK does on the device with SHA-256 and an empty salt, and the line waits in the
+pending policy for release day.
+
+The audit of our own findings found two of the 62 without a line. One was a fix made silently:
+Phase 3 had rewritten a comment that G4 called untrue, and never said so. The other was a deferral
+addressed to the Closing itself, P8's last two steps. The third of those asked `check_docs.py` to
+assert that every signal name appears in the privacy policy, which cannot work: the published
+policy is prose ("which screens you view") and names no identifier. The doc that does map
+identifiers to policy lines is `feature_architecture.md` § Analytics, so the new check holds that
+section to naming every signal, key, and source. Its first run failed on `completeQuiz`'s
+`streak`, which the section's quiz row had left out. The same file named `streak` two hundred
+lines earlier, in the daily session's section, so a check over the whole file would have passed.
+Scoping a check to the place a reader will look is what made it catch anything.
+
+Phase 10's privacy table, taken four phases ago, still matches the code at HEAD: forty-one signals,
+each with its keys, and the four kinds of quiz that withhold counts. One width it never stated
+turned up in the cross-check. A deeplink's `source` is parsed into any value the enum has, so a
+hand-made link can send any source at all. That is harmless, since a source names no verb, but the
+table had read as if each signal's sources were closed.
+
+The list for the siblings this time is mostly about tests and one crash. Both siblings'
+`CustomQuiz.init(rawValue:)` set `percentEncodedQuery` from a stored string, the exact line that
+crashed Konjugieren at launch in Phase 11 when a stored value held an unencoded umlaut. French and
+Spanish put accents in more infinitives than German puts umlauts.
+
+The phases had left ten choices open for Josh to overrule, from weis for weiß going straight to
+the correction to what "leaving the app" means during a daily challenge. Gathered into one list,
+they took one sitting, and he kept all ten as built.

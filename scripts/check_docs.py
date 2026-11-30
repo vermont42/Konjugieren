@@ -257,6 +257,49 @@ def check_attribution():
 
 
 # ---------------------------------------------------------------------------
+# Check 5: every signal, key, and source is documented
+# ---------------------------------------------------------------------------
+
+# The third step of finding P8 in plans/pedagogy_fixes.md, adapted. The finding asked for every
+# signal name and value to appear "in the policy or its pending file". That cannot be asserted:
+# the published policy is prose ("which screens you view"), written before anything was staged,
+# and names no identifier, so most of the published signals would fail forever. The doc that maps
+# identifiers to the policy's lines is feature_architecture.md § Analytics, so the check holds
+# that section to naming each one, in backticks. A new case then cannot reach the code without a
+# row saying what it carries, and that row is where the privacy audit starts.
+#
+# Scoped to the section, not the file: on its first run the file named `streak` (in the daily
+# session's section) while the Analytics section's quiz row left it out, and a file-wide check
+# would have passed.
+#
+# Three enums and not every one in Analytics.swift: SearchMatchKind's values are documented in
+# the Search section, and the bands are literals that AnalyticsAllowList pins against the code.
+ANALYTICS_ENUMS = ["AnalyticsName", "ParameterKey", "AnalyticsSource"]
+
+
+def check_analytics_documented():
+    """Every case of the analytics enums is named in feature_architecture.md § Analytics."""
+    failures = []
+    source = (REPO / "Konjugieren/Utils/Analytics.swift").read_text()
+    doc = (REPO / "docs/feature_architecture.md").read_text()
+    # From the "## Analytics" heading to the next level-two heading; its "###" subsections count.
+    match = re.search(r"^## Analytics\n(.*?)(?=^## |\Z)", doc, re.MULTILINE | re.DOTALL)
+    if not match:
+        return ["docs/feature_architecture.md has no '## Analytics' section"]
+    section = match.group(1)
+    for enum in ANALYTICS_ENUMS:
+        body = re.search(r"enum " + enum + r"\b[^{]*\{(.*?)\n\}", source, re.DOTALL)
+        if not body:
+            failures.append(f"Analytics.swift has no enum {enum}")
+            continue
+        # A bare `case name` line. The enums hold no payloads, raw values, or methods named case.
+        for case in re.findall(r"^\s*case (\w+)\s*$", body.group(1), re.MULTILINE):
+            if f"`{case}`" not in section:
+                failures.append(f"{enum}.{case} is not named in feature_architecture.md § Analytics")
+    return failures
+
+
+# ---------------------------------------------------------------------------
 
 def check_etymology_completeness():
     """docs/etymology_pipeline.md may not claim completeness while coverage is short.
@@ -299,6 +342,7 @@ CHECKS = [
     ("relative links", check_links),
     ("cited commit hashes", check_commit_hashes),
     ("source attribution invariant", check_attribution),
+    ("analytics vocabulary documented", check_analytics_documented),
     ("etymology completeness claim", check_etymology_completeness),
 ]
 

@@ -13,8 +13,10 @@ suggested fix. The phases at the end cite findings by label.
 from [`docs/pedagogy_research.md`](../docs/pedagogy_research.md), in 24 phases and a Closing, from
 `e385749` through `4d22060`. **Reviewed at:** `8f0c3db`, so the review covers the code as it
 stands on `main`, including what [`verb_browse_fixes.md`](verb_browse_fixes.md) changed afterward.
-Nothing was fixed. **Line numbers are those of `8f0c3db` and will drift as phases land, so find
-code by the type and function each finding names.**
+Nothing was fixed in the review itself. The fourteen phases since fixed every finding but one
+ruled (P4), one partly (S1, its submit paths left), and one step of another (P8's closed enum), and
+the Closing (2026-11-29) found each one carrying its line. **Line numbers are those of `8f0c3db`
+and will drift as phases land, so find code by the type and function each finding names.**
 
 ## Status
 
@@ -38,7 +40,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 12 | Done | 2026-11-29 | `e09cc9c` | S1 (the scope, the draw, the prompt, and the files; not one submit path), S3, S6, S8 (but its guard, which Phase 14 adds) | None |
 | 13 | Done | 2026-11-29 | `6c0ff81` | S2, S7, S5 (the rest), and the rest of C7's stale row | None |
 | 14 | Done | 2026-11-29 | `7a3a30e` | T3, T4, T5, T6, T7, T8, T9, G5, and S8's guard | None |
-| Closing | Not started | | | The audit | None |
+| Closing | Awaiting Josh | 2026-11-29 | | The audit; P8's third step, adapted; G4's last line | None |
 
 ## Verdict
 
@@ -972,6 +974,16 @@ nothing about analytics; of the other three, one,
 `practiceAloneSignalsItsGroupAndKeepsItsResultWithoutALevel`, pinned `ablaut-singen` as right, and now
 expects `ablautGroup`. The second and third steps are left for the Closing.
 
+**The third step, adapted, done in the Closing (2026-11-29).** The policy cannot be checked for
+identifiers: the published text is prose written before anything was staged, and names none of
+the older signals. `check_docs.py`'s new "analytics vocabulary documented" check holds
+`feature_architecture.md` § Analytics, the doc that maps each identifier to its policy line, to
+naming every `AnalyticsName`, `ParameterKey`, and `AnalyticsSource` case. Its first run failed on
+`completeQuiz`'s `streak`, which the section's quiz row left out, and passes now. **The second
+step, the closed enum, is left**, in [`docs/roadmap.md`](../docs/roadmap.md) § Left by the
+pedagogy fix plan: the allow-list already fails any test that sends what the enum would refuse
+to compile.
+
 <a id="p9"></a>
 ### P9. The analytics vocabulary decides what the app does (Read, Low)
 
@@ -1063,6 +1075,12 @@ the phase found: `SpeedRound.locked` made the same "a week or more away" claim, 
 the Mastery page counts them". `docs/game_center_setup.md`'s four pattern achievements still make
 it; that is App Store Connect copy, left for Josh.
 
+**The third bullet was fixed on `main` (2026-11-28, Phase 3, `852649d`)**, which rewrote the
+comment for `QuizItem.practiceAnswer` without saying so in its note: a slip's repair may raise the
+item, and a diagnosis's repair counts as wrong. **The Closing (2026-11-29)** corrected the same
+claim in `game_center_setup.md`'s description of the code, and put the four achievements'
+descriptions in `docs/release.md` step 3 with a draft, for Josh to word before they are created.
+
 <a id="g5"></a>
 ### G5. `StandardVariants`' tables are keyed by strings that nothing checks (Reviewer, Low)
 
@@ -1104,6 +1122,8 @@ would cost an hour and take 400 lines out of the file.
 every property of `QuizScope` is a switch over `Kind`, `generateQuestions` is one exhaustive
 switch, `QuizItem` takes one `Prompt`, and the fixtures and announcements have files of their own.
 The four submit paths remain. Phase 12's note says why and what the next step is.
+**Left (Closing, 2026-11-29)**, in [`docs/roadmap.md`](../docs/roadmap.md) § Left by the
+pedagogy fix plan.
 
 <a id="s2"></a>
 ### S2. `QuizView` is the question, the hub, and the hub's rows (Read, Medium)
@@ -3067,3 +3087,131 @@ a date it compares.
 - Mark this plan finished in its Status section.
 
 **How it differed:**
+
+- **The checks.** `run_tests.sh` ran 1,196 tests in 117 suites, all passing with the five known
+  issues Phase 14 left (the bridge test's deliberate violation and the four the content-check test
+  expects), on the Konjugieren iPhone 17. SwiftLint: 0 violations in 326 files. `check_docs.py`: 0
+  problems before the Closing's edits, then one from its own new check (below), then 0. The
+  Closing changed no Swift, so the suite was not run again.
+- **Every finding carries a line.** A scan of the 62 findings for a fixed, settled, or left line,
+  then a read of each multi-part finding bullet by bullet, found two gaps. [G4](#g4)'s third bullet
+  had no line, though Phase 3 had fixed the comment (`852649d`) without saying so. [P8](#p8)'s
+  second and third steps were "left for the Closing". Both now have their lines, and so does
+  [S1](#s1)'s remainder. Of the 62, one was ruled rather than fixed ([P4](#p4), surfaces that
+  stay), one is partly fixed ([S1](#s1)), and one has a step left ([P8](#p8)). The review's opening,
+  which still said "Nothing was fixed", now says that.
+- **What the phases deferred.** Each phase's **How it differed** was read in full. Done here:
+  P8's third step, adapted (below), and `game_center_setup.md`'s description of mastery, which
+  still said "a week or more from its next review". Put in [`docs/release.md`](../docs/release.md)
+  step 3: the four pattern achievements' descriptions, which make the same claim, with a draft in
+  both languages for Josh to word, since Phase 4 left it to him. Put in
+  [`docs/roadmap.md`](../docs/roadmap.md) § Left by the pedagogy fix plan: S1's one submit path,
+  with Phase 12's next step; P8's closed enum, with the question of whether `AnalyticsReal` should
+  drop a signal outside the list; and `WidgetSnapshot`'s copy of the day arithmetic (Phase 13).
+  weben's page (Phase 2) joined the corpus gaps beside the dual paradigms, which it is a case of.
+- **P8's third step, adapted.** It asked `check_docs.py` to assert that every signal name and
+  value appears in the policy or its pending file. The published policy is prose and names no
+  identifier, so most signals would fail forever. The new check holds `feature_architecture.md`
+  § Analytics to naming every `AnalyticsName`, `ParameterKey`, and `AnalyticsSource` case in
+  backticks, scoped to the section. Its first run failed on `completeQuiz`'s `streak`: the file
+  named it in the daily session's section, so a file-wide check would have passed, but the
+  Analytics section's quiz row did not. The row now does. `CLAUDE.md` and `project_structure.md`
+  say what the script checks.
+- **Phase 10's table agrees with `Analytics.swift` at HEAD.** The table was taken at `cc84f66`.
+  Since then `Analytics.swift` is unchanged and `AnalyticsAllowList.swift` changed only by Phase
+  10's own one-verb rule, which the table includes. Phases 11 to 14 moved two call sites
+  (`tapViewLeaderboard` and `tapViewAchievements`, into `QuizHubView`) and rebuilt every
+  `QuizScope` initializer, each with the source it had. All 41 `AnalyticsName` cases have a call
+  site and a row. Each signal's keys in the allow-list match its row. Every `source` value in a
+  row is produced at a call site, a scope, or a widget's link, and the four exceptions to counts
+  (`review`, `mistakes`, `ablautMixed`, `speedRound`) are `QuizScope.sendsQuestionCounts`' false
+  cases. One width the table does not state: a deeplink's `source` query item is parsed into any
+  `AnalyticsSource`, so a hand-made link can send any value on a page or quiz. A source names no
+  verb, so Decision 5 holds.
+- **The pedagogy plan's Closing audit agrees too, with one qualification.** Its nine signals and
+  seven keys are all in `Analytics.swift`, `difficulty` is still retired, and `questionNumber` is
+  still `Quiz.questionReached`. The call sites are again 44 signals and the initializer. Its "None
+  carries ... a verb" was untrue when written, for a quiz over a one-verb ablaut group
+  ([P1](#p1)), and is true at HEAD since Phases 9 and 10. `mastery`, a source added by Phase 4, is
+  staged.
+- **What Conjuguer found for Konjugieren.** Conjuguer's fix plan finished first, and its Closing
+  (2026-11-29, written at `421ed70`) lists nine things its review found that this one did not.
+  Each was checked here at HEAD. Two were already done: the overdue record between suites, by
+  [T6](#t6)'s trait in Phase 14, and `game_center_setup.md`'s "a week or more", above. One is not
+  real here: an empty Return is never submitted, since the field's Return moves to an empty
+  blank. Five are confirmed by reading and one is probable, and none was fixed, since the Closing
+  changes nothing it was not asked to. Those six are in [`docs/roadmap.md`](../docs/roadmap.md)
+  with what was checked.
+  **The salt is the one to read first:** the published policy says identifiers are "salted and
+  hashed", and `AnalyticsReal` sets no salt. **Josh chose to reword the line (2026-11-29)**, and
+  `privacy_policy_pending.md` § Hashed, not salted stages it in both languages.
+- **Choices the phases made that Josh may overrule.** None blocks anything. Gathered here so that
+  he could rule on them in one sitting. **Josh kept all of them as built on 2026-11-29**, and read
+  `lesen.perfekt.1`'s new pair:
+  - **Phase 1:** weis for ich weiß goes straight to the correction, since the conjugator marks the
+    ß. Forgiving s or ss for a marked ß as spelling would make it a slip.
+  - **Phase 2:** fahrt for er fährt, which is ihr's conjugation, gets "That is the conjugation for
+    ihr." rather than the weak-verb line.
+  - **Phase 3:** werden's ihr werdet is written werdEt, so it raises wird, as the rule says. And
+    My Mistakes' empty line, "A question you miss in a quiz waits here until you answer it right
+    at the first try in another round."
+  - **Phase 4:** a verb opened from the recents (`recent`) does not count as a search. Josh kept
+    the same choice for Conjuguer on 2026-11-29. And the Mastery page's intro and the Speed Round's
+    lock line, both reworded.
+  - **Phase 5:** the line for a custom quiz that asks nothing, "None of these verbs has a
+    conjugation in these conjugationgroups in German, so there is nothing to ask."
+  - **Phase 7:** D11's "leaving the app" was built as the process ending, not as going to the
+    background. If Josh meant backgrounding, that is a scene-phase hook in `QuizView`. And
+    `lesen.perfekt.1`'s reworded pair, which Phase 7 asked him to read.
+
+### What Would Carry Over to Conjuguer and Conjugar
+
+Both siblings ported the pedagogy plan and wrote fixes plans of their own on 2026-11-27, each with
+a section checking Konjugieren's findings against its own code. So the review's findings need no
+list here, as the browse Closing found. Conjuguer's plan is finished. Conjugar's is through Phase
+10, with 11 to 13 awaiting Josh and 14 (one shape for a quiz's modes), 15 (the hub and the store),
+16 (the tests), and its Closing not started. What follows is what this plan learned beyond the
+review's text. Neither sibling's code was read for it beyond the one search named.
+
+- **A hand-edited stored custom quiz crashed the app at launch (Phase 11).** `URLComponents`'
+  `percentEncodedQuery` setter traps on a value that is not percent-encoded, and
+  `CustomQuiz.init(rawValue:)` set it from the stored value, before the first screen. Both
+  siblings' `CustomQuiz.init(rawValue:)` has the same line (a search on 2026-11-29). French and
+  Spanish put accents in more infinitives than German puts umlauts, so a hand-edited or migrated
+  value meets it sooner. The fix is `URLComponents(string:)`, which percent-encodes an invalid
+  character since iOS 17, and the test is the one that seeds `Settings` as the launch reads it.
+- **Measure a QR code's list by its percent-encoded link (Phase 11).** An accented letter is six
+  bytes in a link. The old test ranked infinitives by UTF-8 letters and passed while the densest
+  hundred made no code at all. Conjugar's test reads `link.utf8.count`, which counts the encoded
+  link, so check only that its densest list is ranked by the same measure.
+- **A collection whose key is a verb (Phase 10).** Eighteen of Konjugieren's ablaut groups hold
+  one verb, so `viewCollection` named a verb. Any grouping in a sibling, such as a model,
+  whose key is its only verb's infinitive has the same leak in every signal that
+  carries it, a view's as well as a quiz's. Conjugar's Phase 10 named no model in a quiz's
+  signals; whether a view still does was not checked.
+- **Tests that typed into a choice (Phase 14).** A probe in `submitAnswer` found 49 calls from ten
+  sites, all helpers that typed `correctAnswer` into every question of a default quiz, which
+  graded a choice as typed and wrote it to the practice record, as the app never does. One driver
+  that answers each kind as its view does fixed them, and a guard then refused the typed path for
+  a choice. Conjugar's Phase 14 (one shape for a quiz's modes) should look for the same before it
+  merges submit paths, since this was the precondition Konjugieren's S1 stopped at.
+- **What the hub keeps when it gets its own view (Phase 13).** The picker's segment stays with the
+  quiz's view and reaches the hub as a binding, since the hub leaves the hierarchy during a quiz
+  and its own state would fall back after each one. Link handlers stay too, or a link that arrives
+  during a quiz starts its quiz when that one ends. The hub's date is a day's, in `@State`, set
+  again on `significantTimeChangeNotification` and on activation on another day. For Conjugar's
+  Phase 15, whose hub across midnight Conjuguer's Closing flagged.
+- **A scoped test trait applies only to serialized suites (Phase 14).** A `TestScoping` trait's
+  setup and the test's body are separate turns on the main actor, so in a parallel suite another
+  test can run between them. Under approachable concurrency its `performing` parameter must be
+  written `@concurrent @Sendable`. For Conjugar's Phase 16.
+- **Mutations that test nothing (Phases 4, 5, and 8).** A `return` on its own line before an
+  assignment parsed as `return cardDismissal = date`, which Swift accepts in a `Void` function, so
+  the mutation disabled nothing. A sweep that judged each question with the predicate being
+  neutralized passed, so the tests now judge by the rule written out. A scheduler test passed
+  against the old code because it asserted before the released task ran, and now yields first. A
+  default of `at: .now` on a model function let one test read the wall clock unseen. For
+  Conjugar's Phase 16.
+- **Stage a policy paragraph whole (Phase 10).** The taps bullet had reached its form through six
+  phrase changes, and splicing them in order would have left a clause in the middle of the list.
+  Conjugar's Phase 11 is awaiting Josh; worth a look before release day there.

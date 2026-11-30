@@ -148,7 +148,8 @@ to list only apps in the Games category.
 
 Eight achievements, approved by Josh on 2026-11-15, each for a mastery milestone rather than
 for volume of play. An item counts once it is **mastered**, as the app's Mastery page counts it:
-in the third box of the review ladder, a week or more from its next review. The code is
+in the third box of the review ladder or a later one, whenever its next review falls
+(`PracticeRecord.Entry.isMastered`; an item a month overdue is still mastered). The code is
 `Konjugieren/Models/Achievement.swift`; `AchievementTests.eachAchievementHasItsID` pins each ID
 literally. **None of them exists in App Store Connect yet.** Create them by the steps below.
 They are in `GameCenterResources.gamekit` with their artwork (2026-11-15), added by hand in the

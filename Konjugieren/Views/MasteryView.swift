@@ -92,7 +92,6 @@ struct MasteryView: View {
   }
 }
 
-/// A conjugationgroup's patterns: a mark under each person, or one mark for a participle.
 private struct MasteryPatternRowView: View {
   let row: Mastery.PatternRow
   let lang: ConjugationgroupLang
@@ -159,9 +158,8 @@ private struct MasteryPatternRowView: View {
   }
 }
 
-/// A strong or mixed reading: the infinitive, its gloss, and a mark beside each key conjugation
-/// the level asks. A tap opens the verb's page; the infinitive and the gloss stay separate
-/// buttons, so that VoiceOver reads each in its own language (`docs/voiceover.md`).
+/// The infinitive and the gloss are separate buttons, so that VoiceOver reads each in its own
+/// language (`docs/voiceover.md`).
 private struct MasteryVerbRowView: View {
   let row: Mastery.VerbRow
   @Environment(\.verbPagePush) private var push

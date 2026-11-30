@@ -36,8 +36,6 @@ struct RelatedVerbListDestination: Hashable {
   let verbs: [Verb]
 }
 
-/// The verb page's ways out: a few verbs built on the same base, a few that share its ablaut, and
-/// its pages in the Families tab.
 struct RelatedVerbsView: View {
   let related: RelatedVerbs
 
@@ -137,7 +135,6 @@ private struct RelatedChip: View {
   }
 }
 
-/// Every verb of one relation, by frequency or alphabetically.
 struct RelatedVerbListView: View {
   let destination: RelatedVerbListDestination
   @Environment(\.verbPagePush) private var push

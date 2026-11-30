@@ -2,7 +2,6 @@
 
 import SwiftUI
 
-/// The review card that `ReviewCardHost` chose, placed above the verb list.
 struct ReviewCardHostView: View {
   let host: ReviewCardHost
   let open: (VerbDestination) -> Void

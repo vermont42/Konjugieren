@@ -7,8 +7,6 @@ extension EnvironmentValues {
   @Entry var isBeneathQuiz = false
 }
 
-/// A wrong answer, held: what the learner typed and the right answer, with the letters that
-/// differ marked, links to the verb's page and its ablaut group or family, and Continue.
 struct QuizCorrectionView: View {
   let question: QuizItem
   let correction: QuizCorrection

@@ -2,8 +2,6 @@
 
 import SwiftUI
 
-/// What the verb list shows when a search finds nothing: "No verbs found", the guess once it
-/// arrives, and a link to ask for the verb by mail.
 struct FailedSearchHelp: View {
   let query: String
   let guess: VerbSearchResults.Hit?

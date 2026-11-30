@@ -2,9 +2,6 @@
 
 import SwiftUI
 
-/// The Quiz tab's practice hub: what a session is, how long it takes, the level, Start, what the
-/// record has due or missed, the last result, the exercises beside the quiz, and the leaderboard
-/// last.
 struct QuizHubView: View {
   /// The picker's segment, which `QuizView` keeps, since the hub is rebuilt after every quiz.
   @Binding var tabScope: TabQuizScope
@@ -595,7 +592,6 @@ private struct HubCard: ViewModifier {
   }
 }
 
-/// One fact about the quiz about to start: a yellow symbol, a value, and what the value is.
 private struct QuizFactTile: View {
   let systemImage: String
   let value: String
@@ -655,8 +651,6 @@ private struct OptionalAccessibilityLabel: ViewModifier {
   }
 }
 
-/// The last quiz's results, kept on the device: what was quizzed, at which level, how it went, and
-/// when.
 private struct LastQuizResultRow: View {
   let result: LastQuizResult
   /// Whole days since the quiz, from `QuizHubModel`.
@@ -724,8 +718,6 @@ private struct LastQuizResultRow: View {
   }()
 }
 
-/// A row of the Quiz tab's hub: a button that starts a session while it has questions, and
-/// otherwise a line saying why it has none.
 private struct QuizHubRow: View {
   let title: String
   let detail: String

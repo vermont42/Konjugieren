@@ -96,7 +96,6 @@ struct VerbEssentialsRowView: View {
   }
 }
 
-/// The conjugationgroup a row asks, above its conjugation, in the learner's chosen language.
 struct VerbEssentialsRowLabel: View {
   let conjugationgroup: Conjugationgroup
   let lang: ConjugationgroupLang
@@ -109,8 +108,6 @@ struct VerbEssentialsRowLabel: View {
   }
 }
 
-/// The words of a frame in front of its blank, which a row shows before its conjugation as the
-/// answer field shows them before the field: er, or sie (3s).
 struct VerbEssentialsFrameLead: View {
   let frame: AnswerFrame
 

@@ -2,9 +2,8 @@
 
 import SwiftUI
 
-/// A featured collection's page: its description, how many of its verbs have been looked up, a
-/// quiz on it, a share button, and its verbs, the most frequent first. An ablaut group's
-/// collection shows inside the Ablaut page instead, as `VerbCollectionBar` in its expanded group.
+/// An ablaut group's collection shows inside the Ablaut page instead, as `VerbCollectionBar` in
+/// its expanded group.
 struct VerbCollectionView: View {
   let collection: VerbCollection
   let source: AnalyticsSource
@@ -65,7 +64,6 @@ struct VerbCollectionView: View {
   }
 }
 
-/// How many of a collection's verbs have been looked up, with a quiz on them and a share button.
 struct VerbCollectionBar: View {
   let collection: VerbCollection
   /// How the learner reached the page that shows the bar, which decides what its share signal says.
@@ -133,7 +131,6 @@ struct VerbCollectionBar: View {
   }
 }
 
-/// A featured collection's row on the Families tab.
 struct VerbCollectionRow: View {
   let collection: VerbCollection
 

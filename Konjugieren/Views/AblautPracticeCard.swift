@@ -2,9 +2,6 @@
 
 import SwiftUI
 
-/// An expanded ablaut group's practice: Verb Essentials over the
-/// group alone, and mixed with the groups the learner knows. A single-verb group says why it has
-/// neither.
 struct AblautPracticeCard: View {
   let exemplar: String
   /// False where the group's heading already says so.

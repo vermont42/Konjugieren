@@ -2,8 +2,6 @@
 
 import SwiftUI
 
-/// A choice question's two sentences, each with its conjugation highlighted and its
-/// conjugationgroup named beneath, and, once one is chosen, the reason, the English, and Continue.
 /// The English waits for the choice, since "Have you read the book yet?" points at the Perfekt
 /// (Josh, 2026-11-27).
 struct ChoiceQuestionView: View {

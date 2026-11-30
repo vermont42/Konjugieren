@@ -2,7 +2,6 @@
 
 import SwiftUI
 
-/// A recognition question's prompt, the conjugation to name, shown with its ablaut in red.
 struct RecognitionPromptView: View {
   let prompt: String
 

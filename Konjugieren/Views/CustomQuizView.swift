@@ -107,7 +107,6 @@ struct CustomQuizEditor: View {
   }
 }
 
-/// The ablaut groups, one of which a custom quiz may ask. Choosing one returns to the choice.
 struct CustomQuizAblautGroupList: View {
   @Environment(\.dismiss) private var dismiss
 
@@ -208,8 +207,6 @@ extension CustomQuiz {
   }
 }
 
-/// What a custom quiz or a practice set asks: its conjugationgroups and its verbs, each the
-/// level's when left unchosen.
 struct CustomQuizSummaryCard: View {
   let custom: CustomQuiz
   let level: QuizLevel

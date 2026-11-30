@@ -20,6 +20,9 @@ and will drift as phases land, so find code by the type and function each findin
 
 ## Status
 
+**Finished 2026-11-29.** Every phase and the Closing are done; what stays open is in
+[`docs/roadmap.md`](../docs/roadmap.md) § Left by the pedagogy fix plan.
+
 Each session that finishes a phase fills in its row, then writes a **How it differed** note under
 that phase's heading. **Every phase waits for Josh before git.** A finished phase is "Awaiting
 Josh", with the Commit cell empty, until he has tried the change and said to commit.
@@ -40,7 +43,7 @@ Josh", with the Commit cell empty, until he has tried the change and said to com
 | 12 | Done | 2026-11-29 | `e09cc9c` | S1 (the scope, the draw, the prompt, and the files; not one submit path), S3, S6, S8 (but its guard, which Phase 14 adds) | None |
 | 13 | Done | 2026-11-29 | `6c0ff81` | S2, S7, S5 (the rest), and the rest of C7's stale row | None |
 | 14 | Done | 2026-11-29 | `7a3a30e` | T3, T4, T5, T6, T7, T8, T9, G5, and S8's guard | None |
-| Closing | Awaiting Josh | 2026-11-29 | | The audit; P8's third step, adapted; G4's last line | None |
+| Closing | Done | 2026-11-29 | `2f9c909` | The audit; P8's third step, adapted; G4's last line | None |
 
 ## Verdict
 

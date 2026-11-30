@@ -13980,3 +13980,96 @@ Spanish put accents in more infinitives than German puts umlauts.
 The phases had left ten choices open for Josh to overrule, from weis for weiß going straight to
 the correction to what "leaving the app" means during a daily challenge. Gathered into one list,
 they took one sitting, and he kept all ten as built.
+
+## A comment sweep that recurs (2026-11-30)
+
+The pedagogy plan finished, and with it the expected residue: comments written by sessions for
+themselves in mid-plan, citing the phase that added the code, the research suggestion it answered
+(`T1.3`, `M2`), the audit row that found a bug (`E3 of the Phase 1 audit`), or narrating a change
+("now that an override's form begins with that run"). The July sweep had left 332 comment lines.
+Since it, 4,083 had been added in 226 Swift files. The November 22 rerun had stripped about 140
+plan citations, but it was a provenance pass only and never decluttered.
+
+Two one-off sweeps had each been written for its moment (`plans/sweep_comments.md` here, and its
+cousins in Conjugar and Conjuguer), so Josh asked for one that is not: `plans/comment_sweep.md`.
+It distills the precedents' rules (delete what the code already says, strip the citation and judge
+the residue, lean toward deletion, ask about uncertain classes once) into a taxonomy with tiers,
+since `CLAUDE.md` now holds scripts and harnesses to a permissive standard and shipping code to a
+strict one. The work goes to parallel Sonnet subagents on disjoint files, with an Opus orchestrator
+reading every deletion afterward, on the theory that Sonnet's lean toward deletion is what Josh
+wants and the thing worth guarding against is a lost *why*. Two features make it recur rather than
+repeat: a Ledger whose last declutter row sets the next run's baseline, and a Standing-rulings list
+that grows with each run, so that Josh is never asked the same question twice.
+
+The plan carries a small Python checker that proves a diff is comment-only by stripping comments
+from both copies of each Swift file and comparing the rest. The part that took care is string
+literals: `konjugieren://verb/sein` contains `//`, so the stripper tracks strings, escapes,
+`\(interpolation)` (which can hold strings of its own), `"""` blocks, and `#"raw"#` strings. Run
+over all 326 Swift files, it left no stray `//` line.
+
+Testing the plan's own commands found a bug in them. The provenance scan, a bare `rg` with no
+path, hung: when stdin is not a terminal, as under Claude's Bash tool, ripgrep searches stdin
+instead of the current directory and waits forever. Every `rg` in the plan now ends with `.`.
+
+Writing it also showed that the three repos' policies have drifted. Conjugar's `CLAUDE.md` has no
+Comments section at all, and Conjuguer's lacks the permissive tier for scripts and harnesses. The
+plan says to apply its own rules where a repo is silent, and that is worth settling before it is
+copied.
+
+Harmonizing the sibling repos' Comments sections afterward (Conjugar had none; Conjuguer had the
+older single-tier policy) showed that Konjugieren's own text was the narrowest of the three. It
+now names the widget and `Shared/` as shipping code alongside `Konjugieren/`, and the
+`ConjugationMapTool` target as tooling, matching both the siblings and the tiers in
+`plans/comment_sweep.md`.
+
+Then Josh asked whether three copies of the plan made sense, given that it will change and the
+copies would drift. They did not. The plan now lives only here, and the siblings' `CLAUDE.md`
+point at it by path. Making one file serve three repos meant removing everything per repo from
+it. The examples are labelled by app, with Spanish and French ones beside the German, because
+the first draft's `"sAng"` would have sent a Conjugar agent looking for a mixed-case convention
+its tests do not have; the only mixed-case strings there are identifiers like `"passéSimple"`.
+The Standing rulings gained per-app subsections, since Conjuguer's `// ID:` tags are a ruling
+for Conjuguer alone, and there an app's name is scope rather than provenance. The per-repo
+Ledger became a commit trailer, `Comment-Sweep: since <hash>`, which
+`git log -1 --grep='^Comment-Sweep:'` finds, so git holds each repo's history and the plan holds
+none. A small table gives each repo's first baseline and deletes itself as the repos are swept.
+
+Reading the siblings' history for that table turned up two things. Conjugar has never been
+decluttered: its sweeps stripped provenance, MARKs, and migration history, and it had no
+comment policy to declutter against. And Conjuguer's pedagogy plan had already found the
+cheaper fix, a comment rule in the implementation plan plus an end-of-phase check of every
+added comment, which the shared plan now recommends.
+
+Josh then asked whether a full sweep of Konjugieren or Conjuguer could find anything a delta
+sweep would not. Blaming every comment line answered it. Konjugieren has only 82 comment lines
+older than the July sweep, but three of them are false: "German spelling would convert ß→ss after
+short vowel, but conjugator preserves consonant" sits above an expected `"schlOSS"`, and
+`AblautGroups.xml` shows why (`OSS`): the conjugator applies no ß/ss rule, so the ablaut group
+spells the ss itself. Conjuguer has 1,137 older lines, 116 of them above code that changed since
+its November sweep, and its provenance scan still finds `Finding 9` and "the old fallback".
+
+The lesson is structural. A delta sweep judges comments whose text changed, but a comment becomes
+false when the code under it changes and its text does not, so drift collects exactly where a
+delta sweep never looks. Both siblings' November sweeps had corrected false comments, seven in
+Conjuguer and three in Conjugar, so this was not a one-off. The plan gained a Correct class and a
+drift finder that blames each file and lists the old comments whose next five lines of code are
+newer than the baseline, and every app's first run is now a full sweep, which also retired the
+baseline table. Testing the finder on Conjuguer crashed it on `NousPrésentStemTests.swift`: git
+quotes non-ASCII paths unless asked for `-z`. The comment-only checker had the same latent bug in
+its `git diff --name-only`, fixed the same way.
+
+One ruling followed. Conjuguer's July sweep had kept `finding #37`-style citations where they sat
+on a regression test's reasoning; its November sweep had leaned the other way, restating its
+engine tests as the rule each pins. Josh settled it for all three apps: strip the citation, keep
+the reasoning as the rule the test pins rather than the bug it fixed.
+
+Before running the sweep in Konjugieren first, Josh asked that no run blow past the five-hour usage
+window, pointing at the tip he had posted about `claude -p "/usage"`, which `docs/usage.md`
+already documents in detail. The plan now points at that doc rather than restating it, and adds
+a budget. Sweeping waves may take the window to 60%, because the expensive step comes after them:
+the orchestrator reading every deletion. The first wave is two agents with a probe on each side,
+which measures what a batch costs, and each later wave launches only as many agents as fit. A run
+that does not fit goes in parts, each a complete sweep of its own batches, verified and committed,
+with a resume note for the next window and the `Comment-Sweep:` trailer held back until the last
+part, so that no later run mistakes a partial sweep for a baseline. A Calibration section is
+empty until the first run fills it with measured costs. The probe still worked on CLI 2.1.332.

@@ -3,7 +3,8 @@
 **Status:** ✅ executed in `3f7b8fd` (July 2026) and rerun on 2026-11-22. Kept for the
 rationale; not outstanding work. Note that `CLAUDE.md`'s comment policy has since been
 relaxed for scripts, harnesses, and test tooling, and now permits a non-obvious *why* in
-shipping code. See its "Comments" section before rerunning.
+shipping code. See its "Comments" section before rerunning. **For future sweeps, use
+[`comment_sweep.md`](comment_sweep.md)**, the recurring plan distilled from this one.
 
 **The rerun found what the July sweep did not: a provenance trail.** The pedagogy and browse
 implementation plans left about 140 comments citing `Phase N of the pedagogy plan`, research

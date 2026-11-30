@@ -330,7 +330,7 @@ When reviewing code, do not flag these types of comments.
 
 ### Scripts, harnesses, and one-off tooling
 
-`verbdata/*.py`, `scripts/*`, and test-target harnesses such as
+`verbdata/*.py`, `scripts/*`, the `ConjugationMapTool` target, and test-target harnesses such as
 `KonjugierenTests/Utils/VerbClassificationTests.swift` are held to a **more permissive**
 standard. Comment them generously.
 
@@ -345,7 +345,11 @@ reasoning will re-derive it wrongly, which has already happened in this repo. Pr
   letter" is worth more than the four lines it describes.
 * Docstrings and `///` on non-obvious helpers, even private ones.
 
-Do not extend this permission to shipping app code under `Konjugieren/`.
+Do not extend this permission to shipping app code under `Konjugieren/`, `KonjugierenWidget/`,
+or `Shared/`.
+
+To sweep the comments that accumulate anyway, follow
+[`plans/comment_sweep.md`](plans/comment_sweep.md), the one sweep plan for all three apps.
 
 ## English Writing Conventions
 

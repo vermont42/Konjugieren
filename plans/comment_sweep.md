@@ -130,7 +130,9 @@ Assign every swept file a tier in Phase 0.
 
 ### Keep
 
-- **File headers**, including multi-sentence design prose inside the header block.
+- **File headers**, including multi-sentence design prose inside the header block. Provenance
+  inside a header is still stripped (see Standing rulings), and so is narration of a refactor
+  that has since happened.
 - **TODO, FIXME, and HACK notes**, including any commented-out code beneath them and the restore
   condition they state.
 - **Tool directives**, which are code in comment syntax: `// swiftlint:disable…`,
@@ -231,6 +233,14 @@ ruling that names an app applies only in that app; there the name is scope, not 
   delete the other. Keep any contract sentence that sat beside the deleted copy.
 - **A thin doc that mostly restates its declaration**: keep it only if its extra clause states a
   fact the signature cannot (what nil means, an ordering, which element is current).
+- **Provenance inside a file header** (`finding #37`, `Phase 6 of plans/…`, "Ported from
+  Conjugar") is stripped like provenance anywhere, and the header's design prose stays. In the
+  Permissive tier, a pointer to the plan that defines a pipeline's stages, and the stage names
+  themselves, are the pipeline's documentation and stay.
+- **A doc stacked above the wrong declaration** that passes the governing test is moved by the
+  orchestrator, in Phase 2, onto the declaration it describes. Agents still only delete and flag.
+- **A view's type doc** stays if it adds a fact the body cannot show (a why, a contract, a
+  caller's expectation); one that only lists what the body draws goes.
 
 **Konjugieren**
 
@@ -245,19 +255,21 @@ ruling that names an app applies only in that app; there the name is scope, not 
   sign conventions, and whys stay. The debug launch-variable docs on `GameState` go too, since
   `docs/game.md` lists the hooks; only `CONJUGAR_GAME_TIME_SCALE`'s, which says why it exists,
   stays.
-- **A view's type doc** stays if it adds a fact the body cannot show; one that only lists what
-  the body draws goes.
 - **The engine's slot shorthand** (`PI`, `PS{all}`, `IMP{2s}`, STR/WK, `subj-from-1s`, feature
   ids such as `sp-end`) is the engine's vocabulary, not a citation of the reference taxonomy, so
   it stays. So does its legend, the `// PI`, `// PS`, … labels on `EngineTense`'s cases.
 
 **Conjuguer**
 
+- **`docs/review_instructions.md`** is a record of the verb pass, not a live guide; the Docs-tier
+  agent leaves it alone.
 - **`// ID: 5-13` tags** in `VerbModelTests.swift` stay. `T.generateVerbModelTests()` emits them to
   cross-reference the `VerbModel` catalog id. Do not edit the generator.
 - **Game files**: delete every descriptive `///` helper comment and every `// Mechanic N:` label;
   keep only magic-number explanations, workarounds, and degrade-not-crash, invulnerability-window,
-  and test-visibility notes.
+  and test-visibility notes. This covers `GameView.swift` too, and its agent needs the reminder:
+  in the first full sweep it deleted the arrow controls' tap padding and the `minimumDistance: 0`
+  note as descriptive.
 - **Per-case enum glosses**: keep `ExampleSource`'s license notes and linguistic example-verb
   glosses (`// parler (true) / couvrir (false)`); delete glosses that restate the case's effect.
 
@@ -307,6 +319,13 @@ this one spends the same window, so treat it as a gauge and keep headroom.
   roughly 10: the diff was 2,766 lines out, and the orchestrator read the engine, game, and
   linguistic-test deletions in full and restored about a dozen comments. Briefing each agent
   through a file in the scratchpad ("your brief is in …") kept the orchestrator's context small.
+- **Conjuguer, full sweep:** about 4,460 non-header comment lines in 13 batches of 240 to 680
+  lines (eleven Strict, one Permissive, one Docs), three waves of 2, 6, and 5 Sonnet agents. The
+  first wave cost under a point for both batches; the six-agent wave, with the orchestrator
+  reading wave 1's diff meanwhile, about 5. The diff was 620 lines out and 333 in. The whole run,
+  Phase 3's rulings and their application included, went from 43% to 55%. Reading the
+  diff as each wave finished, rather than all at once in Phase 2, kept that step bounded: six
+  comments came back, and nine corrections were checked against code or data.
 
 ## Procedure
 
@@ -366,6 +385,9 @@ this one spends the same window, so treat it as a gauge and keep headroom.
    under Claude's Bash tool, and hangs. The same applies to every bare `rg` in this plan. Ignore hits
    on the swept repo's own name (file headers) and on string literals. Add the files with real hits
    to the batches even if they have no comments since `BASE`.
+   A heuristic count of comment lines inflates shell scripts (Conjuguer's `take_screenshots.sh`
+   counted 317), so size Permissive batches by eye. A file with only a header has nothing to
+   sweep below it, and an inventory that skips headers leaves it out; that is correct.
 8. **Batch.** Partition the files into disjoint batches of roughly **300 to 400 comment lines to
    judge** each (added, drifted, and provenance hits; in a full sweep, all of them). Keep a directory together where you can. Give Permissive files their own batch,
    since their brief differs. A single file over 400 lines gets an agent to itself. Add one batch
@@ -420,8 +442,8 @@ Rules:
   linguistic keep even when the expected value sits beside it. A test name rarely holds it.
 - Correct a linguistic claim only with evidence from the engine or its data, never from your
   own sense of the spelling. An accent that looks wrong may mark a hiatus.
-- Do not move comments between declarations. A doc stacked above the wrong one is deleted,
-  or listed under UNCERTAIN.
+- Do not move comments between declarations. A doc stacked above the wrong one is deleted
+  and listed under UNCERTAIN with the declaration it describes, so the orchestrator can move it.
 - When a trim drops a "so that …" clause as history, check that the why survives: restate it
   as the current reason rather than lose it.
 - Run no git command that changes the tree or index (no checkout, restore, stash, add,

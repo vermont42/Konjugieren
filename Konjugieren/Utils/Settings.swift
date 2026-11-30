@@ -214,9 +214,9 @@ class Settings {
     lastReviewPromptDate = restore(key: Settings.lastReviewPromptDateKey)
   }
 
-  // The default was infinitiveOnly until 2026-11-12, and restore writes the default on first
-  // launch, so a stored infinitiveOnly almost never records a choice. Josh chose to move every
-  // existing install to the new default once and to honor whatever is chosen after that.
+  // The default was once infinitiveOnly, and restore writes the default on first launch, so a
+  // stored infinitiveOnly almost never records a choice. Josh chose to move every existing
+  // install to the new default once and to honor whatever is chosen after that.
   private func flipSearchScopeDefaultOnce() {
     guard getterSetter.get(key: Settings.searchScopeDefaultFlippedKey) == nil else {
       return

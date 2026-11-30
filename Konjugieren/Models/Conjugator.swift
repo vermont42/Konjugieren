@@ -31,7 +31,7 @@ enum Conjugator {
   //
   // `readingIndex` selects among a verb's readings, which may differ in auxiliary, family,
   // and prefix all at once: hängen inflects strong when intransitive and weak when
-  // transitive. It defaults to the primary reading, so existing call sites are unaffected.
+  // transitive.
   //
   // `clause` defaults to the subordinate clause, which joins a separable prefix to its verb
   // (ankommt), because the joined conjugation is one word: Wiktionary's tables list it, the
@@ -308,14 +308,11 @@ enum Conjugator {
   // sources disagree; the corpus in corpus/ is mostly pre-reform and writes schrieen for the
   // plain indicative plural.
   //
-  // The test is on the stem rather than the infinitive, unlike hasSyllabicStamm above,
+  // The test is on the stem rather than the infinitive, unlike hasSyllabicStamm below,
   // because the e appears only after ablaut: schreien's Präsens stem is schrei and takes the
   // full ending (wir schreien), while its Präteritum stem is schrie (wir schrien). It is
   // lowercased because an ablauted stem carries its replacement in uppercase, so the stem
   // here reads schrIE and a case-sensitive test would silently never fire.
-  //
-  // The rule is general rather than a schreien special case, though schrie and spie are the
-  // only stems it reaches today: a weak verb shows it too, in ich knie rather than kniee.
   private static func absorbingLeadingE(stamm: String, ending: String) -> String? {
     guard ending.hasPrefix("e"), stamm.lowercased().hasSuffix("e") else {
       return nil

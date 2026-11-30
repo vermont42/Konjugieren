@@ -383,7 +383,6 @@ struct DeeplinkTests {
     #expect(Current.info == nil)
   }
 
-  /// The reminder's link opens the Quiz tab with a request for a daily session, which names it.
   @Test func handleURLDailySessionDeeplink() throws {
     let url = try #require(URL.dailySessionDeeplink(source: .reminder))
     #expect(url.absoluteString == "konjugieren://quiz/daily?source=reminder")

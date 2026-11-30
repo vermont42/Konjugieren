@@ -218,7 +218,7 @@ func call(arguments: Arguments) async throws -> String {
 }
 ```
 
-An earlier version annotated `callCount` `nonisolated(unsafe)` on the reasoning that tool calls are sequential within a session. That is true in practice but leaves an unsynchronized static reachable from two isolation domains (`Tool.call` is nonisolated; the reset runs on the main actor) — a standing race invitation the compiler was explicitly told to ignore. Because the counter is only ever read alongside the `@MainActor` conjugation lookup, moving both onto the main actor removes the annotation without adding a lock (code-review finding 8).
+An earlier version annotated `callCount` `nonisolated(unsafe)` on the reasoning that tool calls are sequential within a session. That is true in practice but leaves an unsynchronized static reachable from two isolation domains (`Tool.call` is nonisolated; the reset runs on the main actor) — a standing race invitation the compiler was explicitly told to ignore. Because the counter is only ever read alongside the `@MainActor` conjugation lookup, moving both onto the main actor removes the annotation without adding a lock.
 
 ## False-Positive Refusal Detection
 

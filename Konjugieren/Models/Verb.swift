@@ -47,9 +47,8 @@ struct Verb: Identifiable, Hashable {
   /// stays findable rather than quietly becoming permanent. See `hp` in `verb_sources.md`.
   let hitsAreProvisional: Bool
 
-  /// Dense rank over the whole corpus, 1 being the most common verb. Derived from `hits`
-  /// by `VerbParser` at parse time rather than stored, so adding a verb does not renumber
-  /// every incumbent. This is the number the UI renders as `#168`.
+  /// Dense rank over the whole corpus, 1 being the most common verb. This is the number the
+  /// UI renders as `#168`.
   let frequency: Int
 
   let frequencyIcon: String

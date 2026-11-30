@@ -14,11 +14,6 @@
 #
 # Run from anywhere:   scripts/write_forms_json.sh [output path]
 # The default output is corpus/working/forms.json, which is gitignored.
-#
-# Until 2026-11-12 this file came from KonjugierenTests/Utils/CorpusFormsDumpTests, a test
-# harness gated on TEST_RUNNER_KONJUGIEREN_FORMS_OUT. Its last output and this script's first
-# were byte-identical. The harness had three ways to report success while writing nothing (two
-# filter spellings and the TEST_RUNNER_ prefix); this script fails loudly instead.
 
 set -euo pipefail
 
@@ -28,11 +23,9 @@ output="${1:-$repo/corpus/working/forms.json}"
 # A bare `xcodebuild -target` build writes ./build into the repository unless SYMROOT and
 # OBJROOT point elsewhere. A scratch directory under TMPDIR keeps the tree clean, and reusing it
 # across runs keeps rebuilds incremental. The directory is named for Konjugieren because
-# Conjuguer and Conjugar have targets of the same name. This script used the plain
-# ConjugationMapTool-build until 2026-11-26, and Conjuguer's until 2026-11-27, so a Konjugieren
-# and a Conjuguer session running at once could overwrite each other's binary (review finding
-# S10). Conjuguer's is now ConjuguerConjugationMapTool-build, and Conjugar's is
-# ConjugarConjugationMapTool-build. scripts/count_conjugationgroups.py shares this directory.
+# Conjuguer and Conjugar have targets of the same name, and a shared directory would let sessions
+# of two apps running at once overwrite each other's binary. scripts/count_conjugationgroups.py
+# shares this directory.
 build_root="${TMPDIR:-/tmp}/KonjugierenConjugationMapTool-build"
 
 xcodebuild -project "$repo/Konjugieren.xcodeproj" -target ConjugationMapTool -configuration Release \

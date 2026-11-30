@@ -58,7 +58,6 @@ struct AnswerDiagnosisTests {
     ("backen", .perfektpartizip, 0, "gebackt", .participleEndsInEn(infinitiv: "backen")),
     // Another conjugationgroup that holds the answer in the asked person is the nearer one.
     ("fahren", .präteritumKonjunktivII(.thirdSingular), 0, "fahre", .otherConjugationgroup(.präsensKonjunktivI(.thirdSingular), persons: [])),
-    // The ending rules.
     ("arbeiten", .präsensIndikativ(.secondSingular), 0, "arbeitst", .epentheticE(infinitiv: "arbeiten")),
     ("arbeiten", .präsensIndikativ(.thirdSingular), 0, "arbeitt", .epentheticE(infinitiv: "arbeiten")),
     ("arbeiten", .präteritumIndikativ(.firstSingular), 0, "arbeitte", .epentheticE(infinitiv: "arbeiten")),
@@ -83,7 +82,6 @@ struct AnswerDiagnosisTests {
     #expect(try item(infinitiv, conjugationgroup, readingIndex: readingIndex).diagnosis(of: answer) == expected)
   }
 
-  /// A learner who writes digraphs has another person named as one who writes umlauts does.
   @Test(arguments: [
     ("fahren", Conjugationgroup.präsensIndikativ(.secondSingular), "faehrt", "fährt"),
     ("laufen", .präsensIndikativ(.secondSingular), "laeuft", "läuft")
@@ -150,7 +148,6 @@ struct AnswerDiagnosisTests {
     #expect(AnswerDiagnosis.otherConjugationgroup(.präteritumIndikativ(.firstSingular), persons: []).line == "That conjugation belongs to the Past Indicative.")
   }
 
-  /// A quiz on verstehen, whose questions are drawn at random from its cells.
   private func startedQuiz() throws -> Quiz {
     let quiz = Quiz(timerInterval: 0.001)
     quiz.start(scope: .verbPage(try #require(Verb.verbs["verstehen"]), readingIndex: 0))

@@ -29,7 +29,6 @@ nonisolated struct ConjugationMap: Equatable, Sendable {
   /// before finite parts, and each kind is alphabetical.
   let entriesByConjugation: [String: [Entry]]
 
-  /// The keys that hold ß, by their Swiss spelling: weiss to weiß.
   private let sharpSKeysBySwissSpelling: [String: [String]]
 
   init(entriesByConjugation: [String: [Entry]]) {

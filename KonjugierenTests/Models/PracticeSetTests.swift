@@ -11,7 +11,7 @@ import UIKit
 struct PracticeSetTests {
   /// On 2026-11-29 the densest link was 1,008 bytes, a code 121 modules a side (version 26), and a
   /// typical thirty verbs made 93. The hundred densest made 2,390 bytes, more than any code holds
-  /// at medium correction, so the old cap could not draw its worst case at all.
+  /// at medium correction.
   private static let densestLinkBound = 1_100
   private static let densestCodeWidthBound = 125
 

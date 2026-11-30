@@ -133,8 +133,6 @@ enum QuizLevel: String, CaseIterable {
   }
 }
 
-/// One kind of question a level asks: a table's cells, the verbs that may be asked them, and how
-/// often the kind is drawn.
 struct QuizPoolEntry: Equatable {
   let table: ConjugationTable
   let cells: [Conjugationgroup]
@@ -182,7 +180,6 @@ struct QuizPoolEntry: Equatable {
   }
 }
 
-/// Which verbs a kind of question may be asked of.
 enum QuizVerbs: Hashable {
   case all
   case seinHabenModals

@@ -198,7 +198,6 @@ struct DailySessionTests {
     #expect(berlin.component(.day, from: try #require(reminders.first).date) == 3)
   }
 
-  /// Today's session done, today's reminder goes. The days after say what the streak needs.
   @Test func aDoneDayGetsNoReminderAndARepairableDaySaysSo() {
     let reminders = DailyReminderPlan.reminders(record: PracticeRecord(), streak: streak(sessionsOn: [0]), level: .elementary, minutes: 18 * 60, now: day(0, hour: 9), calendar: berlin)
 
@@ -460,7 +459,6 @@ extension QuizTests {
       #expect(quiz.dailyStreakStatus == nil)
     }
 
-    /// Two days, a missed day, then two sessions: the results offer the second, which repairs.
     @Test func aStreakIsRepairedAcrossDays() throws {
       let practice = Current.practice
       defer { restore() }

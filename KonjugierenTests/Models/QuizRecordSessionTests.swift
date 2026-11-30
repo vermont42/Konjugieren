@@ -302,7 +302,6 @@ extension QuizTests {
       let quiz = started(.mistakes)
       try finish(quiz, correctly: false)
 
-      // The question and its one re-ask.
       #expect(quiz.questions.count == 2)
       #expect(practice.missedItems() == [.pattern(tableKey: "praeteritum_indikativ", person: "fp")])
       #expect(!quiz.canContinue)

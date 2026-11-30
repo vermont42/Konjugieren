@@ -1,7 +1,6 @@
 // Copyright © 2026 Josh Adams. All rights reserved.
 //
-// What the quiz's suites share, so that each does not set it up by hand (T6 of
-// plans/pedagogy_fixes.md, Phase 14):
+// What the quiz's suites share, so that each does not set it up by hand:
 //
 // - `.freshPractice`, a trait that gives each test an empty practice record and error history and
 //   puts back the quiz level it found.
@@ -55,7 +54,6 @@ struct FreshPracticeTrait: SuiteTrait, TestTrait, TestScoping {
 }
 
 extension Trait where Self == FreshPracticeTrait {
-  /// An empty practice record and error history for each test, and the quiz level put back.
   static var freshPractice: Self {
     Self()
   }
@@ -87,7 +85,6 @@ enum QuizDriver {
     }
   }
 
-  /// Answers until the quiz ends.
   static func finish(_ quiz: Quiz, rightly: Bool = true) throws {
     while quiz.isInProgress {
       try answer(quiz, rightly: rightly)

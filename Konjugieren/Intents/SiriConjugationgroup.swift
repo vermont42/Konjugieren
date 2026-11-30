@@ -2,10 +2,9 @@
 
 import AppIntents
 
-// präsensIndikativ/präteritumIndikativ pin their rawValues to the legacy "c" spelling: this is a
-// String-backed AppEnum, so the rawValue is the identifier persisted in user-saved Shortcuts.
-// Keeping the case names in sync with Conjugationgroup's "k" spelling while preserving the old
-// rawValues avoids orphaning existing Shortcuts.
+// präsensIndikativ/präteritumIndikativ pin their rawValues to the "c" spelling: this is a
+// String-backed AppEnum, so the rawValue is the identifier persisted in user-saved Shortcuts, and
+// changing it would orphan them.
 enum SiriConjugationgroup: String, AppEnum {
   case perfektpartizip
   case präsenspartizip

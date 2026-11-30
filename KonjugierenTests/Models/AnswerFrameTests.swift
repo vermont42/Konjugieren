@@ -31,7 +31,6 @@ struct AnswerFrameTests {
     Conjugationgroup.futurKonjunktivII
   ]
 
-  /// Every cell the quiz can ask.
   private static var allConjugationgroups: [Conjugationgroup] {
     [.präsenspartizip, .perfektpartizip]
       + personNumbers.flatMap { make in PersonNumber.allCases.map(make) }

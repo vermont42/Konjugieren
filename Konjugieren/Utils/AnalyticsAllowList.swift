@@ -4,7 +4,7 @@ import Foundation
 
 /// Every parameter each signal may carry, and every value each may take. `AnalyticsSpy` checks
 /// each signal against it, so that any test that drives a quiz, a search, or a page also guards
-/// Decision 5: no signal carries an answer, a score, an accuracy, or a verb. A new key or value
+/// the rule that no signal carries an answer, a score, an accuracy, or a verb. A new key or value
 /// belongs here only once the privacy policy, or its pending file, says it is sent.
 enum AnalyticsAllowList {
   enum Values {
@@ -92,8 +92,8 @@ enum AnalyticsAllowList {
   private static let featuredCollections = Set(VerbCollection.featured.map(\.key))
 
   // A quiz or a share names an ablaut group only as one, since a one-verb group's key is its verb
-  // (Josh, 2026-11-27). Only a view, outside a correction, names a group, as the browse plan
-  // decided, and only a group of several verbs (2026-11-29).
+  // (Josh, 2026-11-27). Only a view, outside a correction, names a group, and only a group of
+  // several verbs (2026-11-29).
   private static let quizAndShareCollections = Values.oneOf(featuredCollections.union([VerbCollection.ablautGroupSignalValue]))
   private static let viewedCollections = Values.oneOf(
     featuredCollections

@@ -6,14 +6,13 @@
 /// takes sein when something becomes liquid and haben when someone makes it so; *hängen*
 /// additionally inflects strong in the first reading and weak in the second; *übersetzen*
 /// differs in prefix separability. The unit that varies is therefore the reading, not the
-/// auxiliary, and a verb owns an ordered list of them. See `plans/dual_auxiliary.md`.
+/// auxiliary, and a verb owns an ordered list of them.
 ///
 /// Variation by *which codified standard is in force* is deliberately not modeled here; two
 /// readings differing only in an auxiliary would tell every user both forms are available to
 /// them, which is false under any one standard. That is `auxiliaryIsRegional`.
 struct Reading: Hashable {
-  /// Marker-free, and always equal to the parent verb's key. A reading may respell `in`
-  /// to change prefix separability or the ablaut region, but never to name a different verb.
+  /// Marker-free, and always equal to the parent verb's key.
   let infinitiv: String
   let translation: String
   let family: Family

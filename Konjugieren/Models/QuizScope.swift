@@ -175,7 +175,6 @@ struct QuizScope {
     }
   }
 
-  /// The learner's own choice of conjugationgroups and verbs, or a practice set's.
   var custom: CustomQuiz? {
     switch kind {
     case .custom(let custom, _), .practiceSet(let custom, _):
@@ -334,7 +333,6 @@ struct QuizScope {
     }
   }
 
-  /// A Review, My Mistakes, or ablaut-group session asks the same whatever the level.
   var asksByLevel: Bool {
     switch kind {
     case .ablautPractice, .recordSession:
@@ -355,8 +353,8 @@ struct QuizScope {
     }
   }
 
-  /// A quiz whose verbs the learner did not list is balanced as the default quiz is. A custom
-  /// quiz's bands and corpus are chosen for their size, not their verbs, and are balanced too.
+  /// A custom quiz's bands and corpus are chosen for their size, not their verbs, and are balanced
+  /// as the default quiz is.
   var mixesVerbs: Bool {
     switch kind {
     case .custom(let custom, _), .practiceSet(let custom, _):

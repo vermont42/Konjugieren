@@ -53,7 +53,6 @@ struct ChoiceQuestionView: View {
         .funButton()
         .controlSize(.large)
         .frame(maxWidth: .infinity)
-        // Return continues from a hardware keyboard, as it does from a correction's field.
         .keyboardShortcut(.defaultAction)
         .accessibilityHint(L.Accessibility.quizContinueHint)
         .accessibilityIdentifier("quiz_continue_button")

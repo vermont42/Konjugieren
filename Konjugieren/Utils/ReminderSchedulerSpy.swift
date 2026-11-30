@@ -7,7 +7,6 @@ final class ReminderSchedulerSpy: ReminderScheduler {
   private(set) var authorizationRequestCount = 0
   /// Each call's reminders, the last being what is scheduled now.
   private(set) var schedules: [[ScheduledReminder]] = []
-  /// The calendar of the last call.
   private(set) var calendar: Calendar?
 
   var scheduled: [ScheduledReminder] {

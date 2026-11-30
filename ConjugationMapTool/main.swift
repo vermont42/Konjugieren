@@ -18,8 +18,7 @@
 // compiles changes, and leaves it untouched otherwise.
 //
 // For forms.json, run scripts/write_forms_json.sh, which builds this target and calls it with
-// the right paths. Until 2026-11-12 the file came from a gated test harness,
-// CorpusFormsDumpTests, which this tool replaced; its output was confirmed identical.
+// the right paths.
 //
 // The tool compiles the app's own conjugation sources (the target membership exceptions in
 // project.pbxproj list them) plus ConjugationMap.swift, so the map, the app's display, and

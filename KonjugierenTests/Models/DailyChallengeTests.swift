@@ -4,7 +4,6 @@ import Foundation
 @testable import Konjugieren
 import Testing
 
-/// What a drawn question asks, in a form two draws can be compared by.
 @MainActor private func signature(_ question: QuizDrawnQuestion) -> String {
   "\(question.verb.infinitiv) \(question.conjugationgroup) \(question.readingIndex)"
 }
@@ -176,7 +175,6 @@ struct DailyChallengeTests {
     #expect(World.challengeRequest(in: undated, level: .advanced, source: .challengeWidget, now: now)?.key == nil)
   }
 
-  /// A link carries the version of the app that made it, and one from another version is told apart.
   @Test func aLinkFromAnotherVersionIsRecognized() throws {
     let key = DailyChallenge.Key(day: "2026-11-15", level: .intermediate)
     let version = DailyChallenge.contentVersion(for: .intermediate)
@@ -331,7 +329,6 @@ extension QuizTests {
       return quiz
     }
 
-    /// Two devices: different random sources, levels, and practice records ask the same five.
     @Test func aChallengeAsksItsKeysQuestionsWhateverTheDevice() throws {
       defer { restore() }
       let key = DailyChallenge.Key(day: "2026-11-15", level: .intermediate)

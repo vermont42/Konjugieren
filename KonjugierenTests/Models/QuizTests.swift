@@ -5,7 +5,6 @@ import Foundation
 import Testing
 import UIKit
 
-/// A clock a test moves by hand, for a `Quiz`'s `now`.
 @MainActor
 final class QuizTestClock {
   var now = Date(timeIntervalSinceReferenceDate: 0)
@@ -232,7 +231,6 @@ struct QuizTests {
 
     quiz.continueAfterCorrection()
 
-    // The missed question returns once before the results.
     #expect(quiz.isInProgress)
     #expect(quiz.correction == nil)
     #expect(quiz.currentQuestion?.isReask == true)
@@ -387,8 +385,6 @@ struct QuizTests {
     quiz.quit()
   }
 
-  /// The timer refreshes what the clock reads. However often it fires, the seconds are the
-  /// clock's.
   @Test func theTimerShowsTheClocksSeconds() {
     let clock = QuizTestClock()
     let quiz = Quiz(timerInterval: 0.01, now: clock.read)
@@ -629,8 +625,6 @@ struct QuizTests {
     quiz.quit()
   }
 
-  /// Ticks lost to a busy main thread lose no time, and stretches shorter than a second, cut by
-  /// a pause, add up.
   @Test func theClockKeepsFractionsOfASecondAcrossAPause() {
     let clock = QuizTestClock()
     let quiz = Quiz(timerInterval: 10_000, now: clock.read)

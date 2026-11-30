@@ -63,7 +63,8 @@ extension QuizTests {
     }
 
     // A link's source is any value `AnalyticsSource` has, so konjugieren://quiz/practiceSet with
-    // source=verbPage once hid a practice set's verb links and was remembered as a verb's quiz.
+    // source=verbPage must still show a practice set's verb links and be remembered as a practice
+    // set's quiz.
     @Test func aLinksSourceDecidesNothingButAnalytics() {
       let practiceSet = PracticeSet(custom: CustomQuiz(tables: [.präsensIndikativ]), level: .beginner)
       for source in [AnalyticsSource.custom, .verbPage] {
@@ -85,8 +86,6 @@ extension QuizTests {
       #expect(VerbCollection.sein.admits(liegen.primaryReading, region: .switzerland))
     }
 
-    // hängen, schaffen, and weichen are the corpus's verbs whose primary reading is in a group
-    // and whose other reading is weak.
     @Test func anAblautGroupAdmitsOnlyItsOwnReadings() throws {
       for infinitiv in ["hängen", "schaffen"] {
         let verb = try #require(Verb.verbs[infinitiv])

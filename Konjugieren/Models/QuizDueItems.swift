@@ -5,7 +5,6 @@
 /// first round, so that every ranked round is its level's own mix (Josh, 2026-11-27). The daily
 /// session asks them in its one round.
 extension QuizDraw {
-  /// At most this many of a round's questions come from the record.
   static let dueItemLimit = 3
 
   /// A question for each due item that the level asks and the band holds, in the record's order,
@@ -92,7 +91,6 @@ extension QuizDraw {
       level.map { $0.asks(cell, of: verb, reading: reading, withinBand: withinBand) } ?? reading.has(cell)
     }
 
-    /// A key conjugation's verb, when the item can be asked of it.
     func keyConjugationVerb(_ item: PracticeItem) -> Verb? {
       guard case let .keyConjugation(_, readingIndex, _) = item,
             let cell = item.conjugationgroup,
@@ -138,7 +136,6 @@ extension QuizDraw {
     }
   }
 
-  /// The drawn questions with the due ones placed among them at random.
   static func mixing(_ due: [QuizDrawnQuestion], into drawn: [QuizDrawnQuestion], using generator: inout some RandomNumberGenerator) -> [QuizDrawnQuestion] {
     var questions = drawn
     for question in due {

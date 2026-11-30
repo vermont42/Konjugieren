@@ -6,7 +6,6 @@ import Foundation
 /// reads the same search the verb list does, so the two cannot disagree.
 struct VerbLookup {
   enum Finding: Equatable {
-    /// The word is this verb's infinitive.
     case infinitive(Verb)
 
     /// The word is a conjugation of this verb: ging, of gehen.

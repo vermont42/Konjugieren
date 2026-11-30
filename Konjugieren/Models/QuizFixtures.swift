@@ -316,8 +316,8 @@ extension Quiz {
         // Lowercased because this JSON exists to be typed into the answer field by
         // scripts/take_screenshots.sh, and a screenshot depicts what a user typed. The
         // conjugator's capitals are correct output, marking ablaut for the UI to highlight,
-        // and 22 of these 30 answers carry them, so pasting them verbatim puts "IST
-        // geblIEben" where a human would write "ist geblieben". Nothing about the
+        // so pasting them verbatim puts "IST geblIEben" where a human would write "ist
+        // geblieben". Nothing about the
         // conjugator or the highlighting should change to accommodate this; only what gets
         // typed. Grading is unaffected: it compares against correctAnswer in memory and
         // never reads this file.

@@ -4,7 +4,7 @@ import Foundation
 @testable import Konjugieren
 import Testing
 
-/// Only an open from search sends a verb's key conjugations back to the first box (Josh's D7,
+/// Only an open from search sends a verb's key conjugations back to the first box (Josh,
 /// 2026-11-27). Each open goes through `VerbVisitTracker`, as a verb page's does, with the
 /// rescheduling `VerbView` passes it.
 @MainActor

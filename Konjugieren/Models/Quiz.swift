@@ -11,7 +11,6 @@ class Quiz {
   /// The questions of a session's first round, and of each Ten More after it.
   static let questionCount = 10
   static let pointsPerCorrect = 10
-  /// A right second attempt, and a right re-ask, earn half.
   static let pointsPerSecondAttempt = pointsPerCorrect / 2
   /// A missed question returns once, after this many others, or before the results if fewer
   /// remain.
@@ -23,7 +22,6 @@ class Quiz {
   /// Whole seconds the clock has run, read from `now` rather than counted in ticks, so that a
   /// tick the run loop delays or drops loses no time. A Speed Round's stops at its minute.
   private(set) var elapsedSeconds = 0
-  /// How many rounds the session has begun: 1 at the start, and one more for each Ten More.
   private(set) var roundCount = 0
 
   /// The correction of a wrong answer, which holds the quiz on its question, with the clock
@@ -34,7 +32,6 @@ class Quiz {
   /// and the reason is the lesson (Josh, 2026-11-15).
   private(set) var isHoldingChoice = false
 
-  /// Whether the quiz waits on its question for Continue.
   var isHeld: Bool {
     correction != nil || isHoldingChoice
   }
@@ -46,14 +43,12 @@ class Quiz {
   private(set) var speedRoundMiss: QuizItem?
   /// The best a Speed Round had to beat, read as it finished. Nil when there was none.
   private(set) var speedRoundPreviousBest: Int?
-  /// Whether the finished Speed Round set a new personal best.
   private(set) var isNewSpeedRoundBest = false
   /// The streak a finished daily session left, which its results show. Nil for any other quiz.
   private(set) var dailyStreakStatus: DailyStreak.Status?
   /// The best at its level that a ranked session's first round had to beat, read as the round
   /// finished. Nil when there was none, or the session is not ranked.
   private(set) var levelPreviousBest: Int?
-  /// Whether a ranked session's first round set a new best at its level.
   private(set) var isNewLevelBest = false
   /// A finished challenge's result, which its results show and share. Nil for any other quiz.
   private(set) var challengeResult: DailyChallengeResult?
@@ -64,7 +59,6 @@ class Quiz {
     isNewLevelBest || levelPreviousBest != nil
   }
 
-  /// The seconds a Speed Round has left.
   var speedRoundSecondsLeft: Int {
     max(SpeedRound.duration - elapsedSeconds, 0)
   }
@@ -131,9 +125,7 @@ class Quiz {
     /// The record's items, which a record session's or Verb Essentials' Ten More skips, and which a
     /// default quiz's Ten More does not ask again as due items. A choice exercises none.
     var itemKeys: Set<String> = []
-    /// The sentences of Sentences.
     var sentenceIDs: Set<String> = []
-    /// The choice questions of a default quiz.
     var choiceIDs: Set<String> = []
     /// Every question, the choices' included, which a draw from a pool does not draw again.
     var questionKeys: Set<QuizQuestionKey> = []
@@ -166,9 +158,7 @@ class Quiz {
   /// Refreshes the clock's display. It keeps no time: `clockStartedAt` and
   /// `timeBeforeClockStarted` do.
   private var timer: Timer?
-  /// When the clock last started, or nil while it is stopped.
   private var clockStartedAt: Date?
-  /// The time the clock ran before it last started.
   private var timeBeforeClockStarted: TimeInterval = 0
   private(set) var level: QuizLevel = Settings.quizLevelDefault
   private let timerInterval: TimeInterval
@@ -197,7 +187,6 @@ class Quiz {
     return questions[currentIndex]
   }
 
-  /// True after a slip, while the question waits for its one more attempt.
   var isAwaitingSecondAttempt: Bool {
     currentQuestion?.isAwaitingSecondAttempt ?? false
   }
@@ -468,7 +457,6 @@ class Quiz {
     advance()
   }
 
-  /// Stops the clock on a wrong final answer, schedules its re-ask, and holds its correction.
   private func holdCorrection(_ makeCorrection: (_ willBeReasked: Bool) -> QuizCorrection) {
     let question = questions[currentIndex]
     lastPreferredSpelling = nil
@@ -514,7 +502,6 @@ class Quiz {
     Current.practice.recordChallenge(DailyChallengeResult(key: challenge, questions: questions))
   }
 
-  /// Leaves a held correction for the next question, or for the results after the last.
   func continueAfterCorrection() {
     guard isInProgress, isHeld else {
       return
@@ -529,7 +516,6 @@ class Quiz {
 
   private func advance() {
     currentIndex += 1
-    // A Speed Round draws its next batch as it reaches the last question of this one.
     if scope.isSpeedRound, currentIndex >= questions.count - 1 {
       questions += generateQuestions(forTenMore: false)
     }
@@ -722,7 +708,6 @@ class Quiz {
     return verbs.sorted { $0.infinitiv < $1.infinitiv }
   }
 
-  /// Questions shown together, sharing one step.
   func makeStep(_ step: [QuizDrawnQuestion]) -> [QuizItem] {
     let stepID = UUID()
     return step.map { question in
@@ -834,12 +819,10 @@ class Quiz {
     self.timer = timer
   }
 
-  /// The time the clock has run: each stretch from a start to a stop, and the one running now.
   private var clockTime: TimeInterval {
     timeBeforeClockStarted + (clockStartedAt.map { now().timeIntervalSince($0) } ?? 0)
   }
 
-  /// `clockTime` in whole seconds, a Speed Round's held to its minute.
   private var clockSeconds: Int {
     let seconds = max(Int(clockTime), 0)
     return scope.isSpeedRound ? min(seconds, SpeedRound.duration) : seconds
@@ -897,7 +880,6 @@ class Quiz {
     )
   }
 
-  /// Stops the clock, keeping the time it ran, and the refresh of its display.
   private func stopTimer() {
     if clockStartedAt != nil {
       timeBeforeClockStarted = clockTime

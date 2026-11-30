@@ -36,16 +36,15 @@ class VerbParser: NSObject, XMLParserDelegate {
   ///
   /// `Verbs.xml` stores raw DWDS hit counts because a rank is a property of the corpus
   /// rather than of the verb: were ranks stored, adding one verb would renumber every
-  /// verb below it, turning a one-line change into a 990-line diff. Deriving the rank
-  /// here costs one sort per launch and keeps the file additive.
+  /// verb below it. Deriving the rank here costs one sort per launch and keeps the file
+  /// additive.
   ///
-  /// The sort is descending by hits, so that the rank counts the same direction the
-  /// hand-maintained ranks did and every existing ascending sort on `frequency` still
-  /// means most-common-first. Ties break on the infinitive to keep the order total. The
-  /// corpus-wide DWDS fetch of 2026-08-26 made those real: 96 verbs share a count with
-  /// another, `durchblicken` and `überlaufen` at 110,117 among them. Measured counts
-  /// collide because the corpus is finite, so the tiebreak is load-bearing rather than
-  /// defensive, and dropping it would make the rank depend on dictionary iteration order.
+  /// The sort is descending by hits, so that an ascending sort on `frequency` means
+  /// most-common-first. Ties break on the infinitive to keep the order total: 96 verbs
+  /// share a count with another, `durchblicken` and `überlaufen` at 110,117 among them.
+  /// Measured counts collide because the corpus is finite, so the tiebreak is load-bearing
+  /// rather than defensive, and dropping it would make the rank depend on dictionary
+  /// iteration order.
   private static func ranked(_ verbs: [String: Verb]) -> [String: Verb] {
     let ordered = verbs.values.sorted {
       $0.hits == $1.hits ? $0.infinitiv < $1.infinitiv : $0.hits > $1.hits
@@ -151,7 +150,7 @@ class VerbParser: NSObject, XMLParserDelegate {
 
     // ay="r" marks an auxiliary that varies by region rather than a third auxiliary verb.
     // The stored value stays haben, the German standard, so that Conjugator and the
-    // classify-and-verify oracle see exactly what they saw before this attribute existed.
+    // classify-and-verify oracle stay region-free.
     let auxiliaryCode = attributeDict["ay"]
     let auxiliaryIsRegional = auxiliaryCode == "r"
     let auxiliary: Auxiliary
@@ -228,7 +227,6 @@ class VerbParser: NSObject, XMLParserDelegate {
   private static let inseparableMarker: Character = "*"
   private static let ablautMarker: Character = "^"
 
-  /// The dictionary key for a marked infinitive: every marker removed.
   static func strippedInfinitiv(_ marked: String) -> String {
     String(marked.filter { $0 != separableMarker && $0 != inseparableMarker && $0 != ablautMarker })
   }
@@ -240,12 +238,9 @@ class VerbParser: NSObject, XMLParserDelegate {
     let hasAblautRegion: Bool
   }
 
-  /// Splits a marked infinitive into its prefixes and its ablaut region.
-  ///
   /// Each `+` or `*` terminates one prefix, so markers may repeat: *an+ge\*hören* is a
   /// separable prefix over an inseparable one, which is why its participle is *angehört*
-  /// rather than *angegehört*. Before this grammar existed a second marker was rejected
-  /// outright, and 1,186 incoming verbs of this shape were unrepresentable.
+  /// rather than *angegehört*.
   ///
   /// The two `^` mark the ablaut region, and their indices are measured against the
   /// prefix-marker-free spelling because that is what `Conjugator` mutates. The end index

@@ -38,7 +38,6 @@ struct FrequencyBandTests {
 @Suite("VerbDraw")
 @MainActor
 struct VerbDrawTests {
-  /// Returns its values in turn, so a test can steer each decision the draw makes.
   private struct ScriptedGenerator: RandomNumberGenerator {
     var values: [UInt64]
 
@@ -157,8 +156,7 @@ struct VerbDrawTests {
     #expect(Set(drawn.prefix(3)).count == 3)
   }
 
-  /// My Verbs is newest first, and a verb opened between turns joins it at the front. The old
-  /// draw indexed the list by turn, so the growth shifted the index onto the verb just shown.
+  /// My Verbs is newest first, and a verb opened between turns joins it at the front.
   @Test func aVerbOpenedBetweenTurnsRepeatsNoneWhileAnotherWaits() {
     let opened = verbs(["abbehalten", "abbeißen", "abberufen", "abbestellen", "abbezahlen", "abbiegen", "abbilden", "abbinden"])
     #expect(opened.count == 8)

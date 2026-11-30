@@ -9,7 +9,6 @@ struct ConjugatorTests {
   @Test func perfektpartizip() {
     expectConjugation(infinitiv: "machen", conjugationgroup: .perfektpartizip, expected: "gemacht")
 
-    // Weak verb with stamm ending in t (e-insertion: -t → -et)
     expectConjugation(infinitiv: "arbeiten", conjugationgroup: .perfektpartizip, expected: "gearbeitet")
 
     expectConjugation(infinitiv: "studieren", conjugationgroup: .perfektpartizip, expected: "studiert")
@@ -268,7 +267,6 @@ struct ConjugatorTests {
     // Strong verb with a→ä change - should NOT apply (use base stem)
     expectConjugation(infinitiv: "lassen", conjugationgroup: .imperativ(.secondSingular), expected: "lass")
 
-    // Verb ending in -d needs -e for pronunciation
     expectConjugation(infinitiv: "werden", conjugationgroup: .imperativ(.secondSingular), expected: "werde")
 
     expectConjugation(infinitiv: "sein", conjugationgroup: .imperativ(.secondSingular), expected: "seI")
@@ -341,7 +339,7 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "treffen", conjugationgroup: .präteritumKonjunktivII(.firstSingular), expected: "trÄfe")
     expectConjugation(infinitiv: "treffen", conjugationgroup: .perfektpartizip, expected: "getrOffen")
 
-    // Note: German spelling would convert ß→ss after short vowel, but conjugator preserves consonant
+    // Note: the conjugator applies no ß/ss rule; the ablaut group spells the ss itself.
     expectConjugation(infinitiv: "schließen", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "schlOSS")
     expectConjugation(infinitiv: "schließen", conjugationgroup: .präteritumKonjunktivII(.firstSingular), expected: "schlÖSSe")
     expectConjugation(infinitiv: "schließen", conjugationgroup: .perfektpartizip, expected: "geschlOSSen")
@@ -420,7 +418,6 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "weisen", conjugationgroup: .perfektpartizip, expected: "gewIEsen")
 
     // Note: genießen uses schließen pattern, ge- is inseparable prefix (no double ge-)
-    // German spelling would convert ß→ss after short vowel, but conjugator preserves consonant
     expectConjugation(infinitiv: "genießen", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "genOSS")
     expectConjugation(infinitiv: "genießen", conjugationgroup: .präteritumKonjunktivII(.firstSingular), expected: "genÖSSe")
     expectConjugation(infinitiv: "genießen", conjugationgroup: .perfektpartizip, expected: "genOSSen")
@@ -628,8 +625,6 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "verstehen", conjugationgroup: .futurKonjunktivII(.firstSingular), expected: "wÜrde verstehen")
   }
 
-  // Both were wrong until 2026-11-13: scheiden's ablaut region swallowed its d (schie,
-  // geschien), and vergleichen sat in bleiben's group (vergliech) rather than gleichen's.
   @Test func scheidenAndVergleichen() {
     expectConjugation(infinitiv: "scheiden", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "schIEd")
     expectConjugation(infinitiv: "scheiden", conjugationgroup: .präteritumIndikativ(.secondSingular), expected: "schIEdest")
@@ -771,15 +766,14 @@ struct ConjugatorTests {
   }
 
   @Test func schreienAblaut() {
-    // schreien: contracted Perfektpartizip, contracted from *geschrieen
+    // schreien: Perfektpartizip contracted from *geschrieen
     expectConjugation(infinitiv: "schreien", conjugationgroup: .präsensIndikativ(.firstSingular), expected: "schreie")
     expectConjugation(infinitiv: "schreien", conjugationgroup: .präsensIndikativ(.thirdSingular), expected: "schreit")
     expectConjugation(infinitiv: "schreien", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "schrIE")
     expectConjugation(infinitiv: "schreien", conjugationgroup: .präteritumIndikativ(.thirdSingular), expected: "schrIE")
-    // Changed 2026-07-20 from schrIEe. The stem already ends in -e and absorbs the ending's,
-    // so the Konjunktiv II singular is identical to the Präteritum. Both Wiktionary editions
-    // give this paradigm, de.wiktionary's Flexion page without alternatives or a "selten"
-    // marking, and schriee does not occur once in the 17 MB corpus.
+    // The stem already ends in -e and absorbs the ending's, so the Konjunktiv II singular is
+    // identical to the Präteritum. Both Wiktionary editions give this paradigm, and schriee
+    // does not occur once in the 17 MB corpus.
     expectConjugation(infinitiv: "schreien", conjugationgroup: .präteritumKonjunktivII(.firstSingular), expected: "schrIE")
     expectConjugation(infinitiv: "schreien", conjugationgroup: .präteritumKonjunktivII(.secondSingular), expected: "schrIEst")
     expectConjugation(infinitiv: "schreien", conjugationgroup: .präteritumKonjunktivII(.secondPlural), expected: "schrIEt")
@@ -787,9 +781,7 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "schreien", conjugationgroup: .perfektIndikativ(.firstSingular), expected: "habe geschrIEn")
 
     // A stem ending in -e absorbs the e of an -en ending: wir schrien, not schrieen.
-    // Both spellings were correct before the 1996 reform. Until 2026-07-20 Conjugator had
-    // no such rule: the participle above was hand-written into the ablaut group as a full
-    // override, which hid the defect there while leaving these plurals wrong.
+    // Both spellings were correct before the 1996 reform.
     expectConjugation(infinitiv: "schreien", conjugationgroup: .präteritumIndikativ(.firstPlural), expected: "schrIEn")
     expectConjugation(infinitiv: "schreien", conjugationgroup: .präteritumIndikativ(.thirdPlural), expected: "schrIEn")
     expectConjugation(infinitiv: "schreien", conjugationgroup: .präteritumIndikativ(.secondPlural), expected: "schrIEt")
@@ -862,8 +854,7 @@ struct ConjugatorTests {
     // sollen is the preterite-present whose stem vowel does not alternate, so its only
     // irregularity is the endingless 1s and 3s. Nothing is uppercased because no letter
     // differs from the stem: the irregularity is the absent ending, which this notation
-    // cannot mark. Until 2026-07-29 this verb was fa="w" with no ablaut group and the app
-    // emitted "solle" and "sollt".
+    // cannot mark.
     expectConjugation(infinitiv: "sollen", conjugationgroup: .präsensIndikativ(.firstSingular), expected: "soll")
     expectConjugation(infinitiv: "sollen", conjugationgroup: .präsensIndikativ(.secondSingular), expected: "sollst")
     expectConjugation(infinitiv: "sollen", conjugationgroup: .präsensIndikativ(.thirdSingular), expected: "soll")
@@ -878,7 +869,6 @@ struct ConjugatorTests {
   }
 
   @Test func weakVerbsWithTStems() {
-    // arbeiten: Präsens Indikativ 3s should get epenthetic "e" → "arbeitet" not "arbeitt"
     expectConjugation(infinitiv: "arbeiten", conjugationgroup: .präsensIndikativ(.thirdSingular), expected: "arbeitet")
     expectConjugation(infinitiv: "arbeiten", conjugationgroup: .präsensIndikativ(.secondPlural), expected: "arbeitet")
     expectConjugation(infinitiv: "kosten", conjugationgroup: .präsensIndikativ(.thirdSingular), expected: "kostet")
@@ -1010,8 +1000,7 @@ struct ConjugatorTests {
 
   // A separable prefix sitting on an already-prefixed base. The ge- of the Perfektpartizip
   // goes immediately before the base stem and only when the prefix against that stem is
-  // separable, so all of these suppress it. Before the grammar admitted a second marker
-  // these were written with one, and Conjugator produced angegehört and aufgebewahrt.
+  // separable, so all of these suppress it.
   @Test func doublePrefixes() {
     expectConjugation(infinitiv: "angehören", conjugationgroup: .perfektpartizip, expected: "angehört")
     expectConjugation(infinitiv: "aufbewahren", conjugationgroup: .perfektpartizip, expected: "aufbewahrt")
@@ -1095,9 +1084,8 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "hängen", conjugationgroup: .perfektIndikativ(.firstSingular), expected: "habe gehängt", readingIndex: 1)
   }
 
-  // anhängen shipped "attach, append" on the strong reading, so a learner read "ich habe die
-  // Datei angehangen". DWDS has two verbs: 2anhängen (hängte an, angehängt) is "attach" and
-  // 1anhängen (hing an, angehangen) is "be devoted to". The weak sense is the common one.
+  // DWDS has two verbs: 2anhängen (hängte an, angehängt) is "attach" and 1anhängen (hing an,
+  // angehangen) is "be devoted to". The weak sense is the common one.
   @Test func anhängenReadings() {
     expectConjugation(infinitiv: "anhängen", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "anhängte")
     expectConjugation(infinitiv: "anhängen", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "hAt angehängt")
@@ -1106,7 +1094,7 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "anhängen", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "hAt angehAngen", readingIndex: 1)
   }
 
-  // Class 1: the readings share a paradigm and differ only in auxiliary and gloss.
+  // The readings share a paradigm and differ only in auxiliary and gloss.
   // Das Eis ist geschmolzen against ich habe das Eis geschmolzen, here on brechen.
   @Test func transitivityAlternationReadings() {
     expectConjugation(infinitiv: "brechen", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "hAt gebrOchen")
@@ -1120,13 +1108,13 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "fahren", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "fUhr", readingIndex: 1)
   }
 
-  // Class 2: schwimmen takes sein toward a destination and haben for the activity itself.
+  // schwimmen takes sein toward a destination and haben for the activity itself.
   @Test func motionReadings() {
     expectConjugation(infinitiv: "schwimmen", conjugationgroup: .perfektIndikativ(.firstSingular), expected: "BIN geschwOmmen")
     expectConjugation(infinitiv: "schwimmen", conjugationgroup: .perfektIndikativ(.firstSingular), expected: "habe geschwOmmen", readingIndex: 1)
   }
 
-  // Class 5: the readings differ in the `in` attribute itself. über*setzen "translate" is
+  // The readings differ in the `in` attribute itself. über*setzen "translate" is
   // inseparable, so its participle takes no ge-; über+setzen "ferry across" is separable and
   // infixes one, and takes sein. Both spellings must still resolve on the plain infinitive.
   @Test func separabilityHomographReadings() {
@@ -1151,7 +1139,7 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "umfahren", conjugationgroup: .imperativ(.secondPlural), expected: "fahrt um", readingIndex: 1)
     expectConjugation(infinitiv: "umfahren", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "hAt umgefahren", readingIndex: 1)
 
-    // The first verb with three readings, from DWDS and German Wiktionary: separable
+    // From DWDS and German Wiktionary: separable
     // durch+ziehen with haben (thread through) and with sein (pass through), and inseparable
     // durch*ziehen (pervade), whose participle is durchzogen.
     expectConjugation(infinitiv: "durchziehen", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "hAt durchgezOGen")
@@ -1169,7 +1157,7 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "übertreten", conjugationgroup: .imperativ(.secondPlural), expected: "übertretet", readingIndex: 1)
     expectConjugation(infinitiv: "übertreten", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "hAt übertreten", readingIndex: 1)
 
-    // durchziehen's shape again. Separable durch+brechen with sein and haben (DWDS 1durchbrechen:
+    // Separable durch+brechen with sein and haben (DWDS 1durchbrechen:
     // ist/hat durchgebrochen) beside inseparable durch*brechen. DWDS's header for the inseparable
     // entry misprints its participle as durchgebrochen; its own Perfekt examples ("hat die
     // Schallmauer durchbrochen") and German Wiktionary give durchbrochen.
@@ -1180,8 +1168,8 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "durchbrechen", conjugationgroup: .imperativ(.secondPlural), expected: "durchbrecht", readingIndex: 2)
     expectConjugation(infinitiv: "durchbrechen", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "hAt durchbrOchen", readingIndex: 2)
 
-    // The same shape with the inseparable verb first, because "eine Ausbildung durchlaufen" is the
-    // commonest sense (DWDS II: hat durchlaufen). The separable readings carry their own in.
+    // The inseparable verb comes first because "eine Ausbildung durchlaufen" is the commonest
+    // sense (DWDS II: hat durchlaufen). The separable readings carry their own in.
     expectConjugation(infinitiv: "durchlaufen", conjugationgroup: .perfektpartizip, expected: "durchlaufen")
     expectConjugation(infinitiv: "durchlaufen", conjugationgroup: .imperativ(.secondPlural), expected: "durchlauft")
     expectConjugation(infinitiv: "durchlaufen", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "hAt durchlaufen")
@@ -1238,7 +1226,7 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "durchdringen", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "IST durchgedrUngen", readingIndex: 1)
   }
 
-  // Class 4 again, and class 5 at once: weichen's "yield" reading is strong (wich, gewichen)
+  // weichen's "yield" reading is strong (wich, gewichen)
   // while "soak" is a separate weak verb (weichte, geweicht). The weak reading respells `in`
   // to drop the ablaut region, which a weak family may not carry.
   @Test func weichenReadings() {
@@ -1250,7 +1238,6 @@ struct ConjugatorTests {
   }
 
   // A full override (a trailing * in AblautGroups.xml) spells out the base verb's conjugation,
-  // and until 2026-11-10 the derivative's prefix was never put back: bedürfen showed ich darf.
   // Expectations are German Wiktionary's; kaikki's weak table for entgelten is a known
   // English-Wiktionary defect (verbdata/wiktionary_defects.json).
   @Test func overridesKeepTheirPrefix() {
@@ -1287,7 +1274,7 @@ struct ConjugatorTests {
     }
 
     // The Imperativ path detaches the separable run by dropping its length from the front of
-    // the form, which only works now that an override's form begins with that run.
+    // the form, which only works because an override's form begins with that run.
     expectConjugation(infinitiv: "dasein", conjugationgroup: .präsensIndikativ(.firstSingular), expected: "daBIN")
     expectConjugation(infinitiv: "dasein", conjugationgroup: .imperativ(.secondSingular), expected: "seI da")
     expectConjugation(infinitiv: "dasein", conjugationgroup: .imperativ(.secondPlural), expected: "seiD da")
@@ -1311,10 +1298,8 @@ struct ConjugatorTests {
     return Verb(infinitiv: infinitiv, hits: 0, hitsAreProvisional: false, frequency: 0, frequencyIcon: "", readings: [reading])
   }
 
-  // The importer took a verb's auxiliary from kaikki's first-listed one and its gloss from a
-  // separate sense, so aufstehen shipped "get up" with haben. Every expectation here comes
-  // from DWDS or German Wiktionary, never from the engine; verbdata/auxiliary_rulings.tsv
-  // records the source for each.
+  // Every expectation here comes from DWDS or German Wiktionary, never from the engine;
+  // verbdata/auxiliary_rulings.tsv records the source for each.
   @Test func auxiliariesRuledAgainstTheDictionary() {
     expectConjugation(infinitiv: "stattfinden", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "hAt stattgefUnden")
     expectConjugation(infinitiv: "reisen", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "IST gereist")
@@ -1684,7 +1669,7 @@ struct ConjugatorTests {
   // neither family describes them. Each is mixed with a group holding only a participle
   // override; the mixed family's weak endings supply backte and haute.
   // Expectations are DWDS's and Duden's. kaikki lists the weak participle beside the strong one
-  // for all three (gebackt, gehaut, gesalzt), which is how the weak encoding passed as verified.
+  // for all three (gebackt, gehaut, gesalzt).
   // Duden marks gehaut Austrian or regional, and gesalzt is usual only for salting roads.
   @Test func strongParticiplesBehindAWeakPräteritum() {
     expectConjugation(infinitiv: "backen", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "backte")
@@ -1711,33 +1696,29 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "versalzen", conjugationgroup: .perfektpartizip, expected: "versalzEN")
   }
 
-  // krauchen shipped with kriechen's paradigm (kroch, gekrochen), which is all English
-  // Wiktionary gives. Duden and DWDS conjugate it weak; verbdata/wiktionary_defects.json
-  // records the disagreement.
+  // English Wiktionary gives krauchen only kriechen's paradigm (kroch, gekrochen). Duden and
+  // DWDS conjugate it weak; verbdata/wiktionary_defects.json records the disagreement.
   @Test func krauchenIsWeak() {
     expectConjugation(infinitiv: "krauchen", conjugationgroup: .präteritumIndikativ(.thirdSingular), expected: "krauchte")
     expectConjugation(infinitiv: "krauchen", conjugationgroup: .perfektIndikativ(.thirdSingular), expected: "IST gekraucht")
   }
 
-  // Four verbs whose shipped encoding was wrong in a way the classify-and-verify pipeline
-  // reported as verified: when the shipped hypothesis failed, the classifier went on to find
-  // a different *already-shipping* ablaut group that worked, and the at-odds count only
-  // flagged verbs needing a group that does not ship. Every expectation here is Wiktionary's.
+  // The classify-and-verify pipeline reports a wrong encoding as verified: when the shipped
+  // hypothesis failed, the classifier went on to find a different *already-shipping* ablaut
+  // group that worked, and the at-odds count only flagged verbs needing a group that does not
+  // ship. Every expectation here is Wiktionary's.
   @Test func beschreibenScheinenSchwimmenAndBewegen() {
-    // Shipped weak, so the app produced "beschreibt" and "hat beschreibt".
     expectConjugation(infinitiv: "beschreiben", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "beschrIEb")
     expectConjugation(infinitiv: "beschreiben", conjugationgroup: .perfektpartizip, expected: "beschrIEben")
 
-    // Shipped the heißen group, which carries no participle ablaut: "gescheint".
     expectConjugation(infinitiv: "scheinen", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "schIEn")
     expectConjugation(infinitiv: "scheinen", conjugationgroup: .perfektpartizip, expected: "geschIEnen")
 
-    // Ablaut region spanned "imm" with the singen group: "schwA" and "geschwUen".
     expectConjugation(infinitiv: "schwimmen", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "schwAmm")
     expectConjugation(infinitiv: "schwimmen", conjugationgroup: .präteritumKonjunktivII(.firstSingular), expected: "schwÄmme")
     expectConjugation(infinitiv: "schwimmen", conjugationgroup: .perfektpartizip, expected: "geschwOmmen")
 
-    // bewegen is class 4: weak "move" beside strong "induce, prompt".
+    // bewegen: weak "move" beside strong "induce, prompt".
     expectConjugation(infinitiv: "bewegen", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "bewegte")
     expectConjugation(infinitiv: "bewegen", conjugationgroup: .perfektpartizip, expected: "bewegt")
     expectConjugation(infinitiv: "bewegen", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "bewOg", readingIndex: 1)
@@ -1816,8 +1797,6 @@ struct ConjugatorTests {
     expectConjugation(infinitiv: "beißen", conjugationgroup: .perfektpartizip, expected: "gebISSen")
     expectConjugation(infinitiv: "verdrießen", conjugationgroup: .perfektpartizip, expected: "verdrOSSen")
 
-    // The heben group (o in the Präteritum and participle, ö in Konjunktiv II) turns out
-    // to fit eleven of the missing bases, across four different ablaut regions.
     expectConjugation(infinitiv: "schwören", conjugationgroup: .präteritumIndikativ(.firstSingular), expected: "schwOr")
     expectConjugation(infinitiv: "schwören", conjugationgroup: .perfektpartizip, expected: "geschwOren")
     expectConjugation(infinitiv: "weben", conjugationgroup: .perfektpartizip, expected: "gewOben")

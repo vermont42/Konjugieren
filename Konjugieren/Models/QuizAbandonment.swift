@@ -31,7 +31,6 @@ enum QuizAbandonment {
     store(entries, getterSetter: getterSetter)
   }
 
-  /// Sends `abandonQuiz` for each quiz left in progress by the last run, and forgets them.
   static func reportAndClear(getterSetter: GetterSetter, analytics: Analytics) {
     let entries = entries(getterSetter: getterSetter)
     guard !entries.isEmpty else {

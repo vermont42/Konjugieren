@@ -7,12 +7,9 @@ import Testing
 @MainActor
 @Suite("BrowseableFamily")
 struct BrowseableFamilyTests {
-  // The defect this suite exists to pin: verbsByPrefix bucketed verbs into a hand-curated
-  // prefix list and silently dropped anything else, while verbCount kept counting the
-  // dropped verbs. The Separable card said 2,035 and its own detail screen listed 1,245.
-  // Curation cannot close this: German's separable slot is open class, taking adjectives
-  // (tot-, frei-) and nouns (heim-) as well as particles, so the fix was a catch-all
-  // section rather than a longer list, and this test is what proves the catch-all is total.
+  // German's separable slot is open class, taking adjectives (tot-, frei-) and nouns (heim-)
+  // as well as particles, so a curated prefix list cannot be total. The catch-all section
+  // must be, and this test proves it.
   @Test(arguments: [BrowseableFamily.separable, BrowseableFamily.inseparable])
   func prefixSectionsAccountForEveryVerb(family: BrowseableFamily) {
     let listed = family.verbsByPrefix.reduce(0) { $0 + $1.verbs.count }
@@ -37,8 +34,7 @@ struct BrowseableFamilyTests {
     #expect(missing.isEmpty, "\(family.rawValue): \(missing.count) verbs in no section, e.g. \(missing.sorted().prefix(10))")
   }
 
-  // The sections were sorted with <, which compares code points and puts every umlaut after z,
-  // so the Separable page's ab- section listed abändern after abziehen.
+  // A code-point sort puts every umlaut after z, so abändern would follow abziehen.
   @Test(arguments: [BrowseableFamily.separable, BrowseableFamily.inseparable])
   func prefixSectionsAreInGermanOrder(family: BrowseableFamily) {
     for section in family.verbsByPrefix {
@@ -58,22 +54,15 @@ struct BrowseableFamilyTests {
     #expect(abändern < abziehen)
   }
 
-  // pieMeaning builds its catalog key by dropping the prefix's trailing hyphen, and
-  // String(localized:) hands back the key itself when it misses. An entry added without
-  // its catalog key therefore renders a literal "PIEMeaning.durch" in the UI, visible
-  // only to someone who opens that exact section.
-  // The catch-all section's heading is the one user-facing string this feature added, and it
-  // sits below 2,035 rows on the Separable screen. Nobody is going to scroll there to notice
-  // it rendering as its own key, and the simulator's AXTree collapses on a list that long, so
+  // The catch-all section's heading sits far down a long list, where nobody would notice it
+  // rendering as its own key, and the simulator's AXTree collapses on a list that long, so
   // this assertion is the only practical guard.
   @Test func otherPrefixesHeadingIsLocalized() {
     #expect(L.FamilyDetail.otherPrefixesHeading != "FamilyDetail.otherPrefixesHeading")
   }
 
   // The Ablaut screen lists AblautGroupInfo.exemplars, a hand-kept list, not the groups the
-  // engine loads. Eight groups added to AblautGroups.xml never reached it, so from July to
-  // November 2026 the Families tab silently omitted bersten, hängen, messen, saufen, schinden,
-  // schmelzen, sieden, and sollen while their verbs conjugated on them.
+  // engine loads.
   @Test func everyAblautGroupIsListedAndDescribed() {
     let listed = Set(AblautGroupInfo.allGroups.map(\.exemplar))
     let loaded = Set(AblautGroup.ablautGroups.keys)
@@ -93,6 +82,10 @@ struct BrowseableFamilyTests {
     }
   }
 
+  // pieMeaning builds its catalog key by dropping the prefix's trailing hyphen, and
+  // String(localized:) hands back the key itself when it misses. An entry added without
+  // its catalog key therefore renders a literal "PIEMeaning.durch" in the UI, visible
+  // only to someone who opens that exact section.
   @Test func everyPrefixMeaningResolvesItsPIEKey() {
     for meaning in PrefixMeaning.separablePrefixes + PrefixMeaning.inseparablePrefixes {
       #expect(

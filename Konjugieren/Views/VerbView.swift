@@ -301,8 +301,8 @@ struct VerbView: View {
   // not, so a long gloss wraps instead of truncating. ViewThatFits chooses by measuring the
   // single-line variant, which is why that one pins .lineLimit(1).
   //
-  // Nothing accessibility-related belongs on the container. Both a label on the Picker this
-  // replaced and an .accessibilityElement(children: .contain) plus .accessibilityLabel here
+  // Nothing accessibility-related belongs on the container. Both a label on a Picker
+  // and an .accessibilityElement(children: .contain) plus .accessibilityLabel here
   // collapsed the whole control into one element named "Meaning", leaving VoiceOver no way to
   // tell the readings apart, the exact failure the control exists to avoid. The buttons name
   // themselves by their glosses and carry .isSelected, which is what a user needs.

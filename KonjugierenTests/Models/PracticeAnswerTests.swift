@@ -4,8 +4,8 @@ import Foundation
 @testable import Konjugieren
 import Testing
 
-/// What each kind of answer does to the practice record (Josh's D2, D3, and D5, 2026-11-27), all
-/// on injected dates far from the run's own, so that no expectation depends on the wall clock.
+/// What each kind of answer does to the practice record (Josh, 2026-11-27), all on injected dates
+/// far from the run's own, so that no expectation depends on the wall clock.
 @MainActor
 @Suite("What an answer does to the record")
 struct PracticeAnswerTests {
@@ -205,7 +205,6 @@ extension QuizTests {
       return quiz
     }
 
-    /// Answers every remaining question right at the first attempt, the re-asks included.
     private func finishRight(_ quiz: Quiz) throws {
       while quiz.isInProgress {
         quiz.submitAnswer(try #require(quiz.currentQuestion).correctAnswer)

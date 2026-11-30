@@ -105,8 +105,6 @@ struct QuizHubView: View {
     settings.customQuiz
   }
 
-  // An iPad's start screen has room for a bigger composition, and at the iPhone's size it left
-  // most of the screen empty.
   private var isLarge: Bool {
     sizeClass == .regular
   }

@@ -26,7 +26,6 @@ final class VerbSearchModel {
     }
   }
 
-  /// The text trimmed, which is what is searched.
   private(set) var query = ""
   private(set) var results = VerbSearchResults.empty
 
@@ -57,7 +56,6 @@ final class VerbSearchModel {
     isSearching && results.isEmpty
   }
 
-  /// The rows as shown, with the folded row's verbs after it when it is open.
   var entries: [VerbSearchResults.Entry] {
     results.entries(separableVerbsAreShown: separableVerbsAreShown)
   }
@@ -123,7 +121,6 @@ final class VerbSearchModel {
     tracker.fieldClosed()
   }
 
-  /// The app left the foreground, which ends a search in progress.
   func appLeftForeground() {
     if let ended = tracker.finish() {
       signalEnded(ended)

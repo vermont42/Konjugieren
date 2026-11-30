@@ -81,7 +81,6 @@ struct QuizHubTests {
 struct QuizHubModelTests {
   private let calendar = Calendar.current
 
-  /// Noon on 2026-11-20 and the days around it, by the calendar the store and the challenge read.
   private func day(_ offset: Int) -> Date {
     let noon = calendar.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: 12)) ?? .distantPast
     return calendar.date(byAdding: .day, value: offset, to: noon) ?? noon
@@ -201,7 +200,6 @@ extension QuizTests {
       return quiz
     }
 
-    /// Answers the first question wrongly and the rest rightly, re-ask included.
     private func finishMissingFirst(_ quiz: Quiz) throws {
       try QuizDriver.answer(quiz, rightly: false)
       try QuizDriver.finish(quiz)

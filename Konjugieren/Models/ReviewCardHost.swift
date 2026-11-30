@@ -34,7 +34,6 @@ final class ReviewCardHost {
     self.now = now
   }
 
-  /// The card to draw, if any.
   var shownCard: Card? {
     settings.reviewCardSuppression == .off ? card : nil
   }
@@ -104,8 +103,6 @@ final class ReviewCardHost {
     }
   }
 
-  /// Offers the strong or mixed verb whose key conjugation is longest overdue in the practice
-  /// record, if any.
   private func choose() {
     wasChosen = true
     guard settings.reviewCardSuppression == .off else {

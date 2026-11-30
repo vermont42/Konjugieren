@@ -342,8 +342,8 @@ private final class Classifier {
         // shortest replacement that lands: for anschreien it reads I from schrien, because
         // schr + I + en spells it, and IE from schrie, where no ending follows. That split
         // pattern verifies and matches nothing, so eight schreien derivatives proposed a new
-        // group: while IE everywhere, the group schreien itself ships, verifies just as well
-        // now that Conjugator absorbs the ending-initial e (schrIE + en is schrIEn).
+        // group: while IE everywhere, the group schreien itself ships, verifies just as well,
+        // because Conjugator absorbs the ending-initial e (schrIE + en is schrIEn).
         //
         // So before giving up, try the shipping groups themselves against the full table. This
         // runs only where the classifier would otherwise fabricate a group, which is a few dozen
@@ -867,8 +867,7 @@ private final class Classifier {
       return (nil, false)
     }
     if value.contains("or") {
-      // kaikki's ordering names the primary reading first; the interim policy in
-      // plans/dual_auxiliary.md governs which one ships.
+      // kaikki's ordering names the primary reading first.
       return (value.hasPrefix("sein") ? "s" : "h", true)
     }
     return (value == "sein" ? "s" : "h", false)

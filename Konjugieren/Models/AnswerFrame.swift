@@ -131,8 +131,6 @@ struct AnswerFrame: Equatable {
     return tokens
   }
 
-  /// The frame for one quiz question.
-  ///
   /// Only the wir and Sie imperatives put a pronoun inside the answer, after the verb, and a
   /// separable prefix goes after the pronoun (stoßen Sie um), so those alone take two blanks.
   /// Every other answer is one blank. In particular, a separable verb's Präsens stays one blank,

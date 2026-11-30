@@ -136,7 +136,7 @@ enum DailyChallenge {
   }
 
   /// Built once and set to the time zone of each call, so that a learner who travels gets the
-  /// day where they are, as a formatter built on each call did.
+  /// day where they are.
   private static func dayFormatter(in timeZone: TimeZone) -> DateFormatter {
     if localDayFormatter.timeZone != timeZone {
       localDayFormatter.timeZone = timeZone

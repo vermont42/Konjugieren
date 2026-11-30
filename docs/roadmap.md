@@ -514,7 +514,7 @@ Small things the pipeline surfaced that no plan currently owns. None blocks the 
   a group: the `schaffen` group shipped with erschaffen, and what the verb lacked was a strong
   reading, now added. This entry went stale in two places at once, and a session believed it.
   **Corrected 2026-11-13:** none is left. *vergleichen* now takes `gleichen`'s group (`streichen`,
-  with the region `eich`), found again by Phase 1 of `plans/pedagogy_implementation.md`, which also
+  with the region `eich`), found again later, which also
   found *scheiden* encoded `sch^eid^en` (schie, geschien). The classifier never flagged *scheiden*
   because it skips verbs with more than one reading.
 - **Two verbs are editorially ambiguous** — *helfen* (Wiktionary's *hülfe* against the shipped
@@ -588,9 +588,9 @@ Small things the pipeline surfaced that no plan currently owns. None blocks the 
   infinitives (headline, nav title, browse rows, quiz prompt, results, family cards) and search
   normalizes both sides. Widget snapshots and the Tutor still emit conjugations only; neither
   displays a bare infinitive today, but a future surface that does needs the same treatment.
-- **weben's page shows only wob and gewoben** (Phase 2 of `plans/pedagogy_fixes.md`, 2026-11-28).
+- **weben's page shows only wob and gewoben** (2026-11-28).
   Duden gives webte and gewebt unlabeled for the literal sense and marks the strong conjugations
-  Swiss or elevated. The quiz accepts both since Phase 2, through `StandardVariants`, but the page
+  Swiss or elevated. The quiz accepts both, through `StandardVariants`, but the page
   is the strong paradigm alone. It is one case of the dual paradigms above, and changing it means
   changing weben's encoding and re-running the classify-and-verify regression
   ([`plans/pedagogy_phase2_doublet_audit.md`](../plans/pedagogy_phase2_doublet_audit.md)).
@@ -601,15 +601,14 @@ Not the corpus, but these are owned by no plan since
 [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md) finished, and its Closing put them here.
 None is a defect a learner meets today.
 
-- **One submit path for a quiz** ([S1](../plans/pedagogy_fixes.md#s1), Phase 12's note). `Quiz`
+- **One submit path for a quiz.** `Quiz`
   still has four: `submitAnswer`, `submitRecognition`, `submitChoice`, and
   `submitSpeedRoundAnswer`. The next step is a `QuizItem.grade(_:)` over a typed or recognition
   answer, returning right with its preferred spelling, a second attempt with its line, or wrong
   with its correction, with `submitAnswer` and `submitRecognition` kept as entry points so that the
-  tests stand, and then the Speed Round's path folded in by a scope flag for holding. Phase 14's
-  `QuizDriver` has since moved the tests that typed into a choice, which was the step's
+  tests stand, and then the Speed Round's path folded in by a scope flag for holding. `QuizDriver` has since moved the tests that typed into a choice, which was the step's
   precondition.
-- **A closed `enum Signal`** ([P8](../plans/pedagogy_fixes.md#p8)'s second step). Cases with typed
+- **A closed `enum Signal`.** Cases with typed
   payloads that encode themselves in one file, so that a collection's parameter cannot be built
   from an ablaut group and a record session cannot express a count. `AnalyticsAllowList` already
   catches both in any test that sends them, so what the enum would add is a compile error in place
@@ -617,7 +616,7 @@ None is a defect a learner meets today.
   `AnalyticsReal` does not consult the allow-list, and making it drop a signal outside the list
   would fail closed in a release build too.
 - **`WidgetSnapshot`'s day offset** is a fourth copy of the day arithmetic that
-  `PracticeRecord.daysBetween` now serves for the streak and the verb of the day (Phase 13). It is
+  `PracticeRecord.daysBetween` now serves for the streak and the verb of the day. It is
   in the widget's code and was left alone.
 
 **Found by Conjuguer's pedagogy fix plan, and checked here at `70119d4`.** Its Closing (2026-11-29,

@@ -163,8 +163,7 @@ ask about, the question count, and the `source` its analytics signals carry, alo
 (what a quiz in a sheet shows) and `collection` (which `startQuiz` names by its key, and which
 chooses the readings a question may ask).
 
-**The kind decides; the source only reports** (Phase 11 of
-[`verb_browse_fixes.md`](../plans/verb_browse_fixes.md), 2026-11-26). `QuizScope.Kind` has one case
+**The kind decides; the source only reports** (2026-11-26). `QuizScope.Kind` has one case
 per mode, and a mode's own state rides in its case (`.custom(CustomQuiz)`, `.recordSession(_:)`,
 `.ablautPractice(_:)`, `.challenge(_:)`), so a scope cannot be two modes at once. `isRanked`,
 `mixesDueItems`, and `mixesChoiceQuestions` ask only whether the kind is `.allVerbs`, so a new mode
@@ -436,8 +435,7 @@ decides, on the answer with a leading pronoun of the asked person dropped, as gr
   which are the ones ablaut changed (sAng, gesUngen, kÄme, wEIẞ). A wrong one is the lesson, not a
   typo, so sung, gesangen, kame, geschreiben (a swap of I and E), and weis go to the correction,
   while sanf for sAng is a slip. A missing umlaut is forgiven only where the conjugator did not
-  make it. An insertion touches the capitals only when it falls between two of them. This is
-  Phase 1 of `plans/pedagogy_fixes.md` (2026-11-28).
+  make it. An insertion touches the capitals only when it falls between two of them.
 - **Four letters or more** in the conjugation as written, never in a digraph spelling, so geb for
   gib and neh for näh (naeh) are wrong vowels, not slips.
 - **Not another cell.** If `Verb.conjugations(matching:spelling: .graded)` finds the answer
@@ -494,7 +492,7 @@ The checks run in this order and stop at the first that fits, since one answer c
    its ending (gehauEN), so gehaut and gebackt get `participleEndsInEn` ("With hauen, the
    participle ends in -en."). A mixed cell with no capitals gets no line. **A weak conjugation
    that is itself a cell of the asked reading is left to `otherCell`**, which names it for certain
-   (Phase 2 of `plans/pedagogy_fixes.md`, 2026-11-28): könnte, müsste, and dürfte for the
+   (2026-11-28): könnte, müsste, and dürfte for the
    Präteritum are the Konjunktiv II, solle for ich soll is the Konjunktiv I, and fahrt for er
    fährt is ihr's.
 7. **A rule of the endings** (`endingRule`): the asked cell built by
@@ -682,8 +680,8 @@ the level; it reads the record and writes nothing.
   the record but not counted there. A verb counts once every stem the level asks, in every strong
   reading, is mastered, so kommen's mastered Präsens masters it at Beginner but not at Elementary.
 - **A verb row opens its page** (Josh's D7, 2026-11-27), at the row's reading, with `source`
-  `mastery`, which is not search and so moves nothing the learner has practiced (Phase 20 had
-  removed the link, when every open demoted). The infinitive and the gloss are separate VoiceOver
+  `mastery`, which is not search and so moves nothing the learner has practiced (the link had been
+  removed when every open demoted). The infinitive and the gloss are separate VoiceOver
   buttons, as in the verb list. Conjugations are computed when
   drawn (`Mastery.KeyConjugation.conjugation(region:)`), so the hub's row, which needs only counts,
   does not conjugate.
@@ -894,7 +892,7 @@ default round, Ten More's included, from Elementary up (Josh, 2026-11-13 and 202
   It takes one of the round's ten places, anywhere but first, so that a round opens on the
   keyboard, and the draw of the other nine shrinks by one. The round's mix counts the choice's verb
   and reading, so a choice of a weak verb leaves five strong questions to the nine (Josh's D10,
-  2026-11-27). Since Phase 19 the guarantee had been four strong of the nine drawn. Beginner has no items and asks none. A
+  2026-11-27). The guarantee had been four strong of the nine drawn. Beginner has no items and asks none. A
   ranked first round still scores out of 100.
 - **The answer** (`Quiz.submitChoice`): 10 points if right, none if wrong, with no second attempt
   and no re-ask, since a choice of two would then be known. Right or wrong, the card holds, with the
@@ -943,8 +941,7 @@ It is Paul Nation's fluency strand, speed for material already accurate, and the
 - **The clock.** Time on the injected clock, not a count of ticks (see The Quiz Clock). The round
   ends once sixty seconds have passed since it started, `speedRoundSecondsLeft` at 0: the question
   on screen, unanswered, and the rest of the batch are dropped, so the results list what was
-  answered. **Leaving the app does not pause it** (Josh, 2026-11-27, D13 of
-  [`pedagogy_fixes.md`](../plans/pedagogy_fixes.md)): the minute is a minute, so looking an answer
+  answered. **Leaving the app does not pause it** (Josh, 2026-11-27): the minute is a minute, so looking an answer
   up elsewhere costs time. Only the display's timer stops, and a round whose minute ran out while
   the app was away ends when it returns (`resumeTimer()`).
 - **Nothing recorded.** The round leaves the practice record and `QuizErrorHistory` untouched: a miss
@@ -983,8 +980,7 @@ Practice, with a flame once there is a streak.
   (`2026-11-15`, the learner's calendar) under `dailyStreak` in the App Group, through
   `PracticeStore.dailyStreak`, `recordDailySession(begunAt:at:)`, and `streakStatus(at:)`. A session
   counts when its results appear (`Quiz.finishQuiz`), for the day it was **begun**, so that one begun
-  at 23:58 and finished at 00:02 keeps the first day's streak (Phase 8 of
-  [`pedagogy_fixes.md`](../plans/pedagogy_fixes.md), 2026-11-29); a quit one does not. The days are
+  at 23:58 and finished at 00:02 keeps the first day's streak (2026-11-29); a quit one does not. The days are
   counted in `PracticeStore.calendar`, `Calendar.autoupdatingCurrent` in the app, which the record's
   due dates and the reminders share, so that a change of time zone reaches all three at once. `status(at:)` is `.none`,
   `.active(length:isDoneToday:)`, or `.repairable(length:sessionsToday:)`. Days join a run when
@@ -1410,8 +1406,7 @@ nothing. An unchanged rebuild does not run the tool. `ConjugationMapTests` compa
 map with a fresh in-process build, which catches a Conjugator dependency the tool does not
 compile. The tool writes the map atomically, so a write cut short cannot leave a truncated file
 whose fresh timestamp would keep the phase from running again; that needs the phase unsandboxed,
-which the app target is for SwiftLint (2026-11-26, Phase 10 of
-[`verb_browse_fixes.md`](../plans/verb_browse_fixes.md)). It also stops at an unknown or repeated
+which the app target is for SwiftLint (2026-11-26). It also stops at an unknown or repeated
 flag, and `ConjugationMap(compressed:)` throws on text that is not UTF-8 rather than reading it as
 an empty map.
 
@@ -1476,7 +1471,7 @@ index and length buckets, and is built once, off the main actor, when the verb l
 and `foldedConjugation` (after every literal match). A literal conjugation and its stranded parts
 outrank `exactFoldedInfinitive`, because folding is a guess and a literal spelling is not: fuhren
 finds fahren (wir fuhren), then fahren's separable verbs, then führen. Josh chose this on
-2026-11-25, in Phase 1 of [`verb_browse_fixes.md`](../plans/verb_browse_fixes.md). So war finds
+2026-11-25. So war finds
 sein ahead of warten, zahlen is still followed directly by zählen, and zahl, zahlen's Imperativ,
 keeps zählen below zahlen's literal matches. A finite part comes only from a literal spelling, or zahl would gather zählen's separable
 verbs.
@@ -1485,8 +1480,7 @@ verbs.
 the verb, as `Verb.SearchKeys`, rather than memoized by infinitive, so a verb built in a test is
 searched by its own gloss. The fold is one pass over the characters, because every verb is folded
 as the corpus loads: seven passes of `replacingOccurrences` took 0.11 seconds there in a debug
-build, and one takes 0.03 (2026-11-26, Phase 8 of
-[`verb_browse_fixes.md`](../plans/verb_browse_fixes.md)).
+build, and one takes 0.03 (2026-11-26).
 
 **Stranded parts.** A finite part (hielt, of aufhalten) matches only when the query is not itself
 an infinitive, literally spelled: fuhren, which is führen only once folded, keeps them. Josh chose
@@ -2005,7 +1999,7 @@ conjugations need the Conjugator, which is on the main actor, so the loop yields
 Mac) can open the app in several windows. Each window is its own `MainTabView` with its own view
 state, but everything on `Current` is one for the whole app.
 
-**Per window: the arrow keys** (2026-11-27, the browse review's S5). `VerbSearchArrowKeys` keeps
+**Per window: the arrow keys** (2026-11-27). `VerbSearchArrowKeys` keeps
 one installation per window, each with its own key commands on that window's root view controller
 and its own closure. A key finds its installation through the window of the view controller that
 received it, and the `verbSearchArrowKeys(isActive:move:)` modifier learns its window from a small
@@ -2021,9 +2015,9 @@ link or a command sets (`verb`, `family`, `collection`, `info`, `searchRequest`,
 code, not run: a tab switch in one window switches the other, a link or Command-F can act in a
 window other than the one in front, and a quiz under way shows in both. Conjuguer's port found the
 same and ran it: one verb link presented the page in both windows and counted two opens. The fix is
-a router per window, which Conjuguer built (its `plans/verb_browse_fixes.md`, Phase 3) and which is
-a phase's work, not a closing's. The other way out is Conjugar's: turn multiple scenes off, which
-also gives up a second window on a Mac. That choice is Josh's.
+a router per window, which Conjuguer built and which is a phase's work, not a closing's. The
+other way out is Conjugar's: turn multiple scenes off, which also gives up a second window on a
+Mac. That choice is Josh's.
 
 **Opening a second window on the simulator.** AXe's Command-N does nothing, and the default Full
 Screen Apps mode shows one window at a time. Set the iPad to Windowed Apps (Settings, Multitasking
@@ -2056,8 +2050,7 @@ An ablaut group's key is `ablaut-` and its exemplar, and eighteen groups hold th
 no signal sends a one-verb group's key (below).
 Counts and durations go out in bands (`AnalyticsBand`), never as exact numbers.
 
-**`AnalyticsAllowList` holds Decision 5 by construction rather than by vigilance** (Phase 9 of
-[`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md), 2026-11-29). It lists, for each signal, the
+**`AnalyticsAllowList` holds that promise by construction rather than by vigilance** (2026-11-29). It lists, for each signal, the
 keys it may carry and the values each may take: an enumerated set, or for `questionCount` and
 `questionNumber` a non-negative integer. `AnalyticsSpy.signal` checks every signal against it and
 reports each violation as an issue in the running test, through `AnalyticsViolationRecorder` in the

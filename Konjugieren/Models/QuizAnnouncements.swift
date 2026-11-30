@@ -2,9 +2,6 @@
 
 import UIKit
 
-/// What VoiceOver says as a quiz moves: each question, a right answer, a second attempt, a choice's
-/// reason, a Speed Round's miss and warning, and the results. Each says nothing while VoiceOver is
-/// off.
 extension Quiz {
   /// A step's later questions are not announced, since the verb is already on screen, and VoiceOver
   /// moves to the next blank, whose label names what it asks. A recognition question speaks its

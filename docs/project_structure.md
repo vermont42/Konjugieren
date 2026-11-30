@@ -143,7 +143,7 @@ Konjugieren/
 │   └── World.swift             # @Observable DI container with environment selection; handleURL parses the deeplink grammar (docs/feature_architecture.md § Deeplink System); SearchRequest
 ├── Utils/
 │   ├── Analytics.swift         # Analytics protocol, event names, parameter keys, value vocabularies (AnalyticsSource, SearchMatchKind, …), and bands
-│   ├── AnalyticsAllowList.swift # Every key and value each signal may carry; AnalyticsSpy checks each signal against it (Decision 5)
+│   ├── AnalyticsAllowList.swift # Every key and value each signal may carry; AnalyticsSpy checks each signal against it
 │   ├── AnalyticsReal.swift     # TelemetryDeck implementation of Analytics
 │   ├── AnalyticsSpy.swift      # Test spy that captures analytics signals and reports any outside AnalyticsAllowList as a test issue
 │   ├── FatalError.swift        # Protocol for testable fatal error handling

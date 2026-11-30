@@ -53,7 +53,6 @@ extension AnalyticsBand {
 }
 
 extension DailyStreak.Status {
-  /// What the hub's row says about the streak.
   var hubDetail: String {
     switch self {
     case .none:
@@ -65,7 +64,6 @@ extension DailyStreak.Status {
     }
   }
 
-  /// What the results say about the streak after a daily session.
   var resultsLine: String {
     switch self {
     case .none:

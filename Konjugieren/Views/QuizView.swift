@@ -508,7 +508,6 @@ struct QuizView: View {
     // Wraps, since Ten More and re-asks can take the row past thirty dots, wider than an iPhone.
     FlowLayout(spacing: 4, centersRows: true) {
       ForEach(Array(quiz.questions.enumerated()), id: \.element.id) { index, item in
-        // A re-ask's dot is a diamond, so the row shows which questions return.
         Image(systemName: item.isReask ? "diamond.fill" : "circle.fill")
           .font(.system(size: 8))
           .frame(width: 8, height: 8)

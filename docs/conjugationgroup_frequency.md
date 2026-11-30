@@ -3,8 +3,7 @@
 The verb page orders its tables by these counts: the simple conjugationgroups first, then the
 compound ones, each block from most to least frequent. Measured on 2026-11-12, as Josh's verdict in
 [`browse_and_verb_ideas.md`](browse_and_verb_ideas.md) asked, and measured again on 2026-11-26
-after the Konjunktiv I rule was fixed (Phase 10 of
-[`verb_browse_fixes.md`](../plans/verb_browse_fixes.md)). The page's order did not change.
+after the Konjunktiv I rule was fixed. The page's order did not change.
 `ConjugationTable` in `Konjugieren/Models/ConjugationTable.swift` holds the resulting order.
 
 To reproduce:

@@ -26,8 +26,8 @@ These need a real device but not the release, so they can be done whenever Josh 
 development build at hand. Record each result where it says, then delete its item.
 
 1. **Whether the Camera app offers to open a practice set's QR code.** The simulator has no camera,
-   so Phase 10 of [`plans/pedagogy_implementation.md`](../plans/pedagogy_implementation.md) left
-   this open, and the [`pedagogy_fixes.md`](../plans/pedagogy_fixes.md) review (G3) found it
+   so the pedagogy plan left
+   this open, and a later review found it
    recorded nowhere else. Install a development build on the iPhone. On any screen that can show
    the app (the iPhone simulator on the Mac will do), open the Quiz tab, choose Custom, choose some
    conjugationgroups or verbs, and pick Show QR Code from the Share menu. Point the iPhone's Camera
@@ -35,7 +35,7 @@ development build at hand. Record each result where it says, then delete its ite
    tap on it opening the practice set's sheet. Try the Code Scanner in Control Center too. If the
    Camera offers nothing for a `konjugieren://` code, that is worth knowing before a teacher
    projects one: the QR view's caption would then need to say to scan from Konjugieren or the Code
-   Scanner. Record the result under "Waiting on Josh's phone" in the pedagogy plan's Phase 10.
+   Scanner. Record the result under "Waiting on Josh's phone" in the pedagogy plan.
 
 ## Before Submitting
 
@@ -54,11 +54,10 @@ development build at hand. Record each result where it says, then delete its ite
    **First reword the four pattern achievements' descriptions** (Foundation Stones, Masonry,
    Vault, Keystone) in `GameCenterResources.gamekit` and in `game_center_setup.md`'s table. Each
    ends "A pattern is mastered once its next review is a week or more away" / "Beherrscht ist,
-   was frühestens in einer Woche wieder ansteht", which is not what the code asks
-   (G4 of [`plans/pedagogy_fixes.md`](../plans/pedagogy_fixes.md)): mastery is the third box of
-   the ladder or later, however overdue. A draft that matches the Mastery page: "A pattern is mastered
+   was frühestens in einer Woche wieder ansteht", which is not what the code asks:
+   mastery is the third box of the ladder or later, however overdue. A draft that matches the Mastery page: "A pattern is mastered
    after two right answers some days apart." / "Beherrscht ist ein Muster, wenn du es zweimal
-   im Abstand einiger Tage richtig beantwortet hast." Phase 4 left the wording to Josh.
+   im Abstand einiger Tage richtig beantwortet hast." The wording is left to Josh.
 4. **Write the release notes** in English and German in
    [`release_notes.txt`](release_notes.txt), as for 1.3 and 1.4.
 5. **Redo the App Store description**, [`description.md`](description.md), in English and German
@@ -82,7 +81,7 @@ development build at hand. Record each result where it says, then delete its ite
    the old Quiz tab, so it changes too, and the hub may deserve a clip of its own. The fifth clip
    needs a real iPhone and iPad. Run `scripts/verify_store_media.sh` on the video folder before
    uploading.
-8. **The store category** (Decision 10 of the pedagogy report): change the primary category from
+8. **The store category**: change the primary category from
    Education to Reference, in App Information, while the new version is being prepared. It cannot
    be done sooner: Apple's table of
    [required, localizable, and editable properties](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties)

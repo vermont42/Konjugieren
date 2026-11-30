@@ -72,7 +72,6 @@ nonisolated struct AnswerDifference: Equatable {
     return AnswerDifference(given: given, givenMarks: givenMarks, expected: expected, expectedMarks: expectedMarks)
   }
 
-  /// What the cheapest alignment of `between(given:expected:)` costs.
   static func distance(given: String, expected: String) -> Int {
     let lhs = Array(given).map(folded)
     let rhs = Array(expected).map(folded)

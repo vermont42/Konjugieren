@@ -19,8 +19,8 @@ struct DefectiveCellsTests {
     question.verb.reading(at: question.readingIndex) ?? question.verb.primaryReading
   }
 
-  /// D1 itself, written apart from `Reading.has` so that a draw that ignored the mark, or a mark
-  /// that ignored its rule, could not pass by agreeing with itself.
+  /// The defect rule itself, written apart from `Reading.has` so that a draw that ignored the mark,
+  /// or a mark that ignored its rule, could not pass by agreeing with itself.
   private func has(_ question: QuizDrawnQuestion) -> Bool {
     let cell = question.conjugationgroup
     if Self.modals.contains(question.verb.infinitiv) {
@@ -98,8 +98,8 @@ struct DefectiveCellsTests {
     #expect(verbs["machen"]?.primaryReading.defect == nil)
   }
 
-  /// Josh's ruling of 2026-11-28 on `plans/pedagogy_phase5_impersonal_audit.md`: tier A, and the
-  /// half of tier B leaning to mark. A reading index follows a colon; none means the first.
+  /// The readings Josh ruled impersonal on 2026-11-28. A reading index follows a colon; none
+  /// means the first.
   nonisolated private static let ruledImpersonal = [
     "gelingen", "erfolgen", "passieren:0", "stattfinden", "geschehen", "lohnen", "klappen", "vorliegen", "basieren",
     "beinhalten", "entfallen", "beruhen", "erwachsen", "ereignen", "ergehen", "regnen", "besagen", "einfließen",
@@ -112,8 +112,8 @@ struct DefectiveCellsTests {
     "durchklingen", "rinnen", "ausrinnen", "durchrinnen"
   ]
 
-  /// The personal readings of verbs split by the ruling, tier B's half leaning to leave, and verbs
-  /// a source flags that are personal after all.
+  /// The personal readings of verbs split by the ruling, the verbs ruled personal, and verbs a
+  /// source flags that are personal after all.
   nonisolated private static let ruledPersonal = [
     "passieren:1", "unterlaufen:0", "ablaufen:1", "verlaufen:1", "frieren:0", "verstreichen:1", "ausschlagen:0",
     "verfallen", "gefrieren", "entbrennen", "fortbestehen", "nachwachsen", "abhandenkommen", "verlöschen",
@@ -143,7 +143,7 @@ struct DefectiveCellsTests {
     #expect(!cells.contains { $0.infinitiv == "regnen" && $0.conjugationgroup.personNumber == .secondPlural })
   }
 
-  /// D1 changes what the quiz asks, not what the tables show.
+  /// The mark changes what the quiz asks, not what the tables show.
   @Test(arguments: modals)
   func theVerbPageKeepsEveryCell(infinitiv: String) {
     for cell in ConjugationTable.imperativ.cells {
@@ -353,7 +353,6 @@ extension QuizTests {
       #expect(quiz.questions.isEmpty)
     }
 
-    /// Each choice, and whether it asks anything.
     private static let choices: [(tables: Set<ConjugationTable>, verbSet: QuizVerbSet?, asks: Bool)] = [
       ([.imperativ], .collection(.modals), false),
       ([.imperativ, .präsensIndikativ], .collection(.modals), true),

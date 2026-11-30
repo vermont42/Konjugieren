@@ -17,7 +17,6 @@ extension String {
       .replacingOccurrences(of: "ẞ", with: "SS")
   }
 
-  /// Rewrites a conjugation into the variety the user selected in Settings.
   var inUserRegion: String {
     inRegion(Current.settings.region)
   }

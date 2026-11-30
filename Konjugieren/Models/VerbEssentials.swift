@@ -58,12 +58,10 @@ extension QuizDraw {
       .compactMap { step(for: $0, using: &generator) }
   }
 
-  /// The verbs whose key conjugations a session has asked, from its asked items' keys.
   static func askedInfinitives(_ excluded: Set<String>) -> Set<String> {
     Set(excluded.compactMap { PracticeItem(key: $0)?.infinitiv })
   }
 
-  /// The members shuffled, with those the session has asked after the rest.
   static func freshFirst(
     _ members: [AblautPracticeGroup.Member],
     asked: Set<String>,
@@ -74,23 +72,18 @@ extension QuizDraw {
     return fresh + repeated
   }
 
-  /// A member's step, through one of its readings at random.
   static func step(for member: AblautPracticeGroup.Member, using generator: inout some RandomNumberGenerator) -> [QuizDrawnQuestion]? {
     member.readingIndices.randomElement(using: &generator).map { verbEssentialsStep(verb: member.verb, readingIndex: $0) }
   }
 }
 
 extension Quiz {
-  /// One of the three rows Verb Essentials shows for a verb.
   struct EssentialsRow: Identifiable {
     enum Content {
-      /// Asked earlier in the step, and answered.
       case answered(QuizItem)
-      /// The question the answer field asks.
       case current
       /// A re-ask asks only the missed key conjugations, and shows the others as hints.
       case given(String)
-      /// Asked later in the step.
       case pending
     }
 

@@ -16,7 +16,6 @@ enum Achievement: String, CaseIterable {
   case twentyFiveStrong
   case fiftyStrong
 
-  /// How far the record has come toward an achievement.
   struct Progress: Equatable {
     let mastered: Int
     let required: Int
@@ -88,7 +87,6 @@ enum Achievement: String, CaseIterable {
     }
   }
 
-  /// Every achievement's progress in `record`.
   static func progress(in record: PracticeRecord) -> [Achievement: Progress] {
     let masteredCore = Set(Mastery.coreVerbs.filter { Mastery.isFullyMastered($0, in: record) }.map(\.infinitiv))
     let pillarInfinitives = Set(pillarVerbs.map(\.infinitiv))

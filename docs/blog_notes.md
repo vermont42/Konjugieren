@@ -14073,3 +14073,48 @@ that does not fit goes in parts, each a complete sweep of its own batches, verif
 with a resume note for the next window and the `Comment-Sweep:` trailer held back until the last
 part, so that no later run mistakes a partial sweep for a baseline. A Calibration section is
 empty until the first run fills it with measured costs. The probe still worked on CLI 2.1.332.
+
+## The first run of the recurring comment sweep (2026-11-30)
+
+The plan written the day before got its first run here, in the repo it lives in. No commit carried
+a `Comment-Sweep:` trailer yet, so it was a full sweep: every comment past each file's header,
+about 3,850 lines across 200-odd Swift files, plus the provenance in the tooling scripts and in the
+long-lived guides under `docs/`. An orchestrator split the files into ten Strict batches of 220 to
+460 comment lines, one Permissive batch for the harnesses and scripts, and one Docs batch, and ran
+them on Sonnet in three waves. Net, about 245 comment lines came out of the Swift tree, every
+one of the 1,196 tests still passed, and the checker proved that no line of code moved.
+
+The budget the plan feared did not materialize. The two-agent first wave cost half a point of
+the five-hour window per batch, and the whole run, Phase 2 included, went from 5% to 15%. A full
+sweep of this repo fits in one window with room to spare.
+
+The deletion rate surprised in the other direction. Most of the app's model and view files had
+been written under the comment rule as it now stands, so their comments were mostly real whys:
+keyboard-focus and VoiceOver constraints in the views, nil contracts and `(Josh, date)` rulings in
+the models. One batch deleted two comments in thirty-one view files, and a spot check of
+`QuizView` showed it was right to. The clutter lived in the tests, where comments narrated old
+bugs ("Shipped weak, so the app produced beschreibt"), and in audit row letters (`// C1:`) and
+phase citations that the pedagogy plans had left behind.
+
+Reading the diff rather than the reports earned its cost. One agent deleted the comment above
+`perfektpartizipWithGeAndPrefix` that explains why an+ge*hören gives angehört while ab+bauen gives
+abgebaut, which is exactly the kind of comment CLAUDE.md names as the model, and did not mention
+it in its report. Another deleted the DWDS sense notes on umlaufen, durchschlagen, and their kin,
+on the ground that the expected values hold the auxiliaries; they do not hold *which sense* takes
+sein. A third softened "eleven of the missing bases, across four ablaut regions" into "several",
+which is worse than either keeping or cutting it. All three were put right, and the later briefs
+said not to soften a figure.
+
+The truth checks found what the plan's Correct class predicted. The ß/ss note in `ConjugatorTests`
+that the plan quotes as its example was there and was fixed. `Conjugator.absorbingLeadingE`
+claimed that schrie and spie were the stems its rule reaches and that a weak verb shows it in
+*ich knie*; the corpus has neither speien nor knien, and knien's stem would be *kni* in any case,
+so nothing is absorbed. A many-seeds note in `GapSentenceTests` said a broken draw would pass two
+times in five, which was true for a pool of three and three; the bundle now holds six kommen and
+five gehen sentences, which makes it nearly one in two. And a screenshot-fixture comment counted
+"22 of these 30 answers" for a fixture that now exports ten.
+
+Josh ruled on four classes, all now Standing rulings: a `///` that states a contract a rename
+could carry stays, with the rename candidate listed in the sweep commit; a one-word worked example
+on an enum case stays; a why explained in two files keeps one copy, at the code that implements
+it; and a thin doc stays only if its extra clause states a fact the signature cannot.

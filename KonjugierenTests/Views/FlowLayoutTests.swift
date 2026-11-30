@@ -20,8 +20,6 @@ struct FlowLayoutTests {
     height(of: FlowLayout { Text(verbatim: "Wort") })
   }
 
-  // Each child was offered an unspecified size, so a chip wider than its row stayed one line
-  // and ran past the edge.
   @Test func childWiderThanARowWraps() {
     let long = Text(verbatim: Array(repeating: "Wort", count: 20).joined(separator: " "))
 

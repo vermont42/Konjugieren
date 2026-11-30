@@ -116,12 +116,10 @@ struct VerbSearchResults {
     entries.isEmpty
   }
 
-  /// Every match in rank order, the folded row's verbs where the row stands.
   var hits: [Hit] {
     entries.compactMap(\.hit)
   }
 
-  /// The entries as shown, with the folded row's verbs only when it is open.
   func entries(separableVerbsAreShown: Bool) -> [Entry] {
     separableVerbsAreShown ? entries : entries.filter { !$0.isInSeparableVerbs }
   }

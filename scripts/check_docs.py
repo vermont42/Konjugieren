@@ -260,13 +260,12 @@ def check_attribution():
 # Check 5: every signal, key, and source is documented
 # ---------------------------------------------------------------------------
 
-# The third step of finding P8 in plans/pedagogy_fixes.md, adapted. The finding asked for every
-# signal name and value to appear "in the policy or its pending file". That cannot be asserted:
-# the published policy is prose ("which screens you view"), written before anything was staged,
-# and names no identifier, so most of the published signals would fail forever. The doc that maps
-# identifiers to the policy's lines is feature_architecture.md § Analytics, so the check holds
-# that section to naming each one, in backticks. A new case then cannot reach the code without a
-# row saying what it carries, and that row is where the privacy audit starts.
+# Asserting that every signal name and value appears "in the policy or its pending file" is not
+# possible: the published policy is prose ("which screens you view"), written before anything
+# was staged, and names no identifier, so most of the published signals would fail forever. The
+# doc that maps identifiers to the policy's lines is feature_architecture.md § Analytics, so the
+# check holds that section to naming each one, in backticks. A new case then cannot reach the
+# code without a row saying what it carries, and that row is where the privacy audit starts.
 #
 # Scoped to the section, not the file: on its first run the file named `streak` (in the daily
 # session's section) while the Analytics section's quiz row left it out, and a file-wide check

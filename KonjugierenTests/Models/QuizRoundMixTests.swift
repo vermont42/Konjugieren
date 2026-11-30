@@ -70,7 +70,6 @@ extension QuizTests {
       return all
     }
 
-    // T1: the five strong questions are of the round, the choice's verb counted, at every level.
     @Test(arguments: QuizLevel.allCases)
     func aFirstRoundIsItsLevelsMixWithTheChoiceCounted(level: QuizLevel) {
       let band = Set(Quiz.defaultVerbs(for: level).map(\.infinitiv))
@@ -90,7 +89,6 @@ extension QuizTests {
       }
     }
 
-    // The choice's verb is weak in some rounds, which is what the old draw of nine got wrong.
     @Test func someChoiceAsksAWeakVerb() {
       let choices = QuizLevel.allCases.flatMap { Self.firstRounds[$0] ?? [] }.flatMap { $0.filter { $0.choice != nil } }
       #expect(choices.contains { !QuizDraw.isStrong(reading($0)) })
@@ -132,7 +130,6 @@ extension QuizTests {
       }
     }
 
-    // D9 (a): a scope with fewer than ten questions gets a shorter round, and no Ten More.
     @Test func aOneVerbGroupAtBeginnerAsksItsNineAndOffersNoTenMore() throws {
       let collection = VerbCollection.ablautGroup("bitten")
       try #require(collection.verbs().count == 1)
@@ -157,7 +154,6 @@ extension QuizTests {
       }
     }
 
-    // D9, its second part: Ten More asks none of the session's questions while others remain.
     @Test func tenMoreOverTheModalsAsksNoneOfTheSessionsQuestionsUntilNoneRemain() throws {
       let scope = QuizScope.collection(.modals)
       let every = everyQuestion(of: scope, level: .beginner)
@@ -188,7 +184,7 @@ extension QuizTests {
       }
     }
 
-    // L10: a custom quiz of verbs alone asks the level's kinds with their restrictions.
+    // A custom quiz of verbs alone asks the level's kinds with their restrictions.
     @Test func singensGroupAsACustomQuizAtElementaryAsksNoPräteritum() {
       let scope = QuizScope.custom(CustomQuiz(verbSet: .collection(.ablautGroup("singen"))), myVerbs: [])
       for seed in Self.seeds {
@@ -199,7 +195,7 @@ extension QuizTests {
       }
     }
 
-    // L10: a chosen kind is still relaxed when the learner's verbs fit none of its restriction.
+    // A chosen kind is still relaxed when the learner's verbs fit none of its restriction.
     @Test func aChosenPräteritumKonjunktivIIOverWeakVerbsStillAsksMachte() {
       let scope = QuizScope.custom(CustomQuiz(tables: [.präteritumKonjunktivII], verbSet: .list(["machen"])), myVerbs: [])
       #expect(scope.firstRoundLength(level: .elementary) == ConjugationTable.präteritumKonjunktivII.cells.count)
@@ -229,7 +225,7 @@ extension QuizTests {
       return (practice, verbs.map { QuizDrawnQuestion(verb: $0, conjugationgroup: .präsensIndikativ(.thirdSingular), readingIndex: 0) })
     }
 
-    // D10 (b): the first round, the ranked one, is the level's own mix whatever is due.
+    // The first round, the ranked one, is the level's own mix whatever is due.
     @Test func aFirstRoundWithItemsDueAsksNoneOfThem() throws {
       let now = Date(timeIntervalSinceReferenceDate: 815_000_000)
       for seed in Self.seeds.prefix(6) {
@@ -244,7 +240,7 @@ extension QuizTests {
       }
     }
 
-    // D10 (b): Ten More asks up to three, most overdue first, and none the session has asked.
+    // Ten More asks up to three, most overdue first, and none the session has asked.
     @Test func tenMoreAsksUpToThreeDueItems() throws {
       let now = Date(timeIntervalSinceReferenceDate: 815_000_000)
       for seed in Self.seeds.prefix(6) {
@@ -269,7 +265,6 @@ extension QuizTests {
       }
     }
 
-    // D10 (a): Ten More's round is mixed as a whole too.
     @Test func eachRoundOfTenMoreIsMixedLikeTheFirst() throws {
       for seed in Self.seeds {
         let quiz = Self.startedQuiz(.allVerbs, level: .elementary, seed: seed)
@@ -284,7 +279,6 @@ extension QuizTests {
       }
     }
 
-    // S5: one function answers what a level asks, and the three that asked it apart agree with it.
     @Test(arguments: QuizLevel.allCases)
     func oneFunctionSaysWhatALevelAsks(level: QuizLevel) throws {
       let sein = try #require(Verb.verbs["sein"])

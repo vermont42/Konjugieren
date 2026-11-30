@@ -7,7 +7,6 @@ import Foundation
 /// challenge, and the last result's "yesterday" count days. So the hub needs a new date only when
 /// the day changes, and a test can give it any.
 struct QuizHubModel {
-  /// Review or My Mistakes: how many questions it can ask, and what its row says.
   struct RecordRow: Equatable {
     let session: QuizRecordSession
     let askableCount: Int
@@ -20,7 +19,6 @@ struct QuizHubModel {
 
   let date: Date
   let streak: DailyStreak.Status
-  /// Today's challenge at the learner's level.
   let challengeKey: DailyChallenge.Key
   let challengeResult: DailyChallengeResult?
   /// Review, then My Mistakes.
@@ -83,7 +81,6 @@ struct QuizHubModel {
 
 /// What the Custom segment can start, which its description, Start, and Start's hint all read.
 struct CustomQuizStatus: Equatable {
-  /// Nothing chosen yet.
   let isEmpty: Bool
   /// A custom quiz kept from an earlier launch may name My Verbs after they have been cleared.
   let lacksMyVerbs: Bool

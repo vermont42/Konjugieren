@@ -232,8 +232,7 @@ struct LearnerVerbsTests {
     #expect(record.entries["gehen"]?.isStarred == false)
   }
 
-  /// What a build before 2026-11-25 wrote: every field, and the review schedule that Phase 15 of
-  /// the Browse plan kept on an entry before the practice record took it over.
+  /// What a build before 2026-11-25 wrote: every field, including a review schedule on the entry.
   @Test func anEntryFromAnEarlierBuildDecodesAndCountsAsOpened() throws {
     let opened = date(4).timeIntervalSinceReferenceDate
     let json = #"{"entries":{"singen":{"infinitiv":"singen","firstOpened":\#(opened),"lastOpened":\#(opened),"openCount":2,"starred":\#(opened),"review":{"box":2,"due":\#(opened)}}}}"#

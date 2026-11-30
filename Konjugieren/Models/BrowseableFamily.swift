@@ -136,9 +136,7 @@ enum BrowseableFamily: String, CaseIterable, Identifiable {
       return (section: .curated(prefixMeaning), verbs: matchingVerbs)
     }
 
-    // Everything the curated list misses, appended as one flat section rather than
-    // dropped. Until 2026-07-19 these verbs counted toward verbCount without appearing
-    // anywhere on the screen, so the Separable card said 2,035 and listed 1,245.
+    // Everything the curated list misses, appended as one flat section rather than dropped.
     let uncurated = verbs
       .filter { verb in
         guard let name = verb.prefix.name else {

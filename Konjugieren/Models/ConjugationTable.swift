@@ -25,7 +25,6 @@ enum ConjugationTable: CaseIterable {
   case perfektKonjunktivI
   case futurKonjunktivI
 
-  /// The cells, in the order the table shows them.
   var cells: [Conjugationgroup] {
     switch self {
     case .perfektpartizip:
@@ -115,12 +114,10 @@ enum ConjugationTable: CaseIterable {
       }
   }
 
-  /// The identifier the verb page scrolls to.
   var scrollID: String {
     representative.germanDisplayName
   }
 
-  /// The `Info.stableKey` of the article about this conjugationgroup.
   var articleKey: String {
     switch self {
     case .perfektpartizip:
@@ -253,7 +250,6 @@ extension Conjugationgroup {
   /// Every cell of a verb's tables, in the verb page's order.
   static let allCells: [Conjugationgroup] = ConjugationTable.allCases.flatMap(\.cells)
 
-  /// The verb-page table this cell belongs to.
   var table: ConjugationTable {
     switch self {
     case .perfektpartizip:

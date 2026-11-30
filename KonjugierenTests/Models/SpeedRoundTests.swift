@@ -226,7 +226,6 @@ extension QuizTests {
       return quiz
     }
 
-    /// `seconds` pass, read by one tick.
     private func tick(_ quiz: Quiz, seconds: Int) {
       clock.advance(TimeInterval(seconds))
       quiz.clockTicked()
@@ -282,7 +281,6 @@ extension QuizTests {
       quiz.quit()
     }
 
-    /// A slip is no second attempt in a Speed Round: it is a miss.
     @Test func aSlipIsAMiss() throws {
       try practice(mastering: items)
       let quiz = started()

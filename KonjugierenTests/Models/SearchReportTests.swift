@@ -155,8 +155,8 @@ struct SearchReportTests {
     #expect(report.parameters["resultCount"] == "0")
   }
 
-  // The verb list reports a search's end from the results it showed, where it once searched
-  // again. hielt and fuhren have folded rows, whose verbs count one by one.
+  // The verb list reports a search's end from the results it showed. hielt and fuhren have
+  // folded rows, whose verbs count one by one.
   @Test(arguments: ["geh", "hielt", "fuhren", "eat", "xyzzyq"])
   func aReportFromTheResultsMatchesOneFromASearch(query: String) {
     let found = matches(query)

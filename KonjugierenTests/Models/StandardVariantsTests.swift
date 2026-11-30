@@ -4,8 +4,7 @@ import Foundation
 @testable import Konjugieren
 import Testing
 
-/// The variants Josh accepted on 2026-11-13, by their row in
-/// plans/pedagogy_phase1_variant_audit.md, and the ones he rejected.
+/// The variants Josh accepted on 2026-11-13, and the ones he rejected.
 @Suite(.serialized)
 @MainActor
 struct StandardVariantsTests {
@@ -184,8 +183,7 @@ struct StandardVariantsTests {
     #expect(try accepts("hauen", .präteritumIndikativ(.secondSingular), "hiebst"))
   }
 
-  // The Phase 2 audit (plans/pedagogy_phase2_doublet_audit.md, 2026-11-28): Duden's weak
-  // conjugations of three verbs the corpus has as strong only.
+  // Duden's weak conjugations of three verbs the corpus has as strong only.
   @Test func w1ToG3WeakBesideStrong() throws {
     #expect(try accepts("weben", .präteritumIndikativ(.firstSingular), "webte"))
     #expect(try accepts("weben", .präteritumIndikativ(.secondSingular), "webtest"))
@@ -201,7 +199,6 @@ struct StandardVariantsTests {
     #expect(try accepts("glimmen", .perfektpartizip, "geglimmt"))
   }
 
-  // And the weak doublets' Konjunktiv II, which the Phase 1 audit's E3 row left open.
   @Test func k1ToK5KonjunktivIIOfDoublets() throws {
     #expect(try accepts("melken", .präteritumKonjunktivII(.firstSingular), "melkte"))
     #expect(try accepts("gären", .präteritumKonjunktivII(.thirdSingular), "gärte"))

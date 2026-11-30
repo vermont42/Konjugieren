@@ -22,9 +22,6 @@ class LanguageModelServiceReal: LanguageModelService {
     self.unavailabilityReason = snapshot.reason
   }
 
-  // Re-read model availability on demand (the app calls this when the scene becomes
-  // active) instead of a fixed forever-poll, which woke the process every 5s for the
-  // service's whole lifetime even when the tutor was never opened.
   func refreshAvailability() {
     let snapshot = Self.snapshot(of: model.availability)
     if snapshot.isAvailable != isAvailable {
@@ -155,12 +152,10 @@ class LanguageModelServiceReal: LanguageModelService {
   private static func extractJSON(from text: String) -> String {
     var cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
 
-    // Strip markdown code fences: ```json ... ``` or ``` ... ```
     if cleaned.hasPrefix("```") {
       if let endRange = cleaned.range(of: "```", options: [], range: cleaned.index(cleaned.startIndex, offsetBy: 3)..<cleaned.endIndex) {
         let startOfContent = cleaned.index(cleaned.startIndex, offsetBy: 3)
         var content = String(cleaned[startOfContent..<endRange.lowerBound])
-        // Remove optional language label on first line (e.g., "json\n")
         if let newline = content.firstIndex(of: "\n") {
           let firstLine = content[content.startIndex..<newline]
           if firstLine.allSatisfy({ $0.isLetter || $0.isWhitespace }) {
@@ -171,7 +166,6 @@ class LanguageModelServiceReal: LanguageModelService {
       }
     }
 
-    // Fallback: extract from first { to last }
     if let openBrace = cleaned.firstIndex(of: "{"),
        let closeBrace = cleaned.lastIndex(of: "}") {
       cleaned = String(cleaned[openBrace...closeBrace])
@@ -252,7 +246,6 @@ class LanguageModelServiceReal: LanguageModelService {
     "cannot do that",
     "can't continue",
     "cannot continue",
-    // German redirects
     "ich kann dir nicht sagen",
     "ich kann dir keine",
     "ich kann keine",
@@ -264,7 +257,6 @@ class LanguageModelServiceReal: LanguageModelService {
     "auf deinem handy"
   ]
 
-  // Returns the refusal phrase that matched, or nil if the response is not a refusal.
   // "null" is matched exactly rather than as a substring: it is the German word for
   // zero, so a legitimate German answer containing "null" (or English "nullify") must
   // not be discarded. The exact match still catches the model emitting a literal JSON null.
@@ -431,7 +423,6 @@ struct ConjugationTool: Tool {
       return .imperativ(personNumber)
     }
 
-    // Bare-name fallbacks for short German tense names
     if lowercasedName == "plusquamperfekt" {
       return .plusquamperfektIndikativ(personNumber)
     }

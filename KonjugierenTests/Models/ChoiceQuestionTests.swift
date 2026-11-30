@@ -107,7 +107,6 @@ struct ChoiceQuestionTests {
     }
   }
 
-  /// An item's own level asks its verb, in its band, the right sentence's cell.
   @Test func everyItemsLevelAsksItsAnswer() {
     for item in ChoiceQuestions.all {
       guard let level = item.quizLevel else {
@@ -242,7 +241,6 @@ extension QuizTests {
       return quiz
     }
 
-    /// Answers every question of the round rightly up to the choice, which it returns.
     private func advanceToChoice(_ quiz: Quiz) throws -> ChoicePrompt {
       while let question = quiz.currentQuestion, question.choice == nil {
         quiz.submitAnswer(question.correctAnswer)

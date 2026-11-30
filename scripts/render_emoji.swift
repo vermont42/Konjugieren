@@ -20,12 +20,11 @@ import AppKit
 
 let outDir = "Konjugieren/Assets/Assets.xcassets"
 
-// The three country flags are regional-indicator pairs, which iOS 26 fails on the same way
-// it fails the England tag sequence: each renders as two tofu boxes rather than one glyph.
-// They render correctly on a physical device, so this was deferred for months; it was an App
-// Store screenshot sweep that forced the issue, because the sweep runs on the simulator and
-// SettingsView's Regional Variety picker is one of the nine captured screens. The double-width
-// tofu also truncated "North 🇩🇪" to "North…", so the bug degraded the layout as well as the glyph.
+// The three country flags are regional-indicator pairs, which iOS 26 fails on the same way it fails
+// the England tag sequence: each renders as two tofu boxes rather than one glyph. They render
+// correctly on a physical device, but the App Store screenshot sweep runs on the simulator, and
+// SettingsView's Regional Variety picker is one of the nine captured screens. The double-width tofu
+// also truncated "North 🇩🇪" to "North…", so the bug degraded the layout as well as the glyph.
 let emojis: [(String, String)] = [
   ("EmojiAustrianFlag", "🇦🇹"),
   ("EmojiEnglandFlag", "🏴󠁧󠁢󠁥󠁮󠁧󠁿"),

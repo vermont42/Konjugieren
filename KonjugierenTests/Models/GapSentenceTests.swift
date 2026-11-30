@@ -253,7 +253,7 @@ struct GapSentenceTests {
   }
 
   /// Over the sentences of two verbs, so that chance cannot oblige: a round of two drawn without
-  /// the rule would ask one verb twice about two times in five. A larger round then repeats a verb,
+  /// the rule would ask one verb twice nearly one time in two. A larger round then repeats a verb,
   /// since it must.
   @Test func aRoundAsksOneSentenceAVerbWhereItCan() throws {
     let pool = GapSentences.all.filter { $0.verb == "kommen" || $0.verb == "gehen" }

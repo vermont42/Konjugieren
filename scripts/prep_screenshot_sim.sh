@@ -24,18 +24,16 @@
 #   - BOTH: the pinned time is locale-formatted — en_US renders "9:41", de_DE renders
 #     "09:41". Set it on only one device and the two disagree within the same language.
 #
-# Ported from Conjugar 2026-07-26 (its sweeps found both the ordering trap and the
-# windowless-simulator failure below). Two Konjugieren-specific adaptations, both
-# matching what take_screenshots.sh already does here:
+# Two details are specific to this repo, both matching what take_screenshots.sh does:
 #   1. UDIDs are hardcoded rather than resolved by name, because this repo's sweep sims
 #      are RENAMED ("Konjugieren iPad Screenshots"), so the device-class label the
 #      driver takes on --device is not the simulator's name. Keeping the same map in
 #      both files is what makes prep and driver address the same device.
 #   2. The window check matches the device FAMILY substring ("iPad"), for the same
 #      reason: the renamed sim's window is titled "Konjugieren iPad Screenshots – iOS
-#      26.x", which contains "iPad" but not the class label. This mirrors
-#      set_keyboard_state's window_match exactly — the two must agree or prep will
-#      relaunch Simulator on every run while the driver is perfectly happy.
+#      26.x", which contains "iPad" but not the class label. It must match
+#      set_keyboard_state's window_match exactly, or prep will relaunch Simulator
+#      on every run while the driver is perfectly happy.
 #
 # Run this once per (device, language) pair, then shoot that language's 9 views with
 # scripts/take_screenshots.sh --device "<name>" --lang <lang>. Keep the device booted
@@ -97,7 +95,7 @@ xcrun simctl bootstatus "$UDID" -b >/dev/null
 # UI), so nothing looks wrong — but take_screenshots.sh's set_keyboard_state raises
 # `first window whose title contains "iPad"`, finds no such window, and fails all three
 # attempts with -1719 "Invalid index". The only visible symptom is one keyboard-less
-# quiz_mid screenshot. Hit in Conjugar on 2026-07-26 (workaround #16).
+# quiz_mid screenshot (workaround #16).
 #
 # `open -a Simulator --args -CurrentDeviceUDID` does NOT fix it once Simulator is
 # already running (verified — the args are ignored), and neither does File > Open

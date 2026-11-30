@@ -23,15 +23,15 @@ enum VerbSpotlight {
 
   static let indexName = "verbs"
 
-  /// Until 2026-11-12 the verbs went into the default index, whose entries would otherwise
-  /// stay beside the named index's and appear twice.
+  /// The verbs were once indexed in the default index, whose leftover entries would appear
+  /// twice beside the named index's.
   static let leftDefaultIndexKey = "spotlightLeftDefaultIndex"
 
   /// The infinitives indexed, one per line, so that a verb that leaves the corpus leaves
   /// Spotlight too.
   static let indexedVerbsKey = "spotlightIndexedVerbs"
 
-  /// Builds every verb's entry and indexes them. It runs at each launch, as indexing always has,
+  /// Builds every verb's entry and indexes them. It runs at each launch
   /// and yields between batches, because the key conjugations need the Conjugator, which
   /// shares the main actor with the interface.
   static func indexVerbs(_ verbs: [Verb] = Verb.verbsSortedAlphabetically, in index: SpotlightIndex = Current.spotlightIndex, getterSetter: GetterSetter = Current.getterSetter) async {

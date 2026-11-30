@@ -10,7 +10,6 @@ struct AchievementTests {
   private let calendar = Calendar.current
   private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
-  /// Right, then right again when due: the third box, mastered.
   private func master(_ items: [PracticeItem], in record: inout PracticeRecord) {
     let later = now.addingTimeInterval(4 * 86_400)
     for item in items {
@@ -23,7 +22,6 @@ struct AchievementTests {
     Mastery.patternTables(at: level).flatMap(\.cells).map(PracticeItem.pattern(of:))
   }
 
-  /// Every key conjugation of every strong reading.
   private func keyConjugations(of verbs: [Verb]) -> [PracticeItem] {
     verbs.flatMap { verb in
       verb.readings.indices.filter { QuizDraw.isStrong(verb.readings[$0]) }.flatMap { readingIndex in
@@ -99,7 +97,6 @@ struct AchievementTests {
     #expect(abs((progress?.percentComplete ?? 0) - 800.0 / 9) < 0.0001)
   }
 
-  /// An item answered right once is learning, not mastered, so it counts for nothing.
   @Test func learningCountsForNothing() {
     var record = PracticeRecord()
     for item in patterns(at: .beginner) {
@@ -152,7 +149,6 @@ struct AchievementTests {
     #expect(progress[.fiftyStrong]?.isComplete == true)
   }
 
-  /// fahren and ziehen have two strong readings, and each must be mastered.
   @Test func aVerbWithTwoStrongReadingsNeedsBoth() throws {
     let fahren = try #require(Verb.verbs["fahren"])
     var record = PracticeRecord()
@@ -177,8 +173,6 @@ extension QuizTests {
       Current.gameCenter as! GameCenterSpy
     }
 
-    /// A fresh record for the test, since the unit-test world's is shared. Each test puts back an
-    /// empty one with `defer`.
     private func freshPractice(getterSetter: GetterSetter = GetterSetterFake()) -> PracticeStore {
       let practice = PracticeStore(getterSetter: getterSetter)
       Current.practice = practice

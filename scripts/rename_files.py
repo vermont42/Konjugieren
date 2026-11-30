@@ -46,9 +46,6 @@ that prefix decides the case:
   - A directory below the top level, mentioned before a slash: `shots/a.png` for
     `plans/archive/shots/`. That is a path relative to the parent, and it is reported for a
     human if the parent changes.
-  Until 2026-11-16 both were left alone without a word whenever the name stayed the same. The
-  dry run said "0 files to edit" for AcmeSite's `mockups/` and nothing at all about
-  HappyBot's `design.md`.
 - an allowed lead plus the file's own folder: a written-out path. Rewritten in full. Allowed
   leads are nothing, `./`, a run of `../`, and anything ending in this repo's folder name
   (`~/Desktop/workspace/Konjugieren/`).

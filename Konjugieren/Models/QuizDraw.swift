@@ -184,7 +184,6 @@ enum QuizDraw {
     }
   }
 
-  /// Whether a question asks a reading that `mixesVerbs` counts as strong.
   static func isStrong(_ reading: Reading) -> Bool {
     switch reading.family {
     case .mixed, .strong:
@@ -440,7 +439,6 @@ enum QuizDraw {
   }
 }
 
-/// One question of a default round: a typed question, or the choice between two sentences.
 enum QuizRoundQuestion {
   case choice(ChoicePrompt)
   case drawn(QuizDrawnQuestion)

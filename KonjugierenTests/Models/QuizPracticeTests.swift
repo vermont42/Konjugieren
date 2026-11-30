@@ -15,7 +15,6 @@ extension QuizTests {
       now.addingTimeInterval(-10 * 86_400)
     }
 
-    /// A quiz on the test's clock, which the due items are counted against.
     private func makeQuiz(seed: UInt64) -> Quiz {
       let now = now
       return Quiz(timerInterval: 0.001, randomSource: SeededRNG(seed: seed), now: { now })

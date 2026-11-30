@@ -48,7 +48,6 @@ struct GapSentence: Decodable, Identifiable, Equatable {
     return table.cells.first { $0.personNumber?.rawValue == person }
   }
 
-  /// The texts in braces, in order.
   var blankAnswers: [String] {
     pieces.compactMap { piece in
       if case .blank(let answer) = piece {
@@ -58,7 +57,6 @@ struct GapSentence: Decodable, Identifiable, Equatable {
     }
   }
 
-  /// The sentence as it reads with its conjugation written in.
   var completed: String {
     german.replacingOccurrences(of: "{", with: "").replacingOccurrences(of: "}", with: "")
   }
@@ -156,8 +154,6 @@ struct GapSentence: Decodable, Identifiable, Equatable {
     return main.lowercased() == answer.lowercased() ? .main : .subordinate
   }
 
-  /// Whether a level asks this sentence: its verb is in the level's band, and its cell is one the
-  /// level asks of that verb.
   func isAskable(at level: QuizLevel) -> Bool {
     guard let verb = Verb.verbs[verb], let reading = verb.reading(at: readingIndex), let conjugationgroup else {
       return false
@@ -193,7 +189,6 @@ enum GapSentences {
   static let includesDrafts = false
   #endif
 
-  /// The sentences a level asks.
   @MainActor static func askable(at level: QuizLevel, from sentences: [GapSentence]? = nil, includesDrafts: Bool = includesDrafts) -> [GapSentence] {
     (sentences ?? all).filter { ($0.reviewed || includesDrafts) && $0.isAskable(at: level) }
   }

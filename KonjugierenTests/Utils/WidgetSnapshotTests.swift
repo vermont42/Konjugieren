@@ -159,9 +159,6 @@ struct WidgetSnapshotTests {
     #expect(bundle == decoded)
   }
 
-  // The writer's path from the file the last write left. The tests above hand `keeping` and
-  // `lastShown` in themselves.
-
   private func myVerbs() -> [Verb] {
     ["abbehalten", "aufstehen", "verstehen"].compactMap { Verb.verbs[$0] }
   }

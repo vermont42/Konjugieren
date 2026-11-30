@@ -59,7 +59,7 @@ enum VerbSearch {
   ///
   /// A stranded finite part (hielt, of aufhalten) matches only with `includeFiniteParts`, and
   /// never when the query is itself an infinitive. Searching gehen lists ausgehen as a
-  /// substring match, as it always has, rather than as a place where gehen is a word. A query
+  /// substring match rather than as a place where gehen is a word. A query
   /// that is an infinitive only once folded is not one: fuhren keeps fahren's separable verbs.
   static func matches(
     for query: String,

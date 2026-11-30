@@ -7,11 +7,8 @@ import Testing
 @MainActor
 @Suite("Verb")
 struct VerbTests {
-  // Nothing checked this until 2026-07-19, and an import shipped 14 verbs out of order
-  // because of it: the import script inserted back-to-front without accounting for
-  // repeated insert() at one index reversing the batch, so verbs sharing an anchor came out
-  // as glimmen before gleiten. Verb.verbs is a dictionary, so file order survives nowhere in
-  // the parsed model; the raw XML is the only place this can be checked.
+  // Verb.verbs is a dictionary, so file order survives nowhere in the parsed model; the raw
+  // XML is the only place this can be checked.
   @Test func verbsXMLIsAlphabeticallyOrdered() throws {
     let url = try #require(Bundle(for: VerbParser.self).url(forResource: "Verbs", withExtension: "xml"))
     let text = try String(contentsOf: url, encoding: .utf8)
@@ -73,11 +70,9 @@ struct VerbTests {
     // to mean most-common-first, so a rank derived from hits ascending would invert the
     // browse list and make each family screen showcase its three rarest verbs.
     //
-    // The comparison is `>=` rather than `>` because ties are real. Until 2026-08-26 the
-    // corpus had none, and a strict `>` passed; the corpus-wide DWDS fetch that day gave
-    // 96 verbs a count some other verb also has. Measured counts collide because the
-    // corpus is finite, so this will keep happening, and tightening this back to `>`
-    // would be asserting an accident of the data rather than the property under test.
+    // The comparison is `>=` rather than `>` because ties are real. Measured counts collide
+    // because the corpus is finite, so this will keep happening, and a strict `>` would be
+    // asserting an accident of the data rather than the property under test.
     // The tiebreak that makes the order total is checked separately below.
     for (moreCommon, lessCommon) in zip(Verb.verbsSortedByFrequency, Verb.verbsSortedByFrequency.dropFirst()) {
       #expect(moreCommon.hits >= lessCommon.hits, "\(moreCommon.infinitiv) outranks \(lessCommon.infinitiv) but has fewer hits")
@@ -99,11 +94,8 @@ struct VerbTests {
   }
 
   @Test func onlyUnmeasurableVerbsHaveProvisionalHitCounts() {
-    // `hp` shipped on 2026-07-19 with no verb carrying it, then rose to 2,582 across three
-    // tranches imported while bulk DWDS querying was blocked pending BBAW. Permission
-    // arrived 2026-08-26, the whole corpus was re-fetched, and 2,499 of those estimates
-    // became measurements. The 83 that remain are not leftovers of the import: they are the
-    // verbs DWDS cannot measure, and re-running the fetch will not shrink the number.
+    // The 83 provisional verbs are not leftovers of the import: they are the verbs DWDS
+    // cannot measure, and re-running the fetch will not shrink the number.
     //
     // What happens to them is worth knowing before someone tries. DWDS has no lemma entry
     // for these compounds, so rather than failing it echoes the query string back

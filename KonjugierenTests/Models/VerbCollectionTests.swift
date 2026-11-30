@@ -46,7 +46,6 @@ struct VerbCollectionTests {
     #expect(verbs.map(\.infinitiv) == expected.map(\.infinitiv))
   }
 
-  // The title received the exemplar as stored, so the quiz sheet and the share text kept the ß.
   @Test func ablautGroupTitleFollowsTheRegion() {
     Current.settings.region = .switzerland
     defer { Current.settings.region = .north }
@@ -181,7 +180,7 @@ struct VerbCollectionTests {
     }
   }
 
-  /// A view names a group of several verbs, as the browse plan decided, but a group of one only as
+  /// A view names a group of several verbs, but a group of one only as
   /// a group, since its key is its verb.
   @Test(arguments: [AnalyticsSource.family, .sharedLink, .deeplink])
   func noViewOfAOneVerbGroupNamesItsVerb(source: AnalyticsSource) throws {

@@ -4,8 +4,7 @@ import Foundation
 
 /// Standard conjugations that Duden lists beside the one the conjugator writes, such as komme
 /// beside komm and stünde beside stände. The quiz accepts them; the verb page keeps showing the
-/// conjugator's conjugation. Josh ruled on each kind on 2026-11-13, from the audit in
-/// `plans/pedagogy_phase1_variant_audit.md`, whose row letters the comments below cite.
+/// conjugator's conjugation. Josh ruled on each kind on 2026-11-13.
 enum StandardVariants {
   /// The variants of one conjugation, as one region and clause write it. Variants keep the
   /// conjugator's capitals where they keep its letters; the caller lowercases them for grading.
@@ -23,18 +22,18 @@ enum StandardVariants {
 
     switch conjugationgroup {
     case .imperativ(.secondSingular):
-      // A1: komm and komme. A changed stem (sieh, nimm) never takes the -e.
+      // komm and komme. A changed stem (sieh, nimm) never takes the -e.
       add(replacingFirstWord(of: conjugation) { word in
         word.hasCapital || word.hasSuffix("e") ? nil : word + "e"
       })
-      // A2: a strong verb's -d or -t stem may drop the -e (bitt, halt, find). A weak verb's
+      // A strong verb's -d or -t stem may drop the -e (bitt, halt, find). A weak verb's
       // may not (arbeite only).
       if isStrong {
         add(replacingFirstWord(of: conjugation) { word in
           !word.hasCapital && (word.hasSuffix("de") || word.hasSuffix("te")) ? String(word.dropLast()) : nil
         })
       }
-      // B1: sammle beside sammel and sammele.
+      // sammle beside sammel and sammele.
       if isEln {
         add(replacingFirstWord(of: conjugation) { word in
           word.hasSuffix("el") ? String(word.dropLast(2)) + "le" : nil
@@ -42,7 +41,7 @@ enum StandardVariants {
       }
 
     case .präsensIndikativ(.firstSingular), .präsensKonjunktivI(.firstSingular), .präsensKonjunktivI(.thirdSingular):
-      // B1: ich sammle beside sammele. An -ern verb keeps its e: Duden has no ich wandre.
+      // ich sammle beside sammele. An -ern verb keeps its e: Duden has no ich wandre.
       if isEln {
         add(replacingFirstWord(of: conjugation) { word in
           word.hasSuffix("ele") ? String(word.dropLast(3)) + "le" : nil
@@ -50,7 +49,7 @@ enum StandardVariants {
       }
 
     case .präsensKonjunktivI(.secondSingular):
-      // B3: du sammelst, du wanderst. The syllabic el or er already supplies the e.
+      // du sammelst, du wanderst. The syllabic el or er already supplies the e.
       if isElnOrErn {
         add(replacingFirstWord(of: conjugation) { word in
           word.hasSuffix("elest") || word.hasSuffix("erest") ? String(word.dropLast(3)) + "st" : nil
@@ -66,23 +65,20 @@ enum StandardVariants {
       }
 
     case .perfektKonjunktivI(.secondSingular):
-      // C3: du seiest gegangen.
       add(seiest(conjugation))
 
     case .präteritumKonjunktivII(let personNumber), .plusquamperfektKonjunktivII(let personNumber):
-      // C1: kämst beside kämest, wärt beside wäret, and so wärst gegangen.
+      // kämst beside kämest, wärt beside wäret, and so wärst gegangen.
       add(replacingFirstWord(of: conjugation) { word in
         contractedKonjunktivII(word, personNumber: personNumber)
       })
       if case .präteritumKonjunktivII = conjugationgroup, isStrong {
-        // D1: stünde beside stände, and the like.
         add(replacingFirstWord(of: conjugation) { word in
           konjunktivIIVowelDoublet(word, infinitiv: infinitiv)
         })
       }
 
     case .präteritumIndikativ(.secondSingular):
-      // C2: batst beside batest, aßest beside aßt.
       if isStrong {
         add(replacingFirstWord(of: conjugation) { word in
           präteritumSecondSingularDoublet(word)
@@ -188,8 +184,6 @@ enum StandardVariants {
     var derivativesShare = true
   }
 
-  // E3 of the Phase 1 audit, and glimmen, saugen, and weben from the Phase 2 audit
-  // (plans/pedagogy_phase2_doublet_audit.md), which also added the Konjunktiv II rows.
   static let doublets: [Doublet] = [
     Doublet(base: "gären", präteritumStem: "gär", participle: "gärt", hasKonjunktivII: true),
     Doublet(base: "glimmen", präteritumStem: "glimm", participle: "glimmt", hasKonjunktivII: true),

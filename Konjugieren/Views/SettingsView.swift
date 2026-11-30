@@ -426,7 +426,7 @@ struct SettingsView: View {
   // any image attachment inside a Text, so no one segment can pair a word with a flag. The
   // flags have to be images rather than emoji because iOS 26 renders regional-indicator pairs
   // as tofu (docs/emoji_assets.md). Labelling those images with the flag emoji keeps
-  // VoiceOver saying "flag of Austria", exactly as it did when the segments were emoji Text.
+  // VoiceOver saying "flag of Austria".
   @ViewBuilder
   private func regionSegment(for region: Region) -> some View {
     if let assetName = EmojiAsset.assetName(for: region.localizedRegion) {

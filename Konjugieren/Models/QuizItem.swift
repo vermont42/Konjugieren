@@ -4,10 +4,8 @@ import Foundation
 
 /// A wrong answer held on screen with the right one until the learner continues.
 struct QuizCorrection: Equatable {
-  /// False for a re-ask, which does not return again.
   let willBeReasked: Bool
   let difference: AnswerDifference
-  /// Why the final answer is wrong, when that is certain.
   let diagnosis: AnswerDiagnosis?
   /// What `ErrorExplainerView` would explain, were it enabled.
   let errorContext: ErrorExplainerContext
@@ -27,7 +25,6 @@ struct QuizItem: Identifiable {
 
   /// What the question shows and what its answer is, of which an item has exactly one.
   enum Prompt {
-    /// The answer is a choice of one of two sentences.
     case choice(ChoicePrompt)
     /// A conjugation to type beside its pronoun. The questions shown together on one screen, such
     /// as a verb's three key conjugations in Verb Essentials, share a step. Nil for a question
@@ -36,7 +33,6 @@ struct QuizItem: Identifiable {
     /// Name the Conjugation, whose prompt is `correctAnswer` and whose answer is a verb and a cell
     /// rather than a conjugation.
     case recognition(RecognitionQuestion)
-    /// A Sentences question, whose frame is the sentence.
     case sentence(GapSentence)
   }
 
@@ -72,9 +68,7 @@ struct QuizItem: Identifiable {
   var firstAttempt: String?
   /// Why the first attempt was wrong, when a diagnosis rather than a slip earned the second.
   var firstAttemptDiagnosis: AnswerDiagnosis?
-  /// For a recognition question, which parts of the first attempt were wrong.
   var firstAttemptRecognition: RecognitionGrade?
-  /// Which of a choice question's sentences the learner chose.
   var chosenOption: Int?
   /// A missed question asked once more, a few questions later. It earns half points.
   let isReask: Bool
@@ -135,8 +129,6 @@ struct QuizItem: Identifiable {
     return firstAttemptDiagnosis.line + " " + L.Quiz.tryOnceMore
   }
 
-  /// The gloss to show with the prompt. Always the asked reading's, which for a
-  /// single-reading verb is exactly the verb's translation.
   var translation: String {
     (verb.reading(at: readingIndex) ?? verb.primaryReading).translation
   }
@@ -309,8 +301,6 @@ struct QuizItem: Identifiable {
 }
 
 extension Conjugationgroup {
-  /// The pronoun a question shows beside the cell, as the quiz and the quiz widget ask it. Nil
-  /// for a participle.
   var quizPronoun: String? {
     switch self {
     case .präsenspartizip, .perfektpartizip:

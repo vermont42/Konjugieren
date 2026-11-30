@@ -175,7 +175,6 @@ struct MasteryTests {
     #expect(Mastery(level: .elementary, record: record).masteredVerbCount == 1)
   }
 
-  /// fahren counts once both strong readings are mastered.
   @Test func aVerbWithTwoReadingsNeedsBoth() {
     var record = PracticeRecord()
     master([keyConjugation("fahren", .präsens, reading: 0)], in: &record)
@@ -185,7 +184,6 @@ struct MasteryTests {
     #expect(Mastery(level: .beginner, record: record).masteredVerbCount == 1)
   }
 
-  /// A pattern the level does not ask is not counted, though the record keeps it.
   @Test func aPatternBeyondTheLevelIsNotCounted() {
     var record = PracticeRecord()
     master([PracticeItem.pattern(of: .präteritumIndikativ(.firstSingular))], in: &record)
@@ -194,8 +192,6 @@ struct MasteryTests {
     #expect(Mastery(level: .intermediate, record: record).masteredPatternCount == 1)
   }
 
-  /// The mapping decides where an answer lands: a weak verb's answer fills a pattern, and a
-  /// strong verb's Futur does too.
   @Test func answersLandWhereTheMappingSendsThem() throws {
     let sagen = try verb("sagen")
     let geben = try verb("geben")

@@ -6,19 +6,13 @@ This is the cheap, deterministic *retrieval* half of the etymology-and-example p
 the Phase 4 subagents only do the expensive *select + translate* judgment on a handful of
 pre-found sentences, instead of each one re-reading a ~6.5 MB corpus.
 
-Ported from Conjugar's `corpus/working/build_corpus_index.py`, keeping its constants
-(MAX_OCCURRENCES, PER_DOC_CAP), its tier priority, and its round-robin merge with a per-verb
-rotating lead work. Four things had to change for German; each is marked GERMAN: below.
-
-Conjugar's `SNIPPET_WIDTH = 200` did not survive. It sized a *preview*, and Phase 4 needs a
-*quotation*; see MAX_QUOTE_CHARS below for why that distinction cost about 45% of a mining shard.
+Four things are specific to German; each is marked GERMAN: below.
 
 Inputs
   - corpus/working/forms.json : { "<surface form>": [{verb, contiguous, particle?}, …] }, written
     by scripts/write_forms_json.sh, which runs ConjugationMapTool, the app's own Conjugator over all
-    verbs × conjugationgroups × persons. (Before 2026-11-12 the CorpusFormsDumpTests harness wrote it,
-    identically.) Exact whole-token matching against this map handles irregular
-    stems (hing/hängte) and avoids substring false positives.
+    verbs × conjugationgroups × persons. Exact whole-token matching against this map handles
+    irregular stems (hing/hängte) and avoids substring false positives.
   - corpus/{modern,government,government2,technology}/*.txt
 
 Output
@@ -33,16 +27,15 @@ forms.json — war→sein, will→wollen, hat→haben, sang→singen, band→bin
 fall→fallen, rang→ringen, fang→fangen, sing→singen — so indexing the translations would attest
 German verbs from English prose. Any file ending `-en.txt` is skipped.
 
-GERMAN 2 — Index sentences, not physical lines. Conjugar could scan line-at-a-time because
-Spanish never strands a particle. German splits separable prefixes in main clauses ("er fängt neu
-an"), so the particle must be sought in the same *sentence* — and these sources are hard-wrapped
+GERMAN 2 — Index sentences, not physical lines. German splits separable prefixes
+in main clauses ("er fängt neu an"), so the particle must be sought in the same *sentence* — and these sources are hard-wrapped
 (Kafka ~68 chars/line, the government PDFs ~43), which puts a typical German sentence across two
 to four physical lines. So each document is reflowed into paragraphs, split into sentences, and
 matched sentence-wise. Physical line numbers are carried through the reflow, so the reported
 `line` is the line holding the matched verb and `doc:line` opens on the attestation.
 
-GERMAN 3 — Score capitalized mid-sentence tokens as nominal. Conjugar's worst recurring bug was
-noun homographs draining candidate slots (*cocina* for *cocinar*). German capitalizes nouns, so
+GERMAN 3 — Score capitalized mid-sentence tokens as nominal. Noun
+homographs would otherwise drain candidate slots. German capitalizes nouns, so
 `das Ringen` is mechanically distinguishable from `ringen`. A token that is capitalized and not
 sentence-initial is dropped. Nominalized infinitives are extremely common in exactly the
 administrative German that makes up the government tier, so this is load-bearing, not a nicety.
@@ -53,7 +46,7 @@ also occurs as a later whole token in the same sentence. Because particles are h
 common prepositions (`nach`, `an`, `vor`, `zu`), these are inherently weaker evidence: they sort
 after every contiguous hit, and a split hit whose particle sits at a clause boundary — where a
 stranded particle actually belongs — sorts ahead of one where it does not. The subagent is told to
-verify. This subsumes the "split-form rescue" pass the phase spec contemplated: a verb with good
+verify. This subsumes a separate "split-form rescue" pass: a verb with good
 contiguous hits never sees a split candidate, and a verb with none is rescued in the same pass.
 """
 import bisect
@@ -76,9 +69,8 @@ PER_DOC_CAP = 4
 # Stored quote width (chars). A sentence shorter than this is stored whole; longer ones are
 # trimmed around the matched token and flagged `truncated`.
 #
-# This was 200, inherited from Conjugar, where a snippet's job was to let a reader *judge* a
-# candidate's relevance. Phase 4 uses it for a different job — *quoting* the sentence into the
-# app — and a preview may be lossy where a quotation may not. At 200 chars, 36% of candidates
+# Phase 4 uses it for *quoting* the sentence into the app, not for letting a reader *judge* a
+# candidate's relevance, and a preview may be lossy where a quotation may not. At 200 chars, 36% of candidates
 # arrived truncated, so MINING_SPEC told every subagent to re-open the source file at `doc:line`
 # and recover the sentence by hand. That reopen was measured as roughly 45% of a mining shard's
 # cost, and it put the subagent in the business of reassembling sentences across two-column PDF
@@ -377,7 +369,7 @@ def length_tier(text):
     """
     return 0 if TARGET_WORDS[0] <= len(text.split()) <= TARGET_WORDS[1] else 1
 
-# Tier priority: literature → government → technology, as in Conjugar. `modern/` is this corpus's
+# Tier priority: literature → government → technology. `modern/` is this corpus's
 # literature tier (it also holds the constitutional texts, which read as literature-adjacent legal
 # prose). `government2` is the batch-2 government sources and shares the government bucket.
 #
@@ -387,7 +379,7 @@ def length_tier(text):
 # *about* the manuscript that would have shipped under a "(ca. 830)" citation — fluent German that
 # passes review while attributing a 2010s Wikipedia sentence to a ninth-century poem. Those files
 # mix primary text, translation, and commentary, so citing them needs a policy this indexer does
-# not have. Conjugar reached the same conclusion and built its medieval pass as a separate program.
+# not have.
 TIERS = (
     ("modern", "literature"),
     ("government", "government"),
@@ -890,8 +882,7 @@ def strand_position(sentence, tokens, lowered, verb_position, particle, forms):
 def scan_sentence(sentence, forms):
     """Find every verb attested by this sentence.
 
-    Returns {verb: candidate-fields}. The first match for a verb in a sentence wins, matching
-    Conjugar's one-occurrence-per-line rule.
+    Returns {verb: candidate-fields}. The first match for a verb in a sentence wins.
     """
     tokens = [(m.group(0), m.start()) for m in TOKEN_RE.finditer(sentence)]
     lowered = [t.lower() for t, _ in tokens]
@@ -976,14 +967,12 @@ def merge_balanced(by_work, lit_works, gov, tech, rank):
 
 def target_verbs():
     """The verbs this pipeline exists to fill: those with no example sentence yet. Re-derived from
-    the corpus rather than restated, per the phase spec.
+    the corpus rather than restated.
 
-    This keyed on *etymology* coverage until 2026-07-24. That was correct while the etymology and
-    sentence halves were mined in one pass, but Phase 5 gave every verb in the corpus an etymology,
-    which drove the no-etymology set to 0 — so the indexer reported `TARGET verbs (no etymology): 0`
-    and a re-mine would have targeted nothing. The metric that matters for an example-sentence
-    re-mine is a missing *sentence*, so it now keys on `ExampleSentences.json`. The etymology pass is
-    complete; only the sentence pass has a residue."""
+    This keys on a missing *sentence* in `ExampleSentences.json`, not on etymology coverage,
+    because every verb in the corpus has an etymology. That drives the no-etymology set to 0 and
+    would leave a re-mine nothing to target. The etymology pass is complete; only the sentence
+    pass has a residue."""
     import xml.etree.ElementTree as ET
     ex_path = os.path.join(ROOT, "Konjugieren", "Models", "ExampleSentences.json")
     xml_path = os.path.join(ROOT, "Konjugieren", "Models", "Verbs.xml")

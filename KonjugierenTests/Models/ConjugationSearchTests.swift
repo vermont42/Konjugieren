@@ -18,8 +18,6 @@ enum ConjugationSearchTests {
   @MainActor
   @Suite("Matching")
   struct Matching {
-    // The rows of "What Search Returns" in docs/browse_and_verb_ideas.md whose query is a
-    // conjugation.
     @Test(arguments: zip(
       ["ging", "gefunden", "war", "ist", "kam", "wurde", "geht", "muss", "will", "darf", "stand auf", "weiß"],
       ["gehen", "finden", "sein", "sein", "kommen", "werden", "gehen", "müssen", "wollen", "dürfen", "aufstehen", "wissen"]

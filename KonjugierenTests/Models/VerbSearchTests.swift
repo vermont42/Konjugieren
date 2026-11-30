@@ -11,8 +11,6 @@ struct VerbSearchTests {
     VerbSearch.matches(for: query, in: verbs, includeGlosses: includeGlosses).map(\.verb.infinitiv)
   }
 
-  // The rows of "What Search Returns" in docs/browse_and_verb_ideas.md whose query is an
-  // infinitive or a gloss, plus Josh's own example, "es".
   @Test(arguments: zip(
     ["konnen", "koennen", "können", "go", "to go", "eat", "essen", "es", "mussen", "Gehen", " gehen "],
     ["können", "können", "können", "gehen", "gehen", "essen", "essen", "essen", "müssen", "gehen", "gehen"]
@@ -67,7 +65,6 @@ struct VerbSearchTests {
     #expect(results("weiss").contains("weißen"))
   }
 
-  // The ß/ss rule once made schließen a match for essen ahead of essen itself.
   @Test func ssFoldingDoesNotDisplaceALiteralMatch() throws {
     let ranked = results("essen")
     let vergessen = try #require(ranked.firstIndex(of: "vergessen"))
@@ -113,8 +110,8 @@ struct VerbSearchTests {
     #expect(VerbSearch.glossQuery(from: query) == expected)
   }
 
-  // Seven of the fifty most frequent verbs, each of which the shortcut picker left out of its
-  // own results until 2026-11-10, because it cut the alphabetical list at 25 before ranking.
+  // Seven of the fifty most frequent verbs, each of which a cut of the alphabetical list at 25
+  // before ranking would leave out of the results.
   @Test(arguments: ["halten", "kommen", "machen", "setzen", "stehen", "stellen", "ziehen"])
   func shortcutQueryRanksTheExactInfinitiveFirst(infinitiv: String) {
     #expect(VerbEntityQuery.verbs(matching: infinitiv).first?.infinitiv == infinitiv)
@@ -209,8 +206,8 @@ struct VerbSearchTests {
     #expect(VerbSearch.maxGuessDistance(forQueryLength: length) == expected)
   }
 
-  // A verb made in a test shares its infinitive with a corpus verb but not its gloss. Keys
-  // memoized by infinitive served it the corpus verb's gloss once the corpus had been searched.
+  // A verb made in a test shares its infinitive with a corpus verb but not its gloss, so keys
+  // memoized by infinitive would serve it the corpus verb's gloss.
   @Test func aVerbIsSearchedByItsOwnKeys() throws {
     #expect(results("go").first == "gehen")
     let real = try #require(Verb.verbs["gehen"])
@@ -227,8 +224,8 @@ struct VerbSearchTests {
     #expect(results("go", in: [impostor]).isEmpty)
   }
 
-  // Folding was seven passes of replacingOccurrences, in this order, until it became one pass.
-  // The order is the rule: ß before the digraphs, and the digraphs before the umlauts.
+  // The order of the replacements is the rule: ß before the digraphs, and the digraphs before the
+  // umlauts.
   @Test func foldMatchesItsOrderedReplacementsOnEveryInfinitiveAndConjugation() {
     func replaced(_ text: String) -> String {
       var folded = text.lowercased()

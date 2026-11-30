@@ -59,7 +59,6 @@ enum VerbCollection: Hashable, Identifiable {
     }
   }
 
-  /// The collection's verbs, alphabetically.
   func verbs(region: Region = Current.settings.region) -> [Verb] {
     Verb.verbsSortedAlphabetically.filter { contains($0, region: region) }
   }
@@ -139,8 +138,6 @@ enum VerbCollection: Hashable, Identifiable {
     URL.listDeeplink(self, source: .sharedLink)
   }
 
-  /// What the share button sends: the title, the count, the first verbs, a link that opens the
-  /// list for someone who has the app, and the App Store link for someone who does not.
   func shareText(region: Region = Current.settings.region) -> String {
     let verbs = verbs(region: region).sorted(by: .frequency)
     let sample = verbs.prefix(Self.shareSampleCount).map { $0.infinitiv.inRegion(region) }
@@ -158,13 +155,12 @@ enum VerbCollection: Hashable, Identifiable {
 
   static let ablautGroupSignalValue = "ablautGroup"
 
-  /// The groups whose key is their only verb's infinitive.
   static let oneVerbAblautExemplars = Set(AblautGroupInfo.allGroups.filter { $0.verbCount == 1 }.map(\.exemplar))
 
   /// What a signal's `collection` parameter says of this collection, or nil for nothing. Eighteen
   /// ablaut groups hold one verb, so a group's key can be a verb. A quiz or a share names a group
-  /// only as one (Josh, 2026-11-27). A view names a group of several verbs, as the browse plan
-  /// decided, but a group of one only as a group, since no signal carries a verb (2026-11-29). No
+  /// only as one (Josh, 2026-11-27). A view names a group of several verbs, but a group of one
+  /// only as a group, since no signal carries a verb (2026-11-29). No
   /// view names a group after a correction, which appears only after a wrong answer and would say
   /// which verb was missed.
   func signalValue(for name: AnalyticsName, source: AnalyticsSource) -> String? {

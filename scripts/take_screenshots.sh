@@ -372,7 +372,7 @@ tap_id() {
 # reports a blank label, indistinguishable from "nothing found".
 #
 # Probe points were validated on iPhone 17 Pro Max and iPad Pro 13-inch (M4) on
-# iOS 26.3 (in the sibling app Conjugar). They are a property of the *device*,
+# iOS 26.3. They are a property of the *device*,
 # not the app; this driver's two sims are those same device types (the iPad is
 # the renamed "Konjugieren iPad Screenshots", still an iPad-Pro-13-inch-M4-8GB),
 # so they carry over. Re-check if the device list changes.
@@ -398,8 +398,7 @@ keyboard_is_visible() {
 # "I/O > Keyboard > Connect Hardware Keyboard" menu item is what attaches/detaches it. The
 # menu acts on the FRONTMOST device window, hence the raise/frontmost guards below.
 #
-# Why the sweep needs BOTH states, which is the whole shape of this function (found in the
-# sibling app Conjugar on 2026-08-01, ported here the same day; workaround #17):
+# Why the sweep needs BOTH states, which is the whole shape of this function (workaround #17):
 #
 #   - Screen 5 must SHOW the keyboard, so it needs the hardware keyboard detached.
 #   - Every quiz answer is pasted with Cmd+V (workaround #5: axe type has no keycodes for
@@ -413,13 +412,12 @@ keyboard_is_visible() {
 # the field's contents. nav_quiz_results wants the opposite state throughout: it submits every
 # fixture answer with Cmd+V and Return and never photographs a keyboard.
 #
-# Cmd+K ("Toggle Software Keyboard") is what this did through 2026-08-01. It no longer
-# surfaces the keyboard on this toolchain (Xcode 26.3) while a hardware keyboard is
-# attached — the keystroke lands (Simulator frontmost, osascript exit 0) and nothing
-# happens, and clicking that menu item directly is equally inert, while toggling Connect
-# Hardware Keyboard works instantly. Verified by hand on Conjugar's live quiz screen. It is
-# gone rather than kept as a fallback: it cannot help, and a stray toggle of a second
-# keyboard setting makes this state machine harder to reason about.
+# Cmd+K ("Toggle Software Keyboard") does not surface the keyboard on this toolchain (Xcode
+# 26.3) while a hardware keyboard is attached — the keystroke lands (Simulator frontmost,
+# osascript exit 0) and nothing happens, and clicking that menu item directly is equally
+# inert, while toggling Connect Hardware Keyboard works instantly. It is not kept as a
+# fallback: it cannot help, and a stray toggle of a second keyboard setting makes this state
+# machine harder to reason about.
 #
 # The menu item is a TOGGLE whose checkmark is only readable while the menu is open, so
 # this never reads the setting — it clicks and then asks the screen whether the keyboard is
@@ -448,7 +446,7 @@ set_keyboard_state() {
   #
   # Retried, and never fatal. That same unenumerable window list is a race, not a steady
   # state, and the first quiz cell of a sweep runs moments after a fresh install, which is
-  # exactly when it loses. Returning non-zero here used to abort the entire sweep through
+  # exactly when it loses. Returning non-zero here would abort the entire sweep through
   # `set -e`, throwing away every remaining cell over one transient. A genuine permission
   # failure fails all three attempts and still gets a warning, and the state check reports
   # the real outcome either way, so continuing costs at most one reviewable screenshot.
@@ -456,12 +454,11 @@ set_keyboard_state() {
   # The menu click is gated on Simulator actually being frontmost, and that guard is NOT
   # redundant with the AXRaise above. Retrying does not help the case it catches: when the
   # raise silently fails to take focus, a keystroke still succeeds — it just lands in
-  # whichever app *is* frontmost. Observed on 2026-07-26 in the Conjugar repo, where a stray
-  # Cmd+K launched the Fitness app on the host Mac while the sweep reported nothing wrong.
-  # Checking frontmost first turns a silent misfire into a log line that names the app that
-  # caught it. It earns its keep: during Conjugar's 2026-08-01 sweep it correctly refused to
-  # click while Safari and then VS Code held focus, costing one retried cell instead of one
-  # shipped defect.
+  # whichever app *is* frontmost. Observed on 2026-07-26, when a stray Cmd+K launched the
+  # Fitness app on the host Mac while the sweep reported nothing wrong. Checking frontmost
+  # first turns a silent misfire into a log line that names the app that caught it. It earns
+  # its keep: it has correctly refused to click while Safari and then VS Code held focus,
+  # costing one retried cell instead of one shipped defect.
   #
   # A device can be BOOTED yet have no Simulator WINDOW: `xcrun simctl boot` does not always
   # make Simulator.app attach one when Simulator is already running, and a per-language
@@ -544,7 +541,7 @@ quiz_field_value() {
 # already had focus. With the hardware keyboard attached that was harmless. With it
 # detached (see set_keyboard_state) the same tap raises iOS's edit callout — "Paste |
 # AutoFill" — which both swallows the Cmd+V that follows AND sits in the middle of the
-# screenshot. Observed in Conjugar on 2026-08-01: an otherwise perfect quiz_mid cell with a
+# screenshot. Observed on 2026-08-01: an otherwise perfect quiz_mid cell with a
 # placeholder-empty field and the callout over the question card.
 #
 # So attempt 1 does NOT tap: it relies on the app's own focus, which is the state it
@@ -800,8 +797,7 @@ nav_quiz_results() {
   set_keyboard_state hidden
   # No tap: the field is focused after Start and re-focused after each submit, and tapping
   # it raises the edit callout that eats the paste (see paste_into_quiz_field).
-  # The fixture's length is the quiz's: ten questions since Phase 7 of the pedagogy plan, 30
-  # before it.
+  # The fixture's length is the quiz's: ten questions.
   local count
   count=$(jq length "$fixture")
   for i in $(seq 0 $((count - 1))); do

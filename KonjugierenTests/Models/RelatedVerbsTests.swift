@@ -115,8 +115,7 @@ struct RelatedVerbsTests {
     #expect(groups.contains("hängen"))
   }
 
-  // bewegen is weak when it moves something and strong, like bieten, when it induces. The row
-  // read only the primary reading's group, so bewegen appeared on no group-mate's page.
+  // bewegen is weak when it moves something and strong, like bieten, when it induces.
   @Test func strongSecondReadingJoinsItsGroupsRow() throws {
     let bewegen = try #require(Verb.verbs["bewegen"])
     try #require(bewegen.ablautGroup == nil)
@@ -132,8 +131,6 @@ struct RelatedVerbsTests {
     }
   }
 
-  // The captions received the root and the group as stored, so with Swiss spelling aufschließen's
-  // card read "Built on schließen" above chips that read schliessen and beschliessen.
   @Test func relationTitlesFollowTheRegion() throws {
     let related = try related("aufschließen")
     try #require(related.root == "schließen")
@@ -151,8 +148,6 @@ struct RelatedVerbsTests {
     }
   }
 
-  // .alphabetical returned its input unsorted, on the ground that every caller passed an
-  // alphabetical list, which the prefix pages did not.
   @Test func alphabeticalSortIsGermanOrder() {
     let verbs = ["abziehen", "abändern", "abbauen"].compactMap { Verb.verbs[$0] }
 

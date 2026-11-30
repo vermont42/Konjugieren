@@ -128,11 +128,10 @@ struct QuizLevelTests {
     }
   }
 
-  // Each kind's share of 40,000 seeded draws should sit near its weight's share of the pool, and
-  // the three Futurs, weighted 1, well below the ordinary weight of 2. A draw asks no question
-  // twice, so one draw of 40,000 would exhaust Elementary's Präteritum, 48 questions of sein,
-  // haben, and the modals, and the weights are measured over 400 draws of 100 instead, from the
-  // top 100, which holds sein, haben, and the modals, since each draw filters its verbs anew.
+  // A draw asks no question twice, so one draw of 40,000 would exhaust Elementary's Präteritum, 48
+  // questions of sein, haben, and the modals. The weights are measured over 400 draws of 100
+  // instead, from the top 100, which holds sein, haben, and the modals, since each draw filters
+  // its verbs anew.
   @Test(arguments: QuizLevel.allCases)
   func eachKindIsDrawnByItsWeight(level: QuizLevel) {
     let rounds = 400

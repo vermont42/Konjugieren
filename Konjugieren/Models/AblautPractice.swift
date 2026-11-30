@@ -114,7 +114,6 @@ extension PracticeRecord {
   }
 }
 
-/// One of the two sessions a group offers.
 struct AblautPracticeSession: Hashable, Identifiable {
   // Semantic ordering: alone comes before mixed.
   enum Mode: String {

@@ -14,7 +14,6 @@ struct AblautPracticeTests {
     try #require(AblautPracticeGroup.group(exemplar))
   }
 
-  /// One item for each of the group's key conjugations: its first asked reading's.
   private func items(of group: AblautPracticeGroup) -> [PracticeItem] {
     group.keyConjugations.compactMap(\.first)
   }
@@ -118,7 +117,6 @@ struct AblautPracticeTests {
     #expect(!fahren.isKnown(in: record(answeringRight: asked, count: 14)))
   }
 
-  /// Both readings of a key conjugation past the first box count once, not twice.
   @Test func aKeyConjugationRightInBothReadingsCountsOnce() throws {
     let fahren = try group("fahren")
     let twice = fahren.keyConjugations.filter { $0.count == 2 }
@@ -163,7 +161,6 @@ struct AblautPracticeTests {
     #expect(!singen.isKnown(in: lookedUp))
   }
 
-  /// A wrong answer starts an item over, so a group at exactly half stops being known.
   @Test func aWrongAnswerCanMakeAKnownGroupUnknownAgain() throws {
     let singen = try group("singen")
     let half = (singen.keyConjugations.count + 1) / 2
@@ -295,17 +292,14 @@ struct AblautPracticeTests {
     let one = madeGroup("one", [verbs[12]])
     var generator = SeededRNG(seed: 6)
 
-    // The only partner has one verb, so the group gives four.
     let shortPartners = infinitives(QuizDraw.ablautMixSteps(group: ten, partners: [one], count: 5, groupCount: 2, using: &generator))
     #expect(shortPartners.count == 5)
     #expect(shortPartners.contains(verbs[12].infinitiv))
 
-    // A group of one verb cannot give two, so the partners give four.
     let shortGroup = infinitives(QuizDraw.ablautMixSteps(group: one, partners: [ten], count: 5, groupCount: 2, using: &generator))
     #expect(shortGroup.count == 5)
     #expect(shortGroup.contains(verbs[12].infinitiv))
 
-    // Three verbs in all make a round of three.
     let shortBoth = infinitives(QuizDraw.ablautMixSteps(group: two, partners: [one], count: 5, groupCount: 2, using: &generator))
     #expect(Set(shortBoth) == Set(verbs[10..<13].map(\.infinitiv)))
 
@@ -408,8 +402,6 @@ extension QuizTests {
       Current.analytics as! AnalyticsSpy
     }
 
-    /// Ablaut practice end to end in one session: a group practiced alone becomes known, and
-    /// then another group's mix draws on it.
     @Test func aGroupPracticedAloneBecomesKnownAndJoinsAnotherGroupsMix() throws {
       let practice = Current.practice
       let singen = try #require(AblautPracticeGroup.group("singen"))
@@ -435,9 +427,6 @@ extension QuizTests {
       #expect(verbs.filter { singen.verbs.contains($0) }.count == 2)
     }
 
-    /// Every answer of the round wrong, and every item it asked recorded so, which a round that
-    /// asked nothing would not satisfy.
-    /// Every key conjugation of the group answered right once, which makes it known.
     private func makeKnown(_ group: AblautPracticeGroup, in practice: PracticeStore) {
       for member in group.members {
         for cell in VerbEssentialsTests.keyCells {

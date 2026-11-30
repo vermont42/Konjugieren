@@ -147,6 +147,8 @@ Assign every swept file a tier in Phase 0.
   and forum URLs that document a workaround.
 - **Ordering guarantees, deliberate silent failures, measured costs, and magic numbers** (color
   hex values, golden hashes, timeouts).
+- **A dated measurement** ("1,339 of 1,340 on 2026-11-22") is true as a record of its day. Do not
+  "correct" it from another dataset or a later run; cut it only if nothing still relies on it.
 - **Decisions among equally reasonable alternatives**, including `(Josh, YYYY-MM-DD)` rulings,
   since those explain why the code chose what a reader might "fix".
 - **Legacy-data compatibility**: a comment explaining that the code reads what an older build
@@ -192,6 +194,12 @@ or cut it; never soften it into "several".
 - **`//` inside string literals**: deeplinks such as `konjugieren://verb/…`, and `https://` test
   strings. These are code. The checker knows the difference; a naive grep does not.
 - **Domain uses of the narration words** (see Delete).
+- **A Swift regex literal** whose pattern holds a quote, such as `/(?:systemName):\s*"([^"]+)"/`.
+  The checker reads its quotes as a string and reports a code change in a comment-only file
+  (Conjugar's `SymbolValidityTests.swift`). Read that file's diff by eye.
+- **A label that is a legend.** Per-case labels that restate a case name are clutter, unless
+  they define shorthand that comments elsewhere use. Conjugar's `// PI`, `// PS` labels on
+  `EngineTense` looked like restatements and were the only key to the engine's notation.
 
 ## Standing rulings
 
@@ -229,6 +237,19 @@ ruling that names an app applies only in that app; there the name is scope, not 
 - **Ablaut in tests**: the mixed-case expected value encodes it, so the parallel prose comment
   goes; the `// Note:` comments explaining a surprising engine choice (ß preserved after a short
   vowel, treten's merged -tt) stay.
+
+**Conjugar**
+
+- **Game files**: judge each comment by the governing test, not by Conjuguer's blanket rule.
+  Descriptive helper docs, mechanic labels, and narrated steps go; magic numbers, workarounds,
+  sign conventions, and whys stay. The debug launch-variable docs on `GameState` go too, since
+  `docs/game.md` lists the hooks; only `CONJUGAR_GAME_TIME_SCALE`'s, which says why it exists,
+  stays.
+- **A view's type doc** stays if it adds a fact the body cannot show; one that only lists what
+  the body draws goes.
+- **The engine's slot shorthand** (`PI`, `PS{all}`, `IMP{2s}`, STR/WK, `subj-from-1s`, feature
+  ids such as `sp-end`) is the engine's vocabulary, not a citation of the reference taxonomy, so
+  it stays. So does its legend, the `// PI`, `// PS`, … labels on `EngineTense`'s cases.
 
 **Conjuguer**
 
@@ -280,6 +301,12 @@ this one spends the same window, so treat it as a gauge and keep headroom.
   deletion and checking each correction against the data, cost about 3. The whole run went from 5%
   to 15%, so a full sweep of a repo this size fits one window with room to spare, and a delta
   sweep should cost a fraction of that.
+- **Conjugar, full sweep:** about 8,400 non-header comment lines in 25 batches of 280 to 425
+  lines (23 Strict, one Permissive, one Docs), five waves of 2, 6, 6, 6, and 5 Sonnet agents. A
+  batch cost about 0.5 points. The whole run went from 16% to 39%, so Phase 2 and Phase 3 came to
+  roughly 10: the diff was 2,766 lines out, and the orchestrator read the engine, game, and
+  linguistic-test deletions in full and restored about a dozen comments. Briefing each agent
+  through a file in the scratchpad ("your brief is in …") kept the orchestrator's context small.
 
 ## Procedure
 
@@ -388,6 +415,11 @@ Rules:
   Rewrap a trimmed comment to the file's width (about 100 columns).
 - Do not soften a specific figure into a vague one ("eleven" into "several"): keep it if it
   is still true, or delete the sentence.
+- In tests, a note saying which sense of a verb a test pins, or why an expected form is
+  surprising (a divergence between two tenses, a control case, a doubled letter), is a
+  linguistic keep even when the expected value sits beside it. A test name rarely holds it.
+- Correct a linguistic claim only with evidence from the engine or its data, never from your
+  own sense of the spelling. An accent that looks wrong may mark a hiatus.
 - Do not move comments between declarations. A doc stacked above the wrong one is deleted,
   or listed under UNCERTAIN.
 - When a trim drops a "so that …" clause as history, check that the why survives: restate it
@@ -427,7 +459,9 @@ against is a lost *why*, not a surviving label.
    comment CLAUDE.md names as the model keep. Restore any deleted comment that
    passes the governing test. Read every EDIT in the reports for quality and style, and verify
    each correction against the code or data it cites, since a wrong correction is worse than the
-   stale comment it replaced.
+   stale comment it replaced. In Conjugar's first run three of some twenty corrections were
+   wrong: a count of ten tenses "corrected" to eleven (the -ra and -se forms are one tense), a
+   correct linguistic term struck as wrong, and dated measurements recomputed from another file.
 3. **Rescan for provenance** with the Phase 0 command. Hits that remain should each be a deliberate
    keep.
 4. **Lint, build, and test** with the repo's commands from its `CLAUDE.md`. SwiftLint catches the
@@ -445,7 +479,8 @@ three apps or under the swept one, and to the taxonomy if it names a new class.
 ### Phase 4: Close (orchestrator)
 
 1. **Commit** the sweep as the swept repo's `CLAUDE.md` directs, since the three repos' commit rules
-   differ. One commit, subject
+   differ. Where that file forbids the session to commit (Conjugar's does), leave the sweep in the
+   working tree and give Josh the full commit message, trailer included, for his own commit. One commit, subject
    `Sweep comments added since <BASE short hash>` (or `Sweep every comment` for a full sweep). The
    body gives the counts by class (deleted, trimmed, provenance stripped, kept with a reason) and
    names any Standing ruling added. **End the body with the trailer** that the next run finds,

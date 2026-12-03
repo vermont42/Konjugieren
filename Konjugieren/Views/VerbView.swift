@@ -78,7 +78,7 @@ struct VerbView: View {
                 .speakOnTap(reading.translation, localeString: UttererLocale.english)
             }
 
-            HStack(spacing: 8) {
+            FlowLayout(spacing: 8) {
               metadataPill(tint: .customYellow) {
                 Label(reading.family.displayName, systemImage: "tag")
                   .accessibilityLabel(Text(verbatim: reading.family.displayName))
@@ -97,6 +97,25 @@ struct VerbView: View {
                 Label("#\(verb.frequency)", systemImage: verb.frequencyIcon)
                   .accessibilityLabel(Text(verbatim: "#\(verb.frequency)"))
               }
+
+              if case .separable = reading.prefix {
+                metadataPill(tint: .customRed) {
+                  Label(L.BrowseableFamily.separable, systemImage: "arrow.left.arrow.right")
+                }
+              } else if case .inseparable = reading.prefix {
+                metadataPill(tint: .customRed) {
+                  Label(L.BrowseableFamily.inseparable, systemImage: "link")
+                }
+              }
+
+              if let ablautGroup = reading.ablautGroup {
+                metadataPill(tint: .customYellow, bordered: true) {
+                  Label(ablautGroup.inUserRegion, systemImage: "figure.and.child.holdinghands")
+                    .accessibilityLabel(Text(verbatim: ablautGroup.inUserRegion))
+                    .germanPronunciation()
+                    .speakOnTap(ablautGroup.inUserRegion)
+                }
+              }
             }
             .font(.subheadline)
 
@@ -105,30 +124,6 @@ struct VerbView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .germanPronunciation(forReal: UserLocale.isGerman)
-            }
-
-            if reading.prefix != .none || reading.ablautGroup != nil {
-              HStack(spacing: 8) {
-                if case .separable = reading.prefix {
-                  metadataPill(tint: .customRed) {
-                    Label(L.BrowseableFamily.separable, systemImage: "arrow.left.arrow.right")
-                  }
-                } else if case .inseparable = reading.prefix {
-                  metadataPill(tint: .customRed) {
-                    Label(L.BrowseableFamily.inseparable, systemImage: "link")
-                  }
-                }
-
-                if let ablautGroup = reading.ablautGroup {
-                  metadataPill(tint: .customYellow, bordered: true) {
-                    Label(ablautGroup.inUserRegion, systemImage: "figure.and.child.holdinghands")
-                      .accessibilityLabel(Text(verbatim: ablautGroup.inUserRegion))
-                      .germanPronunciation()
-                      .speakOnTap(ablautGroup.inUserRegion)
-                  }
-                }
-              }
-              .font(.subheadline)
             }
           }
           .padding(.horizontal)
@@ -238,7 +233,6 @@ struct VerbView: View {
     .onChange(of: scenePhase) {
       visits.scenePhaseChanged(to: scenePhase)
     }
-    .navigationTitle(verb.infinitiv.inUserRegion)
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
       // A page opened from a quiz's held correction starts no second quiz over the first.

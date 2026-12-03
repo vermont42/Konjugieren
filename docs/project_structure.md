@@ -511,7 +511,8 @@ prompts/                       # What Josh wrote to get Claude to do something. 
 ├── pedagogy.md                # Asks whether the quiz is pedagogically sound and how to improve it; answered by docs/pedagogy_research.md
 ├── pedagogy_review.md         # Asks for a review of the code that plans/pedagogy_implementation.md built (e385749 to 4d22060), output to plans/pedagogy_fixes.md as a phased plan to fix the findings, every phase waiting for Josh before git
 ├── telemetry.md               # Asks for the usage data of all three apps from TelemetryDeck; answered by docs/telemetry_usage.md
-└── verb_browse_review.md      # Asks for a review of the code that plans/browse_and_verb_implementation.md built; answered by docs/verb_browse_review.md
+├── verb_browse_review.md      # Asks for a review of the code that plans/browse_and_verb_implementation.md built; answered by docs/verb_browse_review.md
+└── verbview_fixes.md          # Asks to drop the verb page's navigation-bar title and to flow its metadata pills, both broken at large Dynamic Type sizes
 
 scripts/
 ├── check_docs.py              # Asserts the checkable claims the docs make about themselves: corpus/ablaut/test counts in the four cache files, relative-link targets, roadmap commit hashes, the kaikki attribution invariant, every analytics signal, key, and source named in feature_architecture.md § Analytics, and etymology completeness

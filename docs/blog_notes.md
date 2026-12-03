@@ -14118,3 +14118,23 @@ Josh ruled on four classes, all now Standing rulings: a `///` that states a cont
 could carry stays, with the rename candidate listed in the sweep commit; a one-word worked example
 on an enum case stays; a why explained in two files keeps one copy, at the code that implements
 it; and a thin doc stays only if its extra clause states a fact the signature cannot.
+
+## The Verb Page at Large Text Sizes (2026-12-03)
+
+Two things broke on the verb page at the largest non-accessibility Dynamic Type size, both visible
+on besingen. The navigation bar truncated the infinitive to "besing…", squeezed between the back
+button and the three toolbar buttons. And the first metadata pill, "Strong", broke across two lines
+as "Stron / g".
+
+The title fix follows Conjuguer, whose verb page sets no navigation title at all. The infinitive
+already heads the page in large serif type, so the bar's copy was a duplicate that could only lose.
+`.navigationBarTitleDisplayMode(.inline)` stays, so the page does not inherit the Verbs tab's
+large-title mode and reserve an empty band above the infinitive.
+
+The pill bug came from layout rather than from the pills. They sat in two fixed `HStack` rows, three
+then two, and an `HStack` that cannot fit its children compresses them, so the widest row squeezed
+its first pill until its text wrapped. All five pills now share the `FlowLayout` that
+`RelatedVerbsView` and the quiz screens already used. It puts as many pills on a row as fit, so a
+pill shrinks only when it alone is wider than the screen. On the iPhone 17 simulator, besingen
+flows 3 / 2 at XXXL and 2 / 2 / 1 at Accessibility Large. The southern-auxiliary note, which sat
+between the two old rows, now follows the whole flow, since the row it annotated no longer exists.

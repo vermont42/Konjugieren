@@ -1,72 +1,59 @@
-# Version 1.3
+# Version 1.5
 
 ## English
 
-Master German verb conjugations with 3,572 verbs across all conjugationgroups: the definitive reference and quiz app for German learners.
+Master German verb conjugations with 3,572 verbs across all conjugationgroups: the definitive reference and practice app for German learners.
 
 FEATURES
 
 Complete Conjugation Reference
 
-Browse and search 3,572 German verbs with full conjugations across fourteen conjugationgroups:
-• Simple: Präsens Indikativ, Präteritum Indikativ, Imperativ
-• Konjunktiv: Präsens Konjunktiv I, Präteritum Konjunktiv II
-• Compound: Perfekt, Plusquamperfekt, Futur (Indikativ, Konjunktiv I, Konjunktiv II)
-• Participles: Perfektpartizip, Präsenspartizip
+Every verb fully conjugated in fourteen conjugationgroups, from Präsens Indikativ to Plusquamperfekt Konjunktiv II, plus both participles. Strong verbs show their vowel changes in color: singen → sang → gesungen. Three standard varieties: North Germany, Austria, and Switzerland, with Swiss ß-free spelling.
 
-Three standard varieties: North Germany, Austria, and Switzerland, with Swiss ß-free spelling.
+Search That Understands German
 
-Interactive Quiz
+• Search by infinitive, English meaning, or any conjugation: ging finds gehen, and stand auf finds aufstehen
+• Spelling is forgiving: uebernehmen finds übernehmen, and ginng suggests gehen
+• Related Verbs lead from anerkennen to kennen, bekennen, and verkennen
+• My Verbs keeps starred and recent verbs, and Collections track your progress through the modal verbs, the 100 most frequent verbs, and every ablaut group
 
-Test your knowledge with timed 30-question quizzes:
-• Four levels, from Beginner to Advanced: start with the conjugationgroups and verbs German uses most, and add the rest as you go
-• Audio feedback for correct and incorrect answers
+Practice Hub
+
+• Ten-question rounds at four levels, Beginner to Advanced, adding conjugationgroups and verbs as you progress
+• Grading that accepts ue for ü, a leading pronoun, and Duden's alternate conjugations
+• Corrections that name the error: a strong verb conjugated as weak, the wrong auxiliary, a misplaced prefix
+• A practice record, kept on your device, that brings each item back for review at growing intervals
+• Seven exercises: Verb Essentials, Ablaut Groups, Name the Conjugation, Sentences, Which Fits Here?, Speed Round, and a Daily Session with a streak
+• A Daily Challenge, and custom quizzes to share with a class by link or QR code
 
 Conjugation Tutor (Apple Intelligence)
 
-Get one-on-one help from an Apple Intelligence-powered tutor, right on your device:
-• Ask conjugation questions in plain English: "How do you say 'I would have sung' in German?"
-• Receive clear explanations of conjugation rules and patterns
-• Requires Apple Intelligence; all processing stays on-device
+Ask an on-device tutor in plain English: "How do you say 'I would have sung' in German?" Requires Apple Intelligence; all processing stays on your device.
 
 Retro Arcade Game
 
-Konjugieren also features a German-themed retro arcade shooter. Tilt your device to steer a pretzel and fire German-flag bullets at a 6×6 grid of top hats, beer steins, dachshunds, and cuckoo clocks. Collect power-ups, dodge dive-bombers, and survive rotating mechanics. How long can you hold the line?
+Tilt your device to steer a pretzel and fire German-flag bullets at a 6×6 grid of top hats, beer steins, dachshunds, and cuckoo clocks.
 
-Game Center Leaderboards and Achievements
+Game Center
 
-Compete globally on the way to conjugation mastery, on a leaderboard for each quiz level, and earn achievements as you master the patterns of each level and the most used strong verbs.
+A leaderboard for each quiz level, and achievements for mastering each level's patterns and the most used strong verbs.
 
 Widgets, Shortcuts, and More
 
 • Home Screen and Lock Screen widgets: Verb of the Day and interactive Conjugation Quiz
-• Siri, Shortcuts, and Spotlight integration for quick access to any verb
-• Control Center controls for launching quizzes and random verbs
-• Live Activities for quiz and game sessions on the Lock Screen and Dynamic Island
-
-Ablaut Highlighting
-
-Watch vowel changes come alive. Strong verbs display their ablaut patterns visually:
-• singen → sang → gesungen
-• sehen → sah → gesehen
+• Siri, Shortcuts, and Spotlight lookup
+• Control Center controls for quizzes and random verbs
+• Live Activities on the Lock Screen and Dynamic Island
 
 Accessibility and Localization
 
-Fully accessible to VoiceOver users, with ablaut changes announced clearly and semantic headings throughout. Toggle conjugationgroup names between German and English.
-
-Designed for iPad
-
-Every view adapts to iPad's generous screen: multi-column grids, side-by-side conjugation tables, and family showcase panels.
+Fully accessible to VoiceOver users, with ablaut changes announced clearly. Toggle conjugationgroup names between German and English. Every view adapts to iPad.
 
 EDUCATIONAL DEPTH
 
-Konjugieren goes beyond simple conjugation tables. Each conjugationgroup includes detailed articles explaining formation, usage, and historical context, with literary examples from Goethe, Kafka, Mann, the Grundgesetz, and the Luther Bible. Every verb ships an example sentence, most of them drawn from published German writing.
+Each conjugationgroup has an article on formation, usage, and history, with literary examples from Goethe, Kafka, Mann, the Grundgesetz, and the Luther Bible. Every verb ships an example sentence, most drawn from published German, and an etymology traced nearly to Proto-Indo-European, with cognates from English, Latin, Greek, Gothic, and Old Norse. Browse seven ways: strong, weak, mixed, -ieren, separable, inseparable, and by ablaut group.
 
-Deep Etymologies
-
-Trace each verb to its roots, nearly all the way to Proto-Indo-European, with cognates from English, Latin, Greek, Gothic, and Old Norse. Browse seven ways: strong, weak, mixed, -ieren, separable, inseparable, and by ablaut group.
-
-Conjugate with confidence. Learn German verbs the right way.
+Learn German verbs the right way.
 
 A PERSONAL TRIBUTE
 
@@ -80,70 +67,56 @@ Though Ryan never truly knew her father, Cliff's love for his family has echoed 
 
 ## German
 
-Meistern Sie die deutsche Verbkonjugation mit 3.572 Verben in allen Konjugationsgruppen: die definitive Referenz- und Quiz-App für Deutschlernende.
+Meistern Sie die deutsche Verbkonjugation mit 3.572 Verben in allen Konjugationsgruppen: die definitive Referenz- und Übungs-App für Deutschlernende.
 
 FUNKTIONEN
 
 Vollständige Konjugationsreferenz
 
-3.572 deutsche Verben, vollständig konjugiert in vierzehn Konjugationsgruppen:
-• Einfach: Präsens, Präteritum, Imperativ
-• Konjunktiv: Präsens und Präteritum (I und II)
-• Zusammengesetzt: Perfekt, Plusquamperfekt, Futur (Indikativ, Konjunktiv I, II)
-• Partizipien: Perfekt- und Präsenspartizip
+Jedes Verb vollständig konjugiert in vierzehn Konjugationsgruppen, vom Präsens Indikativ bis zum Plusquamperfekt Konjunktiv II, dazu beide Partizipien. Starke Verben zeigen ihre Vokalwechsel in Farbe: singen → sang → gesungen. Drei Standardvarianten: Norddeutschland, Österreich und Schweiz, mit Schweizer ss-Schreibung.
 
-Drei Standardvarianten: Norddeutschland, Österreich und Schweiz, mit Schweizer ss-Schreibung.
+Eine Suche, die Deutsch versteht
 
-Interaktives Quiz
+• Suche nach Infinitiv, englischer Bedeutung oder jeder Konjugation: ging findet gehen, stand auf findet aufstehen
+• Nachsichtig bei der Schreibung: uebernehmen findet übernehmen, ginng schlägt gehen vor
+• Verwandte Verben führen von anerkennen zu kennen, bekennen und verkennen
+• Meine Verben sammelt markierte und zuletzt geöffnete Verben; Sammlungen wie die Modalverben oder jede Ablautgruppe zeigen Ihren Fortschritt
 
-Zeitgesteuerte Quiz mit je 30 Fragen:
-• Regulär: alltägliche Konjugationsgruppen
-• Lächerlich: gesamtes Spektrum mit 2× Punktemultiplikator
-• Akustisches Feedback für richtige und falsche Antworten
+Übungszentrale
+
+• Runden zu zehn Fragen auf vier Stufen, Einstieg bis Oberstufe, mit immer mehr Konjugationsgruppen und Verben
+• Akzeptiert ue für ü, ein vorangestelltes Pronomen und die Nebenformen des Dudens
+• Korrekturen benennen den Fehler, etwa ein schwach konjugiertes starkes Verb oder das falsche Hilfsverb
+• Ein Übungsprotokoll auf Ihrem Gerät legt jeden Lernpunkt in wachsenden Abständen wieder vor
+• Sieben Übungen: Verb-Grundlagen, Ablautgruppen, Konjugationen bestimmen, Lückensätze, Was passt hier?, Blitzrunde und eine Tägliche Übung mit Serie
+• Eine Tägliche Herausforderung und eigene Quizze, per Link oder QR-Code teilbar
 
 Konjugations-Tutor (Apple Intelligence)
 
-Persönliche Hilfe von einem Apple-Intelligence-Tutor, direkt auf Ihrem Gerät:
-• Stellen Sie Fragen in natürlichem Deutsch: „Was ist der Konjunktiv II Perfekt von singen?"
-• Verständliche Erklärungen zu Konjugationsregeln und -mustern
-• Erfordert Apple Intelligence; alles bleibt auf dem Gerät
+Fragen Sie den Tutor in natürlicher Sprache: „Was ist der Konjunktiv II Perfekt von singen?“ Erfordert Apple Intelligence; alles bleibt auf dem Gerät.
 
 Retro-Arcade-Spiel
 
-Konjugieren bietet außerdem ein deutsches Retro-Arcade-Spiel: Steuern Sie per Neigung eine Brezel und schießen Sie auf ein 6×6-Raster aus Zylindern, Bierkrügen, Dackeln und Kuckucksuhren. Sammeln Sie Power-ups und überleben Sie wechselnde Spielmechaniken.
+Steuern Sie per Neigung eine Brezel und schießen Sie auf ein 6×6-Raster aus Zylindern, Bierkrügen, Dackeln und Kuckucksuhren.
 
-Game-Center-Bestenlisten und -Erfolge
+Game Center
 
-Messen Sie sich weltweit auf dem Weg zur Meisterschaft, und erringen Sie Erfolge, wenn Sie die Muster jeder Stufe und die wichtigsten starken Verben beherrschen.
+Bestenlisten für jede Stufe und Erfolge für gemeisterte Muster und starke Verben.
 
 Widgets, Kurzbefehle und mehr
 
 • Widgets für Home- und Sperrbildschirm: Verb des Tages und Konjugationsquiz
-• Siri, Kurzbefehle und Spotlight für jedes Verb
-• Kontrollzentrum-Steuerungen für Quiz und zufällige Verben
-• Live-Aktivitäten auf Sperrbildschirm und in der Dynamic Island
-
-Ablaut-Hervorhebung
-
-Vokalveränderungen werden sichtbar. Starke Verben zeigen ihre Ablautmuster:
-• singen → sang → gesungen
-• sehen → sah → gesehen
+• Siri, Kurzbefehle und Spotlight
+• Steuerelemente im Kontrollzentrum
+• Live-Aktivitäten für Quiz und Spiel
 
 Barrierefreiheit und Lokalisierung
 
-Vollständig zugänglich für VoiceOver-Nutzer, mit angesagten Ablautänderungen und semantischen Überschriften. Konjugationsgruppennamen lassen sich umschalten: Deutsch oder Englisch.
-
-Für das iPad konzipiert
-
-Jede Ansicht passt sich dem großzügigen iPad-Bildschirm an: mehrspaltige Raster, nebeneinander angeordnete Konjugationstabellen und Verbfamilien-Übersichten.
+Vollständig mit VoiceOver nutzbar, samt angesagter Ablautwechsel. Namen der Konjugationsgruppen auf Deutsch oder Englisch. Jede Ansicht passt sich dem iPad an.
 
 PÄDAGOGISCHE TIEFE
 
-Konjugieren geht über einfache Tabellen hinaus. Zu jeder Konjugationsgruppe gibt es Artikel zu Bildung, Verwendung und Geschichte, mit literarischen Beispielen von Goethe, Kafka, Mann, dem Grundgesetz und der Lutherbibel. Jedes Verb bringt einen Beispielsatz mit, meist aus veröffentlichter deutscher Prosa.
-
-Tiefe Etymologien
-
-Verfolgen Sie jedes Verb zu seinen Wurzeln, fast alle bis ins Urindogermanische, mit Verwandten aus dem Englischen, Lateinischen, Griechischen, Gotischen und Altnordischen. Sieben Zugänge: starke, schwache, gemischte, -ieren-, trennbare, untrennbare Verben und Ablautgruppen.
+Artikel zu Bildung, Verwendung und Geschichte jeder Konjugationsgruppe, mit literarischen Beispielen von Goethe, Kafka, Mann, dem Grundgesetz und der Lutherbibel. Zu jedem Verb ein Beispielsatz, meist aus veröffentlichtem Deutsch, und eine Etymologie fast bis ins Urindogermanische, mit Verwandten vom Englischen bis zum Altnordischen. Sieben Zugänge: starke, schwache, gemischte, -ieren-, trennbare, untrennbare Verben und Ablautgruppen.
 
 Lernen Sie deutsche Verben richtig.
 

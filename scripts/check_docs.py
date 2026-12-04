@@ -336,6 +336,57 @@ def check_etymology_completeness():
     return failures
 
 
+# ---------------------------------------------------------------------------
+# Check 7: App Store text fits App Store Connect
+# ---------------------------------------------------------------------------
+
+# App Store Connect caps both the description and What's New in This Version at 4,000
+# characters per localization (Apple's "Platform version information" reference, checked
+# 2026-08-27). The limit is easy to forget: on 2026-12-04 the 1.3 description already sat at
+# 4,123 (English) and 4,094 (German) before any 1.5 material went in, and the first 1.5
+# release-notes draft ran 4,489 and 4,977. Python's len() counts code points, which matches
+# App Store Connect's count for this text: it has no emoji or other astral characters.
+STORE_TEXT_LIMIT = 4000
+
+
+def store_sections(text):
+    """Yield (heading, body) for each "## <Language>" section, body ending at the next one or
+    at a version heading (release_notes.txt runs versions together in one file).
+
+    The heading must be the whole line. A paragraph may itself begin "Version 1.5 rebuilds…",
+    and the first version of this check stopped there, measured the English as empty, and
+    passed a 4,489-character draft."""
+    for match in re.finditer(
+        r"^## (\w+)\n(.*?)(?=^## |^Version \S+$|\Z)", text, re.MULTILINE | re.DOTALL
+    ):
+        yield match.group(1), match.group(2).strip()
+
+
+def check_store_text_lengths():
+    """Each language of description.md and of every version in release_notes.txt fits."""
+    failures = []
+    targets = [("docs/description.md", None), ("docs/release_notes.txt", r"^Version (\S+)$")]
+    for name, version_re in targets:
+        text = (REPO / name).read_text()
+        # Label each section with its version where the file holds several.
+        blocks = [(None, text)]
+        if version_re:
+            starts = list(re.finditer(version_re, text, re.MULTILINE))
+            blocks = [
+                (m.group(1), text[m.end():starts[i + 1].start() if i + 1 < len(starts) else None])
+                for i, m in enumerate(starts)
+            ]
+        for version, block in blocks:
+            for language, body in store_sections(block):
+                if len(body) > STORE_TEXT_LIMIT:
+                    where = f"{name} " + (f"{version} " if version else "")
+                    failures.append(
+                        f"{where}{language}: {len(body):,} characters, over the "
+                        f"{STORE_TEXT_LIMIT:,} App Store Connect allows"
+                    )
+    return failures
+
+
 CHECKS = [
     ("corpus counts in cache files", check_corpus_counts),
     ("relative links", check_links),
@@ -343,6 +394,7 @@ CHECKS = [
     ("source attribution invariant", check_attribution),
     ("analytics vocabulary documented", check_analytics_documented),
     ("etymology completeness claim", check_etymology_completeness),
+    ("App Store text within 4,000 characters", check_store_text_lengths),
 ]
 
 

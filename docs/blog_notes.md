@@ -14138,3 +14138,75 @@ its first pill until its text wrapped. All five pills now share the `FlowLayout`
 pill shrinks only when it alone is wider than the screen. On the iPhone 17 simulator, besingen
 flows 3 / 2 at XXXL and 2 / 2 / 1 at Accessibility Large. The southern-auxiliary note, which sat
 between the two old rows, now follows the whole flow, since the row it annotated no longer exists.
+
+## The 1.5 release copy (2026-12-04)
+
+Josh expects no more features or fixes before 1.5 and asked for both languages of its notes in
+`docs/release_notes.txt`, remembering the main changes as the browse, verb, and quiz screens. 1.5
+holds everything since e73f3bc, the 1.4 copy of 2026-08-27: about 230 commits, nearly all from the
+browse plan, the pedagogy plan, the defect plan, and the two fix plans that followed them. The
+inventory came from this journal and the README, which the 2026-11-16 refresh had already turned
+into a summary of the two halves of the app.
+
+**The first draft did not fit.** Apple caps What's New at 4,000 characters, and a draft modeled on
+1.3's five paragraphs ran 4,489 characters in English and 4,977 in German. German runs about 12%
+longer than the English here, so the English is the budget that matters. The final copy is 3,127
+and 3,518. Cutting from the long draft rather than writing to length up front was the cheaper
+way to choose: what to drop was visible once everything was on the page.
+
+**Two fixes left out because they never shipped.** The second Live Activity (2026-11-22) came
+from quizzes in sheets, and every sheet quiz (a collection, a practice set from a link) is new in
+1.5. The iPad arrow-key bug (2026-11-27) lived in keyboard navigation of search results, also new.
+The rule worth keeping: a bug fixed in a feature that has not yet shipped is not a release-note
+fix. The large-text truncation on the verb page went too, for length.
+
+**Counts recomputed, not lifted.** Comparing `Verbs.xml` at e73f3bc with today's file: 120 verbs
+have more than one reading (114 with two, 6 with three), against 44 in 1.4, and 132 verbs changed
+their auxiliary or gained a reading, which the notes round to "about 130". `GapSentences.json`
+holds 736 sentences, matching the README.
+
+**Two sentences rest on facts outside the app.** "Almost nobody finished one" comes from the
+2026-11-10 pedagogy research: TelemetryDeck counted 45 quiz starts and no completions of thirty
+questions. And the German uses the app's own labels (Einstieg … Oberstufe, Meine Fehler üben,
+Konjugationen bestimmen, Lückensätze, Was passt hier?) so that a reader can find each named screen.
+
+One stale claim surfaced along the way, and Josh had it fixed the same day. The README said the verb page "names each
+conjugationgroup twice ("Präteritum Indikativ, also Imperfekt")", but the "also" line was retired
+on 2026-11-28 in favor of the Info articles. It now points to the articles.
+
+Josh cut the "Almost nobody finished one" sentence and the old-quiz sentence before it from both languages, so
+the copy opens on what the quiz is rather than what it was. That leaves 2,965 and 3,316 characters.
+
+*Release* comes through Old French *relaissier* from Latin *relaxāre*, "to loosen again", the
+verb behind *relax*. Notes for a build that must wait for a new MacBook in 2027 are, for now, a
+release with the loosening still to come.
+
+## The App Store description, rewritten to fit (2026-12-04)
+
+Josh asked for `docs/description.md` to match the app, noting that he is near the character
+limit and tends to forget it. He was past it. The 1.3 text measured 4,123 characters in English
+and 4,094 in German against App Store Connect's 4,000, so the description had been over since
+the levels, leaderboards, and achievements went in piece by piece in November. The German also
+still offered the Regulär and Lächerlich modes that Pedagogy Phase 5 retired, and both languages
+promised timed 30-question quizzes. `docs/release.md` step 5 had already said the description
+wanted rewriting as a whole, not checking.
+
+The rewrite adds what 1.5 brings (a search section and a Practice Hub section that names the
+seven exercises), and pays for it. The fourteen-item conjugationgroup list became one sentence.
+Ablaut highlighting and iPad support lost their own headings and became a sentence each. The
+Tutor paragraph and the arcade blurb were shortened, the separate Deep Etymologies heading was
+folded into Educational Depth, and the audio-feedback bullet went. The dedication is untouched.
+The result is 3,887 characters in English and 3,944 in German, the German taking a few more cuts
+of its own ("mit Verwandten vom Englischen bis zum Altnordischen"). The German keeps its Sie and
+uses the app's labels for the exercises, and its Tutor example now closes with a curly quote
+instead of the straight one it had.
+
+**The limit is now a check.** `check_docs.py` gained `check_store_text_lengths`, which measures
+each language of `description.md` and of every version in `release_notes.txt`. This is the
+script's founding lesson again: a limit that has to be remembered will be forgotten. It was
+proven against the committed 1.3 description and the first 1.5 notes draft, and its first version
+was wrong in an instructive way. It ended a section at any line beginning "Version ", and the
+1.5 English paragraph begins "Version 1.5 rebuilds the quiz", so the check measured that section
+as empty and passed the 4,489-character draft. The earlier measuring script in this session had
+tripped on the same line. Both now require the heading to be the whole line. A check that passes
+should be made to fail on purpose before anyone trusts its silence.

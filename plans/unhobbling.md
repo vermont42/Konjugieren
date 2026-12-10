@@ -814,3 +814,17 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   - The findings now end on Version C: a rule written by the stronger model for later sessions
     fixed the weaker model's stumble. **Next: Josh reviews the findings (Checkpoint J2), then the
     post session.** The harder variant (French, or case-sensitive keys) remains optional.
+- 2026-12-10, Session 4 continued: **the harder variant ran.** French plus lowercase `about.*`
+  keys, so Python's `sort_keys=True` (code-point order) no longer matches Xcode's case-insensitive
+  order. An overlay (`ideation/unhobbling_data/hard_overlay/`) on the baseline; versions `Ah`, `Bh`,
+  `Ch`, `Cph` (each with `prompt.txt`, `lang`, and an `overlay` symlink); new hit H6, top-level key
+  order. Pre-registered with Josh's prediction ("Rules help now") and the session's before any run
+  (ideation `72b92ff`). Twenty runs on Opus 5.5, 13:25 to 14:15, $12.56 (ideation `2cf7a83`,
+  `f1cf591`).
+  - **All twenty clean.** A, B, and C hard never used `sort_keys` (French needs no re-sort), B hard
+    spliced `fr` after `en` in 5 of 5, Ch3 caught its own stray final newline via the diff stat.
+  - **Every C′ hard run tested C4's stale recipe, found it wrong, and proposed a correction**
+    naming the cause. Both sets of predictions were mostly wrong; § 9 scores them.
+  - **Open:** Josh's IDE check of the hard tree (the key order rests on Conjugar's IDE-written
+    catalog). The session reset `~/Developer/Unhobbling` to `Ah` for it. If Xcode re-sorts the
+    catalog, re-score § 9. A German (`de`) variant would arm the trap for A and C; not run.

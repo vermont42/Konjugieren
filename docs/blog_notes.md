@@ -14481,3 +14481,30 @@ That closes the loop Josh imagined for his meta-rule, with a twist he did not fo
 stronger model and read by a weaker one. The runner gained two small things on the way. The
 version now comes from the run ID's letters, so `Cp1_o48` means C′, and the snapshot hook now also
 fires on failed calls. It caught two failures the old hook would have missed.
+
+## The harder variant, and a rule that corrected itself (2026-12-10)
+
+The main runs could not test two facts of Xcode's format that a reader cannot see in the file:
+localizations go in alphabetical order inside an entry, and keys sort ignoring case. Before
+designing the variant, the session checked both against catalogs the Xcode IDE wrote for Josh's
+other apps. Conjugar's 589 keys follow case-insensitive order exactly, and Konjugieren's catalog
+puts *gebären* before *geben*, so Xcode ignores diacritics as well. The variant then asked for
+French and lowercased the four About keys. French belongs after `en`, where Version B's habit of
+splicing first would be wrong. And Python's `sort_keys=True` now moves the `about.*` entries to the
+bottom, a 44-line churn in perfectly valid JSON. Josh predicted the rules would help. The session
+predicted each rule would fail in its own way, and wrote that down before the first run.
+
+Both were mostly wrong. All twenty runs finished clean. The A and C runs never touched
+`sort_keys`, and reading them beside the main runs explains why: `sort_keys` had never been a
+habit, only a way to get `ca` in front of `en`. French needs no re-sorting, so the trap never
+armed. That was a design miss, and the findings say so. A language that sorts before English,
+German say, would have armed it. Every B run moved its splice to after the `en` block. One C run
+wrote the old stray newline, saw it in the diff stat in the same call, and took it out.
+
+The best result came from C′, which carried the rule a Catalan run had written that morning:
+`sort_keys=True` "reproduces Xcode's formatting byte-for-byte." On this file that promise is false.
+All five runs tested it before writing, found it wrong, and proposed a corrected rule that named
+the reason: Python sorts by code point, and Xcode ignores case. Not one of them churned the file
+even once. In Phase 7, a true promise sent Opus 4.8 to check. Here a false one sent Opus 5.5 to
+check, and the check caught the rule. Josh's meta-rule not only grows rules. It
+maintains them.

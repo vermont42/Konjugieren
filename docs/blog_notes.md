@@ -14388,3 +14388,14 @@ that Conjugar's rules record. So the meta-rule did grow environment rules, just 
 experiment expected. The facts that tripped Konjugieren in February are visible in the file, and a
 model that reads before it writes now finds them. The facts these runs proposed were the ones the
 file could not show.
+
+## Two facts about headless children, promoted to CLAUDE.md (2026-12-10)
+
+Of the environment facts the Unhobbling orchestration hit, two apply to any session that starts a
+`claude -p` child, so Josh had them added to CLAUDE.md in a new section, "Starting Headless
+`claude -p` Children." A child inherits about fifteen `CLAUDE*` variables from the session that
+starts it, its scratchpad path among them, and so runs in a context Josh's own sessions never
+have. And a transcript's `api-request-blob` records, which replay each request as sent, double any
+naive count of tool calls but are the truest record of what the model saw. It is fitting that the
+experiment ended by adding two environment facts to the CLAUDE.md that started it: neither could
+have been known before it was hit.

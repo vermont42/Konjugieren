@@ -39,6 +39,36 @@ Remove this section when the constraint lifts.
 If the need arises to check token usage in the five-hour window, consult
 [`docs/usage.md`](docs/usage.md).
 
+## Starting Headless `claude -p` Children
+
+Two facts learned on 2026-12-10 while running the Unhobbling experiment
+([`plans/unhobbling.md`](plans/unhobbling.md)) on Claude Code 2.1.341:
+
+**A child inherits the parent session's `CLAUDE*` environment variables.** A session exports about
+fifteen: its session ID, its scratchpad path (`CLAUDE_CODE_TMPDIR`), a child-session flag
+(`CLAUDE_CODE_CHILD_SESSION`), an output-token cap, a messaging socket, and others. A `claude -p`
+started from the Bash tool gets them all, so it runs in a context a session Josh starts from iTerm
+never has. When the child should behave like an ordinary session, strip them, as
+`ideation/unhobbling_data/tools/run_one.sh` does:
+
+```bash
+UNSETS=()
+for v in $(compgen -e); do [[ "$v" == CLAUDE* ]] && UNSETS+=(-u "$v"); done
+env "${UNSETS[@]}" claude -p …
+```
+
+Josh's `settings.json` re-adds the one he sets himself, `CLAUDE_CODE_TMPDIR`.
+`verbdata/authored/run_wave.sh` does not strip them, which is harmless for its shards but worth
+knowing.
+
+**A transcript's `api-request-blob` records show what the model actually received.** A session's
+JSONL under `~/.claude/projects/` holds, besides `assistant` and `user` records, copies of each API
+request as sent. They replay earlier `tool_use` blocks under the same IDs, so a parser that counts
+tool calls must read only `assistant` and `user` records, or it counts each call twice. The copies
+are not verbatim: the harness rewrote every stored Bash command to begin
+`cd <project dir> && `. That makes the blobs the place to check what reached the model, such as
+whether a hook's output did.
+
 ## Build and Test Commands
 
 This project uses the [`ios-build-verify`](https://github.com/vermont42/ios-build-verify) Claude Code skill for build and test. The scripts pipe `xcodebuild` through `xcbeautify` for concise output and tee raw output to `build.log` as a fallback. Per-project config lives in `.claude/ios-build-verify.config.sh` (committed — it holds only project facts, so a fresh clone builds without re-running the skill's `setup_project.sh`).

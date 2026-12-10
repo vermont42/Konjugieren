@@ -788,3 +788,15 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   - **Decisions for Josh at J2** (findings § 8, end): Version A rerun on Opus 4.8, if Claude Code
     still serves it (the controlled test of the post's question); Phase 7's C′; or a harder
     variant (French, or keys that sort differently ignoring case). Then the post session.
+- 2026-12-10, Session 4 continued: **Josh chose the Opus 4.8 follow-up at J2, and it ran.** Five
+  runs, `A1_o48` to `A5_o48`, Version A on `claude-opus-4-8[1m]`, 11:41 to 12:00, $4.62, usage
+  window 33% to 39%. `run_one.sh` now takes the model as a second argument (never an environment
+  variable, which the child would inherit), and `analyze.py` groups the table by version and model
+  (ideation `784f506`). Results and findings: ideation `4f208ff`.
+  - **No `json.dump`.** Four runs rewrote the catalog by hand with one Write call, A4 with 26 Edit
+    calls (correctly, `\"` included). Four Write runs added a final newline: +157/−1, H1 by the
+    letter, a one-line change in substance, unnoticed. Every run validated with `json.load` only,
+    and none ran `git diff`. Output tokens ran 43% above Opus 5.5's.
+  - The findings' angles now center on checking rather than seeing: the diff-stat rule was a
+    capability patch, and Opus 5.5 retired it. Phase 7 and the harder variant remain open. **Next:
+    Josh reviews the findings, then the post session.**

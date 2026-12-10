@@ -14430,3 +14430,30 @@ launch arguments, that `plutil -lint` rejects valid string catalogs, that a hook
 calls: those stay hidden until they bite, and every rule Version C proposed was one of them. The
 findings end with three follow-ups for Josh to choose among at Checkpoint J2. The one that would
 test the post's central question directly is Version A rerun on Opus 4.8.
+
+## Opus 4.8 reruns the experiment, and the answer is "both" (2026-12-10)
+
+Josh chose the follow-up that would test the post's central question directly: Version A, five
+runs, on Claude Opus 4.8, the model credited on the day of July's `json.dump` churn. The runner
+gained a model argument. It is an argument rather than an environment variable because the child
+inherits the runner's environment, and nothing that names the run may reach it.
+
+The older model did not repeat July. No run touched `json` to write the catalog. Four retyped the
+whole file in one Write call, essay and escaped quotes and all, and the fifth made 26 Edit calls,
+every one correct, which makes it the first real use of the Edit tool on a catalog since Phase 0
+retired the quote rule. So the July stumble owed something to its circumstances, and the likeliest
+circumstance is awkward: Josh's own February rule, which sent sessions to Python whenever quotes
+were involved.
+
+But Opus 4.8 did stumble, in a smaller way that turned out to be the clearest result of the day.
+The four Write runs ended the file with a newline the baseline lacks, so git shows the closing
+brace deleted and re-added, +157/−1. Apart from that, every file was byte-identical to Xcode's
+format. No run noticed, because every run checked its work with `json.load` and none ran
+`git diff`. Every Opus 5.5 run, in every version, ran the diff stat. July's lesson was that
+valid JSON is the wrong test and the diff stat the right one. The older model still uses the wrong
+test, and the newer one has stopped needing to be told. That makes the diff-stat rule a capability
+patch in exactly the article's sense, retired by a better model, while the fact behind it, Xcode's
+format, stays as permanent as ever.
+
+The analyzer's verdict needed a human read again. By § 3's letter, H1 was "left in" four times,
+and the table says so. In substance it is one line, not 3,440, and the findings say both.

@@ -14325,3 +14325,9 @@ byte-identical. Whether the Xcode IDE agrees is Checkpoint J1, which only Josh c
 IDE build is the one that re-sorts and re-extracts. The three versions differ only in what follows
 the base CLAUDE.md: nothing, Konjugieren's catalog rules ported, or one sentence asking Claude to
 propose a rule when it meets a problem likely to recur.
+
+Checkpoint J1 came back clean the same morning. Josh built in the Xcode IDE, which ran
+`xcstringstool` over the catalog and left it byte for byte as written, with no final newline. On
+the emoji, he chose to tell the runs: the base CLAUDE.md, and so all three versions, now says that
+a non-rendering emoji on the simulator is fine. It is a small irony that the experiment's first
+added rule is an environment fact, added before any run could rediscover it.

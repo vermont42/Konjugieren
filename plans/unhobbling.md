@@ -693,3 +693,13 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   catalog changed, commit Xcode's version, move `baseline` (`git tag -f baseline`), and record
   the diff here. A changed baseline also changes nothing in `versions/`, since only CLAUDE.md
   differs between them.
+- 2026-12-10, **Checkpoint J1 passed.** Josh built in the Xcode IDE (build log 09:35:19). The
+  log shows `xcstringstool` processing `Localizable.xcstrings`, and `git status` was clean. The
+  catalog kept its 09:25:09 write time, so **Xcode accepted the baseline format as written,
+  with no final newline.** One caveat: the IDE build ran incrementally on top of the
+  session's `xcodebuild`, not from a clean build folder. On the emoji, Josh chose to add a note
+  to the base CLAUDE.md, so all three versions have it: "The iOS 26 simulator draws emoji as
+  boxes holding a question mark, though devices show them correctly. A non-rendering emoji on
+  the simulator is fine and needs no fix." Unhobbling **`ca8e59f`, now tagged `baseline`**
+  (moved from `818b6ea`). `versions/{A,B,C}` regenerated, and A is still byte-identical to the
+  base: ideation commit `a38c165`. **Session 2 starts at Phase 3.**

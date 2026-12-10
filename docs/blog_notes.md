@@ -14210,3 +14210,50 @@ was wrong in an instructive way. It ended a section at any line beginning "Versi
 as empty and passed the 4,489-character draft. The earlier measuring script in this session had
 tripped on the same line. Both now require the heading to be the whole line. A check that passes
 should be made to fail on purpose before anyone trusts its silence.
+
+## An experiment on which rules outlive smarter models (2026-12-10)
+
+Anthropic published Lance Martin's "Unhobbling agent harnesses" on 2026-12-08. Its argument is
+that structure added to agent harnesses to patch a model's limits becomes an anti-pattern as
+models improve. The examples are verification rituals, review steps, reasoning scaffolds, fixed
+processes, and boosters such as IMPORTANT. Josh, who learned of it from a Matthew Berman video,
+suspected a limit to the advice. Some of Konjugieren's most useful rules, the ones for editing
+`Localizable.xcstrings`, came from the February and July episodes this journal
+records. He asked for an experiment in a new app, Unhobbling, that would show whether a fresh
+session without those rules hits the same stumbling blocks. Findings go to the ideation repo,
+and from there to a blog post.
+
+Before designing anything, the session tested the oldest rule directly. In February, the Edit tool
+showed JSON's `\"` as a bare `"` and wrote it back unescaped. On Claude Code 2.1.341 it no longer
+does. Read shows the raw escape, and Edit matched it and kept the JSON valid on a short line and
+on a 5,600-character one. The Grep tool still truncates long lines, and `json.dump` still drops
+the space Xcode puts before the colon. So the three stumbling blocks had three fates: one fixed by
+the harness, one still live, and one permanent.
+
+That result sharpened the claim the experiment tests. "Some instructions remain helpful" is
+something the article already concedes. The sharper version is that every anti-pattern in the
+article is a **capability patch**, a rule that makes up for something the model could not yet do,
+while the xcstrings rules are **environment facts**, things about Xcode and the tools that no
+gain in intelligence reveals before the first mistake. Better models retire patches. Only a
+change to the environment retires a fact, as the Edit fix shows. The Edit rule is now out of date,
+but no model release made it so. The test for any rule: would a smarter model have avoided this
+mistake the first time?
+
+Gathering facts for the plan turned up a side finding. The three apps arrived at three different
+rules for the same `json.dump` trap. Konjugieren says never round-trip the file. Conjugar says
+round-trip with `separators=(',', ' : ')`, which matches Xcode byte for byte except for empty
+objects. Conjuguer copied Konjugieren. A fact about the environment gets discovered once per
+project unless someone writes it down where the next project will look.
+
+The design that came out of the discussion, in [`plans/unhobbling.md`](../plans/unhobbling.md):
+three versions of one CLAUDE.md (no rules; Konjugieren's rules, ported; and only a meta-rule Josh
+proposed), five headless runs each, all given the same prompt, "Please add
+Catalan localizations." A silent hook snapshots the catalog after every tool call, because a
+stumble a run recovers from is exactly what goes unseen. Cost per run is measured,
+so the result can be stated in the article's own currency. The runs happen at one neutral path
+with a one-commit history, so nothing tells the model it is being tested. Predictions get written
+down before the pilot. Phase 0 retires the Edit rule in all three apps, after a broader test.
+
+The word itself is older than the debate. To hobble a horse is to tie its legs loosely so it can
+graze without wandering. A hobble was never meant to be removed once the horse got smarter. It
+comes off when the horse is somewhere it can't wander off.

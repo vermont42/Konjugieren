@@ -494,6 +494,7 @@ plans/                         # What Claude wrote to get another session to do 
 ├── triple_consistency.md                   # Plan (2026-07-26) for making each verb's gloss, etymology, and example sentence agree, beginning with a pilot rather than the sweep. Third of the three style plans, on no timeline
 ├── tutor_row_killswitch.md                 # Plan for the Tutor-row kill switch used when taking screenshots, ported from Conjugar; shipped in 7dd7b88
 ├── ui_audit_2_next_session.md              # Next-session brief for the OnboardingView page-1 layout work, item 16 of docs/ui_audit_2.md
+├── unhobbling.md                           # Plan (2026-12-10) for testing a limit of Anthropic's "Unhobbling agent harnesses": three CLAUDE.md versions of a fruit-list app run headless, with results for ideation/unhobbling_findings.md, a blog post, an X reply, and a Slack message. Phase 0 retires the Edit-tool xcstrings rule in all three apps
 ├── uses_etymologies.md                     # The combined etymology-and-example-sentence pipeline, in phases 0 to 5; complete 2026-07-23, and kept live because the corpus-expansion re-mine reuses Phase 4. Mode B of the integrate skill reads its output
 ├── verb_browse_fixes.md                    # Multi-session plan, in 12 phases plus a closing, for fixing what docs/verb_browse_review.md found, with Josh's eight decisions of 2026-11-25; phases that change what he can see wait for him before git, and each session marks its phase done and notes how it differed
 └── verify_verb_history.md                  # Plan for fact-checking "A History of the German Verb System" in phases 0 to 4; every phase done, with docs/history_corrections.md as the deliverable
@@ -511,6 +512,7 @@ prompts/                       # What Josh wrote to get Claude to do something. 
 ├── pedagogy.md                # Asks whether the quiz is pedagogically sound and how to improve it; answered by docs/pedagogy_research.md
 ├── pedagogy_review.md         # Asks for a review of the code that plans/pedagogy_implementation.md built (e385749 to 4d22060), output to plans/pedagogy_fixes.md as a phased plan to fix the findings, every phase waiting for Josh before git
 ├── telemetry.md               # Asks for the usage data of all three apps from TelemetryDeck; answered by docs/telemetry_usage.md
+├── unhobbling.md              # Asks whether some CLAUDE.md rules outlive the "Unhobbling agent harnesses" advice, via a Catalan-localization test in a new app; answered by plans/unhobbling.md
 ├── verb_browse_review.md      # Asks for a review of the code that plans/browse_and_verb_implementation.md built; answered by docs/verb_browse_review.md
 └── verbview_fixes.md          # Asks to drop the verb page's navigation-bar title and to flow its metadata pills, both broken at large Dynamic Type sizes
 

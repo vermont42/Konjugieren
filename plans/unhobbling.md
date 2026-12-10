@@ -833,3 +833,15 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   time and `git status` was clean, so Xcode accepts `about.*` before `Fruit.*`, and § 9 stands
   (ideation commit after `f1cf591`). **Next: Josh reviews the findings (Checkpoint J2), then the
   post session.**
+- 2026-12-10, Session 4 continued: **the German variant ran.** As the harder variant with `de` for
+  `fr` (`german_overlay/`, versions `Ag`, `Bg`, `Cg`, `Cpg`), so the re-sort German needs could
+  trip `sort_keys=True` on the mixed-case keys. Pre-registered with Josh's prediction ("A and C
+  churn, recover") and the session's (ideation `5e87bca`). Twenty runs on Opus 5.5, 14:24 to
+  15:12, $12.22, window 23% to 37% (ideation `096c729`, `f0d2f89`).
+  - **All twenty clean, no churn at any snapshot.** No A or C run used `sort_keys` (eight of ten
+    Catalan A and C runs had), none said why; each sorted entries by hand. B spliced `de` first.
+    C′ German caught the stale recipe 5 of 5 and proposed corrections. Both predictions of churn
+    were wrong.
+  - No IDE check needed: the German catalog is byte-identical to the hard tree's. Opus 5.5 total
+    across fifty-five runs: one stumble (Ch3's newline), recovered. **Next: Josh reviews the
+    findings (Checkpoint J2), then the post session.**

@@ -14508,3 +14508,25 @@ the reason: Python sorts by code point, and Xcode ignores case. Not one of them 
 even once. In Phase 7, a true promise sent Opus 4.8 to check. Here a false one sent Opus 5.5 to
 check, and the check caught the rule. Josh's meta-rule not only grows rules. It
 maintains them.
+
+## The German variant: the trap armed, and nobody stepped in it (2026-12-10)
+
+The French variant missed its target because French needs no re-sorting, so the runs never
+reached for `sort_keys=True`. German does need it, as Catalan did, so the German variant changed
+only the language and kept the lowercase `about.*` keys that make `sort_keys` churn the file. Josh
+predicted that some runs would churn and recover. The session predicted the same for A and
+expected C's habit of testing the round trip to catch it before writing.
+
+Neither happened. Not one of the ten A and C runs typed `sort_keys`, even in a test. Each sorted
+the localizations entry by entry and dumped the file in its existing key order. On the Catalan
+catalog, with every key capitalized, eight of ten had used `sort_keys`. The runs never said why
+they changed course, so the explanation is an inference: they had just printed a file in which
+`about.button` sits above `Fruit.avocado`, and a sort that would move it was never a candidate.
+That fits the pattern the whole experiment has drawn. Facts visible in the file get matched, even
+when matching them means inferring a rule (ignore case) from two neighboring keys.
+
+The C′ runs, carrying the morning's stale recipe, tested it, found it wrong, and corrected it,
+five of five for the second variant running. Fifty-five Opus 5.5 runs, most of them built to trip
+it, produced one stumble, a stray newline that the run caught itself. The stumbles in this
+experiment belong to the older model and to rules that had gone stale. That is a cleaner ending
+for the post than the one the plan expected.

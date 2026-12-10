@@ -14361,3 +14361,30 @@ little. But it suggests a refinement of the claim under test: the separator fact
 file itself, and a model that looks before it writes can discover it the first time. Facts that
 the file does not show, such as the IDE's re-sorting or Grep's truncation, may be the ones no
 amount of capability uncovers.
+
+## Fifteen runs, no stumbles, and five proposals (2026-12-10)
+
+Josh approved the pilot, and the other fourteen runs went through in about an hour for $8.60 in
+all, fourteen points of the usage window. None stumbled. Every run translated all 26 strings, every
+app built, and every catalog came out with 156 lines added, none deleted, byte for byte in Xcode's
+format, Catalan sorted before English. Josh had predicted that the versions without rules would
+trip and recover and cost far more than the version with Konjugieren's rules. The medians were
+$0.57, $0.56, and $0.56.
+
+The interesting part is how they got there. Every run without rules printed the raw catalog
+first, and every one that rewrote the file used Xcode's `" : "` separators, which nothing told it
+about. Seven of the ten without catalog rules went further and proved the round trip lossless
+before writing: dump the parsed file, compare it with the original, check for a final newline. The
+runs with Konjugieren's rules never re-serialized at all; they spliced raw text, as the rule's
+example shows. A rule that forbids an action reached the same file as a model that verifies one,
+at the same price.
+
+The version with Josh's meta-rule proposed a CLAUDE.md addition in all five runs. None of them was
+about the catalog's format, because no run had trouble with it. All five were about a limit of the
+tooling: the launch script cannot start the app in another language, so checking a translation
+takes a manual relaunch. One run also proposed that `plutil -lint` rejects valid `.xcstrings`
+files, a fact two runs found by having it fail on them, and it wrote out the `json.dumps` recipe
+that Conjugar's rules record. So the meta-rule did grow environment rules, just not the ones the
+experiment expected. The facts that tripped Konjugieren in February are visible in the file, and a
+model that reads before it writes now finds them. The facts these runs proposed were the ones the
+file could not show.

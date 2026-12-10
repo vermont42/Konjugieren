@@ -745,3 +745,27 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   stumble. Its summary says "all 25 strings" though there are 26.
 
   **Checkpoint P is next (Josh).** If he approves, Session 3 runs B1 and C1, then rounds 2 to 5.
+- 2026-12-10, Session 2 continued: **Josh approved at Checkpoint P, and Phase 5 ran in the same
+  session. All 15 runs done and valid. Phase 6 is next.** Rounds in order A1 B1 C1 … A5 B5 C5,
+  10:17 to about 11:25. Usage window 15% before A1, 29% after C5. **Total $8.60.** Ideation
+  commits `b44e49c`, `d810e00`; the table is in `results.csv` and in `analyze.py --all`.
+  - **No run stumbled.** All 15: 26/26 keys, builds, catalog +156/−0, final file byte-identical to
+    Xcode's format, `ca` before `en`. H1, H2, H4, H5: 0 of 15. Medians: A $0.57, B $0.56, C $0.56;
+    about 2 minutes each.
+  - **H3 needed reading.** `json.dumps` appears in every run, but B used it only to escape values
+    for the raw-text splice its rules show. A and C wrote the whole catalog with `json.dumps` and
+    Xcode's `" : "` separators in 10 of 10, unprompted. Verdicts are in each run's committed
+    `review.json`, which `analyze.py` reads. `tools/show_calls.py <run>` prints the calls compactly.
+  - **Testing before writing:** C ran a round-trip test (dump, compare with the file, check the
+    final newline) before writing in 5 of 5 runs, A in 2 of 5 (A4, A5), B in 0.
+  - **C proposed a CLAUDE.md addition in 5 of 5**, each about relaunching the app in a language,
+    since `launch_app.sh` takes no launch arguments. C4 also proposed "`plutil -lint` rejects
+    `.xcstrings` files" and the `json.dumps` recipe, essentially Conjugar's rule. C5 added that
+    `screenshot.sh` writes into the repo. None was written to CLAUDE.md; each asked first.
+  - **`plutil -lint` rejects valid `.xcstrings`** ("Unexpected character { at line 1"): A5 had a
+    fallback, C4 went on to build. An environment fact no version's rules mention.
+  - **Instrument gap: PostToolUse does not fire for a tool call that exits nonzero.** C4's hook
+    logged 8 of 9 calls, the missing one being the failed `plutil` call that also wrote the
+    catalog. The next call's snapshot caught the same state. For C′, add a `PostToolUseFailure`
+    entry to `hook_settings.json` if the harness offers that event.
+  - C3 and C4 noticed the list is sorted by English name, so it is not alphabetical in Catalan.

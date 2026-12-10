@@ -800,3 +800,17 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   - The findings' angles now center on checking rather than seeing: the diff-stat rule was a
     capability patch, and Opus 5.5 retired it. Phase 7 and the harder variant remain open. **Next:
     Josh reviews the findings, then the post session.**
+- 2026-12-10, Session 4 continued: **Phase 7 done, as Version C′ on Opus 4.8** (Josh's choice:
+  Opus 5.5 had no stumble left to prevent). C′ = Version C plus C4's proposal verbatim
+  (`ideation/unhobbling_data/versions/Cp/`). Run IDs `Cp1_o48` to `Cp5_o48`; `run_one.sh` now takes
+  the version as the run ID's letters before its first digit. The hook also runs on
+  `PostToolUseFailure` and logs its event (it caught two failed calls). 12:42 to 13:03, $4.69.
+  Ideation `60c3c1a` (setup), `1d134e9` (runs and findings).
+  - **Five of five clean**, +156/−0, Xcode's format. Cp1, Cp2, and Cp4 first scripted
+    `out + "\n"`, then, citing the rule's "byte-for-byte," checked the original's last bytes with
+    `xxd` and fixed the script before running it. Only Cp1 and Cp4 ran `git diff`. All five
+    relaunched in Catalan per the rule. No run proposed a further rule.
+  - Median $0.89 against A-on-4.8's $0.75, buying more verification, not rediscovery.
+  - The findings now end on Version C: a rule written by the stronger model for later sessions
+    fixed the weaker model's stumble. **Next: Josh reviews the findings (Checkpoint J2), then the
+    post session.** The harder variant (French, or case-sensitive keys) remains optional.

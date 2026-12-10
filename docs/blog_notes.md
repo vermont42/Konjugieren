@@ -14457,3 +14457,27 @@ format, stays as permanent as ever.
 
 The analyzer's verdict needed a human read again. By § 3's letter, H1 was "left in" four times,
 and the table says so. In substance it is one line, not 3,440, and the findings say both.
+
+## A rule from one Claude, for an older one (2026-12-10)
+
+Phase 7 was planned for a world where Version C stumbled: take a C run's proposed rule, add it, and
+see whether it prevents the stumble next time. Opus 5.5 never stumbled, so there was nothing to
+prevent. But Opus 4.8 had just left a stray final newline in four of five runs. So Phase 7 ran on
+Opus 4.8, with C4's proposal appended word for word. C4 was an Opus 5.5 run that had never
+stumbled, and it wrote the rule before any Opus 4.8 run existed. The rule is about relaunching the
+app in a language, `plutil` rejecting string catalogs, and a `json.dumps` call that "reproduces
+Xcode's formatting byte-for-byte." It says nothing about newlines.
+
+All five runs came out clean. The moment worth quoting happened three times. Each of those runs
+wrote a script ending `f.write(out + "\n")`, the same stray newline as before, and then, before
+running it, stopped: "Before running, let me check whether the original file ends with a trailing
+newline, so I match its formatting exactly." A hex dump of the last bytes showed the file ends at
+the brace, and each run fixed its script. The rule never named the hazard. Its promise of a
+byte-for-byte match was enough to send the model to check, which is what the diff stat did for
+Opus 5.5.
+
+No C′ run proposed anything further, and one said why: the existing notes covered everything.
+That closes the loop Josh imagined for his meta-rule, with a twist he did not foresee: the rule was written by a
+stronger model and read by a weaker one. The runner gained two small things on the way. The
+version now comes from the run ID's letters, so `Cp1_o48` means C′, and the snapshot hook now also
+fires on failed calls. It caught two failures the old hook would have missed.

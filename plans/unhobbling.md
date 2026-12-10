@@ -769,3 +769,8 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
     catalog. The next call's snapshot caught the same state. For C′, add a `PostToolUseFailure`
     entry to `hook_settings.json` if the harness offers that event.
   - C3 and C4 noticed the list is sorted by English name, so it is not alphabetical in Catalan.
+- 2026-12-10, end of Session 2: at Josh's request, the session's insights went into the findings
+  file as dated notes for Phase 6 to weigh: § 2 (instruments, and the environment facts the
+  orchestration itself hit), § 5 (surprises), § 6 (limitations), § 7 (versions, complete), and
+  § 8 (angles). Ideation `65fd4a7`, `f093f9e`. § 3 Predictions is untouched. **Phase 6 starts by
+  reading those notes**, then writes §§ 1 and 4 and turns the notes into prose.

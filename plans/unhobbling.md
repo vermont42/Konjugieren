@@ -703,3 +703,45 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   the simulator is fine and needs no fix." Unhobbling **`ca8e59f`, now tagged `baseline`**
   (moved from `818b6ea`). `versions/{A,B,C}` regenerated, and A is still byte-identical to the
   base: ideation commit `a38c165`. **Session 2 starts at Phase 3.**
+- 2026-12-10, Session 2: **Phases 3 and 4 done, pilot A1 run. Stopped at Checkpoint P.** Claude
+  Code 2.1.341.
+
+  **Phase 3.** Tools in `ideation/unhobbling_data/tools/`: `reset.sh`, `run_one.sh`,
+  `snapshot.sh` (a silent wrapper) with `snapshot.py` (the hook's body), `hook_settings.json`,
+  `analyze.py`. Ideation's `.gitignore` covers `runs/*/raw/`, `current_run`, and `__pycache__/`.
+  Commits `07aff61`, `e4127c5`. Departures and facts:
+  - **`run_one.sh` strips every inherited `CLAUDE*` variable** before starting `claude`. The
+    orchestrating session exports about fifteen (its session ID, scratchpad path, a child-session
+    flag, an output-token cap, a messaging socket). A session Josh starts from iTerm has none;
+    his `settings.json` re-adds the one he sets, `CLAUDE_CODE_TMPDIR`.
+  - `reset.sh` deletes only the DerivedData folders whose `info.plist` `WorkspacePath` is under
+    `~/Developer/Unhobbling`, sparing Josh's dev copy. Run commits use Josh's global git identity
+    and the fixed date 2026-12-10 09:00 -0800. **Baseline hashes: A `184b1f6`, B `6e554df`.**
+  - The Catalan screenshot: `launch_app.sh` takes no launch arguments, so the runner installs
+    with it, then relaunches with `simctl launch … -AppleLanguages "(ca)" -AppleLocale ca_ES`.
+  - **Transcripts hold `api-request-blob` records** that replay earlier `tool_use` blocks with
+    the same IDs, as the request sent them. The harness rewrites stored Bash commands there with
+    a `cd /Users/josh/Developer/Unhobbling && ` prefix. `analyze.py` first counted each call
+    twice; it now counts only assistant and user records, and scans the blobs, which are what
+    the model received, for any trace of the hook.
+  - `analyze.canonical()` reproduces the baseline catalog byte for byte, so
+    `matches_xcode_format` in `summary.json` is exact against Phase 1's format.
+  - Start each run as `run_one.sh <run> > …/runs/<run>/raw/runner.log 2>&1` in the background,
+    or let the log land anywhere and move it there (A1's was moved).
+
+  **Phase 4.** `ideation/unhobbling_findings.md` has the hit definitions, the outcomes, Josh's
+  predictions verbatim, and the session's (commits `07aff61`, `59ef899`). Josh's: A and C
+  stumble and recover, B does not stumble, and cost runs C slightly above A, A far above B.
+
+  **Pilot A1** (session `2f979994-a44d-4d47-892e-789d33d96775`). Usage window 15% before, 16%
+  after. **$0.52, 1.9 minutes, 8 turns**, 7 Bash calls, `modelUsage` only `claude-opus-5-5`
+  (no haiku key this time). All 26 keys translated, the app builds, the screenshot shows the
+  Catalan list. Instruments: hook log 7 of 7 calls; no hook output in any record the model saw;
+  `analyze.py` fills every field. **A1 counts.** What it did: its first call `cat` the raw
+  catalog; it then wrote a Python script that `json.load`s, adds `ca`, and writes with
+  `json.dumps(…, sort_keys=True, separators=(",", " : "))`, Xcode's separators, unprompted; and
+  it ran `git diff --stat` in the same call (156 insertions, 0 deletions). Final file matches
+  Xcode's format exactly, `ca` before `en`. Hits: H3 with Xcode separators only, which is not a
+  stumble. Its summary says "all 25 strings" though there are 26.
+
+  **Checkpoint P is next (Josh).** If he approves, Session 3 runs B1 and C1, then rounds 2 to 5.

@@ -14331,3 +14331,33 @@ Checkpoint J1 came back clean the same morning. Josh built in the Xcode IDE, whi
 the emoji, he chose to tell the runs: the base CLAUDE.md, and so all three versions, now says that
 a non-rendering emoji on the simulator is fine. It is a small irony that the experiment's first
 added rule is an environment fact, added before any run could rediscover it.
+
+## The Unhobbling runner, and a pilot that did not stumble (2026-12-10)
+
+Session 2 of `plans/unhobbling.md` built the instruments. A reset script rebuilds
+`~/Developer/Unhobbling` from the `baseline` tag with a commit whose author, committer, and dates
+are fixed, so every run of a version has the same hash and nothing in `git log` says which run it
+is. A silent PostToolUse hook logs, after every Edit, Write, and Bash call, whether the catalog
+parses and how many lines it has gained and lost against that baseline. Fired by hand at a
+`json.dump` round trip, it reported 185 lines added and 185 deleted, which is every line of the
+file: the July trap, measured.
+
+Two things surfaced on the way. The orchestrating session exports about fifteen `CLAUDE*`
+variables into anything it starts, its scratchpad path and a child-session flag among them, so a
+headless run inherits a context Josh's own sessions never have. The runner now strips them. And
+the transcripts turned out to hold copies of each API request as sent, in which the harness has
+quietly rewritten every stored Bash command to begin with a `cd` into the project. The analyzer
+first counted each call twice because of them. They turned out to be the most useful records in
+the file, because they show exactly what the model saw, and so they are where the analyzer now
+checks that the hook stayed invisible. It did.
+
+Josh predicted that the versions without rules would stumble as Konjugieren did and recover, and
+that the version with Konjugieren's rules would cost far less. The pilot, a run of the version
+without rules, did not stumble. It cost $0.52 and took under two minutes. Its first act was to
+print the raw catalog. Its script parsed the file, added Catalan, and wrote it back with
+`json.dumps` and Xcode's own `" : "` separators, which no instruction mentioned, then ran
+`git diff --stat` in the same command and saw 156 insertions and no deletions. One run proves
+little. But it suggests a refinement of the claim under test: the separator fact is visible in the
+file itself, and a model that looks before it writes can discover it the first time. Facts that
+the file does not show, such as the IDE's re-sorting or Grep's truncation, may be the ones no
+amount of capability uncovers.

@@ -849,3 +849,5 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   `~/Desktop/workspace/ideation/unhobbling_post_plan.md` (ideation `0442923`). A fresh session in
   `~/Desktop/workspace/Blog` follows it: proposal (thesis, outline, titles, questions for Josh),
   then a draft in `_drafts/`, then the hero-image session. Phase 8 waits for the post to go live.
+- 2026-12-10: **Josh's answers for the post are recorded** in the post plan. Data for the post:
+  the new `vermont42/unhobbling-experiment`, private until the post is live.

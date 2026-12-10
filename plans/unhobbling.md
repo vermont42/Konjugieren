@@ -828,3 +828,8 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   - **Open:** Josh's IDE check of the hard tree (the key order rests on Conjugar's IDE-written
     catalog). The session reset `~/Developer/Unhobbling` to `Ah` for it. If Xcode re-sorts the
     catalog, re-score § 9. A German (`de`) variant would arm the trap for A and C; not run.
+- 2026-12-10, **hard-tree IDE check passed.** Josh built the reset hard tree in the Xcode IDE
+  (build log 14:20:13; `xcstringstool` compiled the catalog). The catalog kept its 14:17:42 write
+  time and `git status` was clean, so Xcode accepts `about.*` before `Fruit.*`, and § 9 stands
+  (ideation commit after `f1cf591`). **Next: Josh reviews the findings (Checkpoint J2), then the
+  post session.**

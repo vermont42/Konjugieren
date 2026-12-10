@@ -774,3 +774,17 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   orchestration itself hit), § 5 (surprises), § 6 (limitations), § 7 (versions, complete), and
   § 8 (angles). Ideation `65fd4a7`, `f093f9e`. § 3 Predictions is untouched. **Phase 6 starts by
   reading those notes**, then writes §§ 1 and 4 and turns the notes into prose.
+- 2026-12-10, Session 4: **Phase 6 done. Stopped at Checkpoint J2.** `analyze.py --all`
+  reproduced `results.csv` unchanged. The findings file now has all eight sections (ideation
+  `fb6af5d`); § 3 is byte-identical to its pre-pilot text. Things the next session needs:
+  - **The third pre-registered outcome obtained** (A clean, no costlier than B), which is also the
+    verdict Josh's prompt named in advance. The findings open with that, and § 8 says the plan's
+    candidate titles assumed the opposite result and offers others.
+  - **The July 2026 stumble was Claude Opus 4.8** (Konjugieren commit trailers, 2026-07-19,
+    `81a89bc`). The findings treat this as the most important thing for the post to weigh, with
+    the confounds listed in § 6.
+  - No run used the Edit or Grep tool. B3 and B5 placed `ca` before `en` without saying why; B1,
+    B2, and B4 said it is where Xcode puts it. Version C's baseline hash is `f59f554`.
+  - **Decisions for Josh at J2** (findings § 8, end): Version A rerun on Opus 4.8, if Claude Code
+    still serves it (the controlled test of the post's question); Phase 7's C′; or a harder
+    variant (French, or keys that sort differently ignoring case). Then the post session.

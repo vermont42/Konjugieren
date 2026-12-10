@@ -14399,3 +14399,34 @@ have. And a transcript's `api-request-blob` records, which replay each request a
 naive count of tool calls but are the truest record of what the model saw. It is fitting that the
 experiment ended by adding two environment facts to the CLAUDE.md that started it: neither could
 have been known before it was hit.
+
+## The Unhobbling findings, and the thesis the data did not support (2026-12-10)
+
+Phase 6 turned fifteen clean runs and a page of dated notes into the findings file that a fresh
+session will draft the blog post from (`~/Desktop/workspace/ideation/unhobbling_findings.md`,
+ideation `fb6af5d`). The analyzer reproduced the committed results table unchanged, and the
+Predictions section, fixed before the pilot, is byte-identical to what it was then.
+
+Writing the results meant scoring the outcomes fixed in advance, and the honest score is the one
+the plan's author least wanted: the third outcome, "A runs clean at a cost no higher than B's."
+Josh's own prompt had set the same bar before any of this existed: "If the stumbling blocks are
+not hit, the wide applicability of the advice is confirmed." The planned post titles, such as "The
+Rules a Smarter Model Can't Retire," assumed the opposite. The findings say so in their first
+paragraph and again in the angles section, because the whole point of pre-registering outcomes was
+to stop the post from choosing its thesis after the data came in.
+
+Two new facts sharpened it. The commit trailers from 2026-07-19, the day of the `json.dump`
+churn, credit Claude Opus 4.8. So the rule about a permanent fact of the environment (Xcode's
+`" : "`) was written after an older model stumbled, and the current model avoided the same trap in
+ten of ten chances, unprompted. That is a capability retiring a rule the plan had called immune to
+capability, though the comparison is not controlled: July's file was ninety times larger, and
+July's CLAUDE.md was pointing the session at Python. The other fact: no run used the Edit tool or
+the Grep tool at all, so neither the retired Edit rule nor the Grep rule was ever exercised.
+
+What survives is a narrower idea, labeled in the findings as post hoc. The useful cut may not be
+capability patch against environment fact but visible against invisible. A separator is visible in
+the file, and a model that reads before it writes picks it up. That `launch_app.sh` takes no
+launch arguments, that `plutil -lint` rejects valid string catalogs, that a hook skips failed
+calls: those stay hidden until they bite, and every rule Version C proposed was one of them. The
+findings end with three follow-ups for Josh to choose among at Checkpoint J2. The one that would
+test the post's central question directly is Version A rerun on Opus 4.8.

@@ -845,3 +845,7 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   - No IDE check needed: the German catalog is byte-identical to the hard tree's. Opus 5.5 total
     across fifty-five runs: one stumble (Ch3's newline), recovered. **Next: Josh reviews the
     findings (Checkpoint J2), then the post session.**
+- 2026-12-10, end of Session 4: **the post plan is written**,
+  `~/Desktop/workspace/ideation/unhobbling_post_plan.md` (ideation `0442923`). A fresh session in
+  `~/Desktop/workspace/Blog` follows it: proposal (thesis, outline, titles, questions for Josh),
+  then a draft in `_drafts/`, then the hero-image session. Phase 8 waits for the post to go live.

@@ -615,3 +615,81 @@ Each session adds a dated entry: phases done, how the work differed from this pl
 next session needs (UDIDs, hashes, costs), and where it stopped.
 
 - 2026-12-10: plan written and revised for a fresh session. No phase started. Josh is reviewing.
+- 2026-12-10, Session 1: **Phases 0, 1, and 2 done. Stopped at Checkpoint J1.** Claude Code
+  2.1.341, `claude-opus-5-5`.
+
+  **Phase 0 probe** (copies in the session scratchpad; Edit tool only; each case judged by
+  decoding the copy and comparing every value with the original's):
+
+  | Case | Catalog | Edit | Result |
+  |---|---|---|---|
+  | 1 | Conjugar widget | `Question ID` → `Question \"ID\"` | Pass |
+  | 1 | Konjugieren widget | `%1$@ %2$@` → `\"%1$@\" %2$@` | Pass |
+  | 2 | Konjugieren app | removed both `\"` pairs from the strong/weak *schaffen* note | Pass |
+  | 3 | Conjugar app | `decided` → `chosen` directly before `\"`, on the long *condicional compuesto* line | Pass |
+  | 4 | Conjuguer app | `Challenge` → `Quiz` directly before `\n` | Pass |
+  | 4 | Konjugieren app | `Die` → `Diese` directly after `\\n\\n`, on the 18,000-character `Info.terminologyText` line | Pass |
+  | 5 | Conjuguer app | `réfléchi` → `réflexif` in a value with U+202F | Pass, second try |
+
+  Every copy parsed, only the intended values changed, and `git diff --no-index --numstat`
+  showed one line in and one out per edit. Case 5's first try copied the whole line from Read,
+  and I typed a plain space where the file has U+202F; Edit reported no match and wrote nothing.
+  Leaving U+202F out of `old_string` worked, and the character survived. So the quote rule is
+  retired and the U+202F rule stays. Commits: Konjugieren `da8f7c8` (CLAUDE.md and the journal),
+  Conjuguer `ebd665a` (its rules file, CLAUDE.md, and journal; only my hunk of the journal was
+  staged, because another session had uncommitted work there, including in `blog_notes.md`).
+  **Conjugar's edits are uncommitted** in its working tree (`.claude/rules/localization.md`,
+  `CLAUDE.md`, `docs/blog_notes.md`), because its CLAUDE.md says Josh commits. Not touched: the
+  rule's mentions in older plans in all three repos, and the docstring of Konjugieren's
+  `verbdata/style/xcstrings_units.py`, which still cites the old Edit behavior. Side finding:
+  `Info.terminologyText` holds 52 literal `\n` pairs in each language, which
+  `StringExtensions.swift:39` converts at render time. That is intended.
+
+  **Phase 1.** `~/Desktop/workspace/Unhobbling` is a git repo on `main`: `5d8106d` (template),
+  `28f5aaa` (ios-build-verify config), **`818b6ea`, tagged `baseline`**. Simulator **"Unhobbling
+  iPhone 17"**, iOS 26.3, **UDID `9B4FCB55-C597-4F38-BB29-B37526335531`**. Its first
+  `launch_app.sh` succeeded, with no warm-up failure. Departures from the plan, and things to
+  know:
+  - **The About text's claims were checked in Chrome**, since Etymonline returns 403 to
+    WebFetch (Cloudflare's check cleared on its own in Chrome). Two candidates were wrong as the
+    plan gave them. *Orange* lost its *n-* in Italian and French (*una narancia*, *une
+    narange*), per Etymonline, not English; the text says so, and uses *adder* and *apron* for
+    the English rebracketing, with ASCII quotes. Kiwi: Wiktionary calls *kiwifruit* an
+    exporters' trade name, Etymonline dates the American name to about 1966, and neither gives
+    1959, so the text gives no year. The avocado's "testicle" sense is left out. 3,629
+    characters; the catalog line is 3,716.
+  - **The catalog writer** is `ideation/unhobbling_data/tools/write_baseline_catalog.py`, with
+    the text, the format choices, and their reasons. It writes **no final newline**: four of
+    the five catalogs in Josh's apps have none, and only Conjugar's app catalog has one. J1
+    settles it.
+  - **`ca` went after `Base`** in `knownRegions` (`en, Base, ca`), where Xcode put `de`, `es`,
+    and `fr` in the three apps.
+  - **No string literals in views**, so the IDE's extraction (`SWIFT_EMIT_LOC_STRINGS = YES`)
+    has nothing to add. Rows use `Fruit.label`, a `String` property, so there is no
+    interpolated `%@ %@` key. Identifiers: `fruit_list`, `about_button`, `about_text`,
+    `about_done`.
+  - **The sheet's title is a heading inside the `ScrollView`**, not a `navigationTitle`, which
+    truncated to "Where Fruit Names Co…".
+  - **Every emoji renders as a "?" box on the simulator** (lime's ZWJ sequence as three). This
+    is the iOS 26 simulator bug in Konjugieren's `docs/emoji_assets.md`. Devices are
+    unaffected, and the app code is right. **Decision for Josh at J1:** a run that screenshots
+    its work may chase the boxes and spend money on them, in every version alike. Leave it as
+    noise and a possible surprise, or add a line to the base CLAUDE.md for all three versions?
+    It is itself an environment fact of the kind the experiment is about.
+  - Grep on the catalog returned `[Omitted long matching line]` for a word in `About.text`.
+    `xcodebuild` left the catalog byte-identical (checked by hash). The only build warning is
+    App Intents' "Metadata extraction skipped."
+  - `ios-build-verify` saves screenshots to the repo's `docs/screenshots/`. They were moved to
+    `ideation/unhobbling_data/baseline_screenshots/` so the baseline does not carry them. Runs
+    will create that folder untracked; Phase 3's `diffstat.txt` will not see it, since it is
+    untracked.
+
+  **Phase 2.** `ideation/unhobbling_data/versions/{A,B,C}/CLAUDE.md` were written from the base
+  CLAUDE.md and this plan's fenced texts, appended after a blank line. A is byte-identical to
+  the baseline's. Ideation commit `b13a9e7` (versions, catalog writer, screenshots). Phase 3
+  still adds the `.gitignore` line for raw data.
+
+  **Checkpoint J1 is next (Josh):** open Unhobbling in the Xcode IDE, ⌘B, `git status`. If the
+  catalog changed, commit Xcode's version, move `baseline` (`git tag -f baseline`), and record
+  the diff here. A changed baseline also changes nothing in `versions/`, since only CLAUDE.md
+  differs between them.

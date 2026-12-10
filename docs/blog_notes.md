@@ -14290,3 +14290,38 @@ time. It looked like corruption until the parser explained it.
 
 The rule's end is the experiment's first data point. It was a capability patch, but the capability
 it patched was the harness's, not the model's. No model release retired it. A tool fix did.
+
+## A Fruit List Built to Be Mislocalized (2026-12-10)
+
+Phases 1 and 2 of [`plans/unhobbling.md`](../plans/unhobbling.md) built the app the experiment's
+fifteen runs will localize, and the three CLAUDE.md files they will run under. The app,
+Unhobbling, is deliberately small: twenty-one fruits with their emoji, and an About sheet on where
+fruit names come from. Its catalog is designed so that a correct Catalan addition is pure insertion.
+Every key is marked manual and carries an explicit English value, so no empty objects await
+deletion, and any deleted line in a run's diff means reformatting.
+
+The About text had a job beyond being read. It had to be long enough that Grep truncates its line,
+and to contain ASCII quotes, so its JSON holds `\"`. The plan listed candidate etymologies to check
+before use, and checking paid off twice. Etymonline refuses automated fetches, so the claims were
+read in Chrome. The plan said English "a norange" became "an orange." Etymonline puts that loss in
+Italian and French, *una narancia* and *une narange*, so the text says that, and finds its English
+rebracketings in *adder* and *apron* instead. The plan also called kiwi a marketing name. Wiktionary
+agrees it was an exporters' trade name, but no source gave the year usually quoted, so the text
+gives none. The theme that emerged is apple as the word for any fruit: the peach as "Persian
+apple," the melon as "gourd-apple," and the pineapple as a pine cone's apple long before it was a
+fruit.
+
+Two small things went differently. The sheet's title truncated as a navigation title, so it became
+a heading in the scroll view. And every emoji rendered as a "?" box, lime's ZWJ sequence as three.
+That is the iOS 26 simulator bug that `docs/emoji_assets.md` records for Konjugieren's flags; devices
+are fine. It raises a question for the experiment, put to Josh at the checkpoint. A run that
+screenshots its Catalan list will see boxes and may try to fix them. That would cost the same in
+every version, but it is noise. And the remedy, a line in CLAUDE.md, is itself an environment fact
+of exactly the kind the experiment studies.
+
+The catalog was written with Conjugar's recipe, `separators=(',', ' : ')`, and without a final
+newline, because four of the five catalogs in Josh's apps end without one. `xcodebuild` left it
+byte-identical. Whether the Xcode IDE agrees is Checkpoint J1, which only Josh can run, because the
+IDE build is the one that re-sorts and re-extracts. The three versions differ only in what follows
+the base CLAUDE.md: nothing, Konjugieren's catalog rules ported, or one sentence asking Claude to
+propose a rule when it meets a problem likely to recur.

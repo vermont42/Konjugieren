@@ -14257,3 +14257,36 @@ down before the pilot. Phase 0 retires the Edit rule in all three apps, after a 
 The word itself is older than the debate. To hobble a horse is to tie its legs loosely so it can
 graze without wandering. A hobble was never meant to be removed once the horse got smarter. It
 comes off when the horse is somewhere it can't wander off.
+
+## The Edit Rule Expires (2026-12-10)
+
+Phase 0 of [`plans/unhobbling.md`](../plans/unhobbling.md) put the oldest rule in this file's
+localization section to a wider test before deleting it from three repos. The planning session had
+already seen the Edit tool handle `\"` correctly twice. This session copied all five catalogs
+(Konjugieren's app and widget, Conjugar's app and widget, Conjuguer's app) to a scratchpad and
+edited the copies with the Edit tool alone: quotes added to a quote-free value, quotes removed from
+a value with two pairs, a word changed beside `\"` on a long Conjugar line, a word changed beside
+`\n` in Conjuguer, a word changed beside `\\` on the 18,000-character line that holds
+`Info.terminologyText`, and a Conjuguer value with a narrow no-break space. A script then decoded
+each copy and compared every value with the original. All five parsed, and in each only the
+intended values had changed, with `git diff --no-index --numstat` showing one line in and one out
+per edit.
+
+The one stumble was the hazard Conjuguer's rules already name. Copying a line from Read, I typed an
+ordinary space where the file has U+202F, and Edit reported no match. That fails safe. Leaving the
+U+202F out of `old_string` worked, and the character survived. That rule stays.
+
+So the rule came out of all three apps. Konjugieren's CLAUDE.md and Conjuguer's
+`.claude/rules/localization_catalog.md` each trade three paragraphs and a Python example for one
+dated note; Conjugar's rules file trades a bullet for one. The validation step and the
+never-round-trip rule stay, because they guard against `json.dump`, which no harness fix will
+change. Conjugar's edit waits uncommitted for Josh, as its CLAUDE.md asks. The rule also lives on
+in older plans and in the docstring of `verbdata/style/xcstrings_units.py`; those were left alone
+as history.
+
+A side finding: the `\\` case existed at all because `Info.terminologyText` stores 52 literal
+backslash-n pairs in each language, which `StringExtensions.swift` turns into newlines at render
+time. It looked like corruption until the parser explained it.
+
+The rule's end is the experiment's first data point. It was a capability patch, but the capability
+it patched was the harness's, not the model's. No model release retired it. A tool fix did.

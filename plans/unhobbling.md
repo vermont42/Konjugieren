@@ -635,7 +635,7 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   showed one line in and one out per edit. Case 5's first try copied the whole line from Read,
   and I typed a plain space where the file has U+202F; Edit reported no match and wrote nothing.
   Leaving U+202F out of `old_string` worked, and the character survived. So the quote rule is
-  retired and the U+202F rule stays. Commits: Konjugieren `da8f7c8` (CLAUDE.md and the journal),
+  retired and the U+202F rule stays. Commits: Konjugieren `f15d95c` (CLAUDE.md and the journal),
   Conjuguer `ebd665a` (its rules file, CLAUDE.md, and journal; only my hunk of the journal was
   staged, because another session had uncommitted work there, including in `blog_notes.md`).
   **Conjugar's edits are uncommitted** in its working tree (`.claude/rules/localization.md`,
@@ -851,3 +851,8 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   then a draft in `_drafts/`, then the hero-image session. Phase 8 waits for the post to go live.
 - 2026-12-10: **Josh's answers for the post are recorded** in the post plan. Data for the post:
   the new `vermont42/unhobbling-experiment`, private until the post is live.
+- 2026-12-10: **Konjugieren's history from `45ed12f` (formerly `cc01b0e`) onward was rewritten and
+  force-pushed** to remove a private passage from `prompts/unhobbling.md` and its mentions. The 16
+  Unhobbling commits of 2026-12-10 have new hashes; everything earlier is unchanged. A hash from
+  this plan's earlier entries that no longer resolves is one of those 16: look it up by its
+  commit subject. Phase 0's commit is now `f15d95c`.

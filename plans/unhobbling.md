@@ -856,3 +856,15 @@ next session needs (UDIDs, hashes, costs), and where it stopped.
   Unhobbling commits of 2026-12-10 have new hashes; everything earlier is unchanged. A hash from
   this plan's earlier entries that no longer resolves is one of those 16: look it up by its
   commit subject. Phase 0's commit is now `f15d95c`.
+- 2026-12-10: **the post is live**, <https://racecondition.software/blog/unhobbling/> ("Not
+  Smarter, More Careful"; Blog `4b244cf`, hero images converted to WebP in `258a717`).
+  `vermont42/unhobbling-experiment` is public, and the post links to it at `7331210`.
+- 2026-12-10: **Phase 8 drafted. Stopped at Checkpoint J3.** Both drafts are in
+  `ideation/unhobbling_marketing.md`: the X reply in two lengths (the short one is 275 characters
+  by X's count) and the Frontier message, each with a claim check against the findings. They
+  lead with the result as the post reports it, not with Phase 8's original framing, which
+  assumed environment rules would survive. The image for both is
+  `ideation/unhobbling_results_social.png`, a 16:9 rendering of the results figure
+  (`unhobbling_data/tools/results_social.html`). **Not done:** the Frontier channel check.
+  Slack's web client would not load in the automated Chrome tab, so Josh reads the channel's
+  rules before posting. **Next: Josh approves and posts both.**

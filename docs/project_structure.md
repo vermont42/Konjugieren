@@ -394,6 +394,7 @@ docs/
 ├── frequencies.txt                            # Verb frequency data
 ├── game_center_setup.md                       # The Game Center configuration: leaderboard IDs, names, and settings, how to create one in App Store Connect, and what to do on release day
 ├── grep_gotchas.md                            # Silent-truncation failure mode that bites `grep` on long-line files (xcstrings, Markdown); detection via `grep -c`
+├── headless_children.md                       # What a headless `claude -p` child costs to start, from this repo and from an empty folder, and the flag that cuts it
 ├── history_corrections.md                     # **The verb-history fact-check's deliverable.** 27 findings with replacement prose in both languages, 9 span corrections, agent H's 16 internal-consistency items, 4 thin confirmations, and the coverage reconciliation. Applied to both extracts on 2026-07-29; its "What was applied and what was not" section records the nine declines. Synced to the catalog on 2026-07-29
 ├── line_counts.md                             # Line count report for the project
 ├── line_counts_howto.md                       # How to generate line count reports
@@ -424,7 +425,6 @@ docs/
 ├── tutor_test_queries.txt                     # Test queries for the AI tutor
 ├── ui_audit.md                                # UI audit notes and findings (Round One; implemented in commit 657bb4f)
 ├── ui_audit_2.md                              # UI audit Round Two — post-657bb4f suggestions; self-contained for future implementation sessions
-├── usage.md                                   # Reading the five-hour window from inside a session: the zero-token `/usage` probe, why the calling session pays, and what a headless child costs
 ├── vanilla_build_and_test.md                  # Raw xcodebuild commands for opting out of the ios-build-verify dependency
 ├── verb_browse_review.md                      # Code review (2026-11-25) of what plans/browse_and_verb_implementation.md built: correctness, performance, privacy, doc gaps, duplication, smells, elegance, and tests, each finding labelled by how it was verified, with a suggested order of work; nothing fixed there. plans/verb_browse_fixes.md is the plan to fix them
 ├── verb_classification.md                     # The classify-and-verify pipeline: design, invocation, and what it found

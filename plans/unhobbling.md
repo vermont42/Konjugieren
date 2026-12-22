@@ -144,7 +144,7 @@ Josh's decisions, 2026-12-10:
 | Claude Code | 2.1.341 on 2026-12-10. Record the version again before the pilot. |
 | ios-build-verify scripts | `export IBV_SCRIPTS=$(dirname "$(find ~/.claude/plugins/marketplaces -path '*ios-build-verify*' -name build_app.sh 2>/dev/null \| head -1)")` |
 | Josh's user settings | `effortLevel: high`; `modelSettings` give `claude-opus-5-5` effort high; `autoMemoryEnabled: false`; user-level hooks only call `~/.config/iterm2/cc-status` (an iTerm status display) |
-| The usage window | `claude -p "/usage" 2>/dev/null \| grep -i "current session"` (see `docs/usage.md`) |
+| The usage window | Run the `check-usage` skill |
 | `timeout` | **Not installed on this Mac.** Use the watchdog in Phase 3. |
 | `rm` | Never pass `rm` a path built from a variable. Use a literal path, or `"${HOME:?}/Developer/Unhobbling"`. |
 | Other apps' simulators | Never use the "Konjugieren …", "Conjuguer …", or "Conjugar …" simulators, or the plain "iPhone 17". Name the UDID in every `simctl` command. Ask Josh before restarting CoreSimulator. |

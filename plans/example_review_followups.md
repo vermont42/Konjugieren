@@ -105,8 +105,8 @@ built: 49 shards of 50 verbs. Measure wave 1 and re-plan from it, as every run i
    dropped in silence. Audit those by hand if the sweep's defect rate warrants it.
 3. **Run waves.** Copy `verbdata/review/run_review_wave.sh` to `verbdata/gloss_review/`, changing the
    three paths (`plans/gloss_review.md`, `gloss_NNN.in.json`, `gloss_NNN.out.json`) and narrowing
-   `VALID` to `{'bad_gloss'}`. Nothing else in it is specific to sentences. Read `/usage` after each
-   wave and stop past 75%, as every run in this pipeline has.
+   `VALID` to `{'bad_gloss'}`. Nothing else in it is specific to sentences. Run `check-usage`
+   before each wave, and stop when it says to.
 4. **Apply** via `verbdata/authored/apply_gloss_corrections.py`, which already asserts each `old`
    gloss still matches before writing and refuses any verb carrying two `<reading>` elements rather
    than guessing which sense to rewrite. Add entries to a new corrections file rather than reusing
@@ -206,7 +206,7 @@ the example-sentence review never examined. Working directory: /Users/josh/Deskt
 
 The brief (plans/gloss_review.md) and the shard builder (verbdata/authored/build_gloss_shards.py)
 already exist and are unrun. Rebuild the shards, copy run_review_wave.sh per step 3, then run waves
-reading /usage after each and stopping past 75%. Sweep all 49 shards - do NOT filter to first-sense
+until the job is done or `check-usage` says to stop. Sweep all 49 shards - do NOT filter to first-sense
 picks; the plan says why. Apply via apply_gloss_corrections.py into a NEW corrections file. Report
 the defect count and rate to me.
 ````

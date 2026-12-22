@@ -275,29 +275,22 @@ ruling that names an app applies only in that app; there the name is scope, not 
 
 ## Budget: the five-hour window
 
-A full sweep can outrun Josh's five-hour usage window. Running out mid-wave strands half-edited
-files, or tips the run into paid API pricing without anyone meaning to. So the orchestrator reads
-its own budget and stops at a checkpoint. The probe, and what it costs, are documented in
-`~/Desktop/workspace/Konjugieren/docs/usage.md`; read it once per run. In short:
+A full sweep can outrun Josh's five-hour usage window, and running out mid-wave strands half-edited
+files. So the orchestrator runs the `check-usage` skill, with a limit of **60%**, before every wave.
+The skill has the command and the general rules, and this section adds what belongs to the sweep.
 
-```bash
-claude -p "/usage" 2>/dev/null | grep -m1 'Current session'
-# Current session: 42% used · resets Nov 30 at 12:50pm (America/Los_Angeles)
-```
-
-The headless child spends nothing. Each probe costs one orchestrator turn, about a point of the
-window late in a long session, so probe only at the checkpoints below, never in a loop, and keep
-the `grep`. The figure covers only this machine's sessions, and any other session running beside
-this one spends the same window, so treat it as a gauge and keep headroom.
+**When the skill says to stop, stop sweeping and go to Phase 2.** The session does not end there,
+because the limit covers only the sweeping waves.
 
 - **The split.** Sweeping waves may take the window to **60%**. The rest is for Phase 2 (the
   orchestrator reads every deletion, the run's most expensive step), Phase 3, and the commit.
-- **Before starting.** Probe in Phase 0. If the window is already past 30%, tell Josh, with the
-  reset time, before launching anything.
-- **Calibrate on the first wave.** Make it two agents, probe after it, and take
-  (after − before − 1) / 2 as the cost of one batch. Before each later wave, probe again and launch
-  only as many agents as fit: `floor((60 − used) / batch cost)`, at most six. If none fit, stop
-  sweeping and go to Phase 2.
+- **Before starting.** Run `check-usage` in Phase 0. If the window is already past 30%, tell Josh,
+  with the reset time, before launching anything.
+- **Calibrate on the first wave.** Make it two agents, take a reading after it, and take
+  (after − before − 1) / 2 as the cost of one batch. The 1 is the reading itself, which costs the
+  orchestrator a turn, about a point late in a long session. Before each later wave, launch only as
+  many agents as fit: `floor((60 − used) / batch cost)`, at most six. If none fit, stop sweeping and
+  go to Phase 2.
 - **Parts.** When the batches do not all fit in one window, the run is done in parts. Each part is
   a complete sweep of its own batches: waves, then Phases 2 through 4 for what was swept, and a
   commit. The next part runs in a fresh window, from the resume note (Phase 4). Because each part
@@ -392,7 +385,7 @@ this one spends the same window, so treat it as a gauge and keep headroom.
    judge** each (added, drifted, and provenance hits; in a full sweep, all of them). Keep a directory together where you can. Give Permissive files their own batch,
    since their brief differs. A single file over 400 lines gets an agent to itself. Add one batch
    for the Docs tier if the provenance scan, run over `docs/` with `-g '*.md'`, finds hits there.
-9. **Probe the window** (see [Budget](#budget-the-five-hour-window)). If [Calibration](#calibration)
+9. **Run `check-usage`** (see [Budget](#budget-the-five-hour-window)). If [Calibration](#calibration)
    has a batch cost, estimate whether every batch fits below 60%; if not, tell Josh how many parts
    to expect. If a resume note (`plans/comment_sweep_resume.md`) exists in the swept repo, this is a
    later part: take `BASE`, the batches, and the drift list from it instead of steps 3 to 8.
@@ -401,10 +394,10 @@ this one spends the same window, so treat it as a gauge and keep headroom.
 
 Spawn one agent per batch with the Agent tool (`subagent_type: "general-purpose"`,
 `model: "sonnet"`), each wave's agents **in one message**: two agents in the first wave, then
-waves sized by the [Budget](#budget-the-five-hour-window) arithmetic, at most six at a time. Probe
-between waves. All agents work in the same working tree on disjoint files, so no worktrees are
-needed. Fill in the brief below for each; it points the agent at this plan rather than restating
-it.
+waves sized by the [Budget](#budget-the-five-hour-window) arithmetic, at most six at a time. Run
+`check-usage` before each. All agents work in the same working tree on disjoint files, so no
+worktrees are needed. Fill in the brief below for each; it points the agent at this plan rather
+than restating it.
 
 ```
 You are sweeping comments in <SWEPT REPO PATH> as one of several agents working in
@@ -518,7 +511,7 @@ three apps or under the swept one, and to the taxonomy if it names a new class.
    that a later run never takes a partial sweep as its baseline. Each part's commit also writes
    `plans/comment_sweep_resume.md` in the swept repo: `BASE` (or "full"), the batches done and
    pending with their files, the drifted lines still unchecked, and the reset time from the last
-   probe. Only the last part carries the trailer, and its commit deletes the resume note.
+   reading. Only the last part carries the trailer, and its commit deletes the resume note.
 2. **Journal it** in the swept repo's `docs/blog_notes.md`: what the sweep found that this plan did
    not anticipate, and what Josh ruled.
 3. **Improve this plan.** A new class, a new ruling, a new false positive, a brief that misled an

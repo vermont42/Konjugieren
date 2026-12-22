@@ -34,11 +34,6 @@ count on shipping a fix or a signal in order to learn from it. When work leaves 
 time, such as a privacy-policy line or an App Store Connect step, add it to `docs/release.md`.
 Remove this section when the constraint lifts.
 
-## Checking the Five-Hour Usage Window
-
-If the need arises to check token usage in the five-hour window, consult
-[`docs/usage.md`](docs/usage.md).
-
 ## Starting Headless `claude -p` Children
 
 Two facts learned on 2026-12-10 while running the Unhobbling experiment
@@ -68,6 +63,9 @@ tool calls must read only `assistant` and `user` records, or it counts each call
 are not verbatim: the harness rewrote every stored Bash command to begin
 `cd <project dir> && `. That makes the blobs the place to check what reached the model, such as
 whether a hook's output did.
+
+What a child costs to start, and the flag that cuts it, are in
+[`docs/headless_children.md`](docs/headless_children.md).
 
 ## Build and Test Commands
 

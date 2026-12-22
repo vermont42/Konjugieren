@@ -158,14 +158,13 @@ triage step will not know how to rank them.
 
 Same shape as the authoring run:
 
-1. Read the window: `claude -p "/usage" 2>/dev/null | grep -i "current session"`. If already past 75%,
-   stop and hand off; the run is resumable.
-2. Launch the next 8–9 unstarted shards, cross-assigned per § "Reviewer assignment".
-3. Read `/usage` again. Record the delta. Compare against `shards + 1` points; a materially larger
-   wave cost means the review is more expensive than authoring was, so re-plan how many shards fit.
-4. If past 75% or no shards remain, stop. Otherwise go to 2.
+1. Run `check-usage`. If it says to stop, or no shards remain, stop and hand off; the run is resumable.
+2. From the second wave on, record this reading minus the last one as the previous wave's cost, and
+   compare it against `shards + 1` points. A materially larger wave cost means the review is more
+   expensive than authoring was, so re-plan how many shards fit.
+3. Launch the next 8–9 unstarted shards, cross-assigned per § "Reviewer assignment". Go to 1.
 
-The live `/usage` read is the authoritative stop condition, never a projection.
+The live reading is the authoritative stop condition, never a projection.
 
 ## Aggregate into a triage list
 
@@ -292,8 +291,8 @@ Steps, in order:
 1. Rebuild the review shards (build_review_shards.py) so they pick up
    verbdata/authored/corrections.json. Regenerate corpus/working/forms.json first if it is missing.
 2. Do NOT run a trial shard. Shard 038 was already trialled and approved; the plan records what it
-   established. Go straight to waves of 8-9 shards, reading /usage after each, until the Current
-   session exceeds 75% or all 44 shards are done. Budget two windows; the driver skips completed
+   established. Go straight to waves of 8-9 shards, until all 44 shards are done or
+   `check-usage` says to stop. Budget two windows; the driver skips completed
    shards, so resuming in a fresh window is just running it again.
 3. Aggregate into verbdata/review/triage.md and report the severity and type tables to me.
 

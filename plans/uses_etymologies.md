@@ -494,29 +494,8 @@ by exact equality, so paraphrase, trimming, and retyping all fail it.
   **Pipeline work is the other half of the budget, and it is worth it.** The 2026-07-20 window
   spent ~13 of 17 points on fixes rather than shards, against the ~200 it would have cost to
   re-mine 100 shards contaminated by the defects those fixes removed.
-- **Checking the window, discovered 2026-07-22.** A session *can* read its own usage, contrary to
-  the assumption these notes were first written under: `claude -p "/usage"` runs the slash command
-  in a headless child and prints its panel to stdout, so the figures come straight back. Read the
-  **`Current session`** line — the five-hour window this pacing is about; the two weekly lines are a
-  separate, slower pool. They are the panel's own numbers, "approximate, based on local sessions on
-  this machine," so treat them as a gauge, keep headroom, and remember they miss other devices and
-  claude.ai. **What the probe costs was misattributed here until 2026-07-26**, when it was measured
-  directly. The line above used to read "the call costs about one request, negligible against a
-  shard's ~100k subagent tokens." The headless child in fact costs *nothing*: it resolves the slash
-  command inside the CLI and never sends a request, reporting `num_turns: 0`, every `usage` field 0,
-  and `total_cost_usd: 0` in about a second. The cost is the *orchestrating* session's own turn,
-  which re-reads its whole context in order to make the call and read the answer back, so the probe
-  is priced by the caller's context size rather than by anything the child does. That came to ≈1.0
-  window point in the 2026-07-25 authoring run (see
-  [`plans/example_generation.md`](example_generation.md)), comparable to a whole shard, so the
-  original "negligible" was wrong by an order of magnitude. Poll every few shards, never in a loop,
-  and pipe through `grep -m1 'Current session'` so that only the line that matters lands in context,
-  where it would otherwise be re-read on every later turn. And it reports what is *consumed*, not
-  whether the next batch *fits*: combine the reading with the ~2-points-per-shard estimate above and
-  stop with headroom rather than mid-shard. Pasting `~/Desktop/usage.png` remains a fallback for
-  when the CLI is unavailable, but it is not the free option it was thought to be: the screenshot
-  still costs the orchestrator a turn, and an image costs more context than the panel's ~1,110
-  characters of text.
+- **Checking the window.** Run the `check-usage` skill before every wave. Combine its reading with the
+  ~2-points-per-shard estimate above, and stop with headroom rather than mid-shard.
 - **Three artifacts landed on 2026-07-20 that a resuming session should know exist**, all
   tracked, all with their reasoning in their own docstrings:
   - `verbdata/normalize_prefix_senses.py` — made every prefix sense a complete sentence, so the
@@ -740,10 +719,9 @@ brief is `corpus/working/MINING_SPEC.md` and it is authoritative; anything a lau
 says about `truncated`, about what is reused versus authored, or about candidate selection is
 a second copy that will drift out of date and then contradict it.
 
-Budget roughly 2 session points per shard. Check the five-hour window before starting and every
-few waves — the technique is in Phase 4's "As built" section — and label any figure you derive
-from calibration as an estimate rather
-than a reading. Stop with about 5 points of headroom instead of getting caught mid-wave.
+Budget roughly 2 session points per shard, and label any figure you derive from calibration as an
+estimate rather than a reading. Run `check-usage` before every wave, with a limit of 95%, so that you
+stop with about 5 points of headroom instead of getting caught mid-wave.
 
 Run the Phase 4 validator before treating any shard as done; a subagent's self-report is not
 evidence. Append to `docs/blog_notes.md` once at the end, not per shard. Do not merge anything

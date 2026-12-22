@@ -40,11 +40,9 @@ recorded figure — the figure only lets a run *anticipate* how many waves fit b
 >
 >   The practical advice is unchanged, and the corrected attribution sharpens it. **Measurement is
 >   ~1/5 of a narrow wave**, so prefer wider waves: they do not reduce token cost, but they amortize
->   the probe. Waves of 8–9 are a good default; 4 wastes ~20% on probing. Two further consequences
->   follow from the parent being the payer. Filter the probe with `| grep -m1 'Current session'`,
->   because the full panel is ~1,110 characters that then sit in the orchestrator's context and are
->   re-read on every later turn. And expect the probe to get *more* expensive as the run proceeds,
->   since the orchestrator's context only grows.
+>   the probe. Waves of 8–9 are a good default; 4 wastes ~20% on probing. One further consequence
+>   follows from the parent being the payer: expect the probe to get *more* expensive as the run
+>   proceeds, since the orchestrator's context only grows.
 >
 > Budget arithmetic for a future run: `points ≈ shards + waves`, plus the orchestrator session's own
 > overhead (this session's tokens count against the same window; the figures above include it).
@@ -127,7 +125,7 @@ worklist (1,097 verbs) ──► shards of 25 ──► verbdata/authored/shards
                                                      │
         orchestrator appends one row per shard to metrics.jsonl (duration, tokens, en_chars)
                                                      │
-        after each wave: poll `claude -p "/usage"`; stop at >75% window used
+        before each wave: run `check-usage`; stop at 75% of the window
                                                      │
                     analyze metrics.jsonl by model → A/B report
 ```
@@ -286,33 +284,27 @@ Notes on the invocation:
 
 ## The wave loop and the 75% window stop
 
-Josh's stop condition is **">75% of the five-hour window used"**, and the per-wave cost is unknown
-until measured. So: read `/usage` before wave 1, run wave 1, read `/usage` again, record the delta as
-the measured per-wave cost, then keep launching waves — checking `/usage` after each — until the
-**Current session** line exceeds 75% (or all shards are done, whichever comes first).
-
-Read the window with the headless-usage trick (same as the mining pipeline):
-
-```bash
-claude -p "/usage" 2>/dev/null | grep -iA3 "current session"   # read the Current session %, not the weekly lines
-```
+Josh's stop condition is **75% of the five-hour window**, which is also the default limit of the
+`check-usage` skill. Run the skill before every wave, the first included. The difference between two
+readings is the cost of the wave between them.
 
 Loop shape (the orchestrator runs this itself, one wave at a time, assigning models interleaved):
 
-1. `USED0=$(read /usage Current-session %)`. If already >75%, stop.
-2. Pick the next up-to-`WAVE_SIZE` shards **without** an `.out.json`, alternating models:
+1. Run `check-usage`. From the second wave on, record this reading minus the last one as the previous
+   wave's window cost, and sanity-check it against § "Measured run cost" (expect `shards + 1` points).
+   A wave that costs materially more than that is a signal something changed. Investigate before
+   launching the next one.
+2. If the skill says to stop, or no shards remain, stop.
+3. Pick the next up-to-`WAVE_SIZE` shards **without** an `.out.json`, alternating models:
    `bash verbdata/authored/run_wave.sh 012:claude-opus-4-8 013:claude-opus-5 014:claude-opus-4-8 015:claude-opus-5`
-3. `USED1=$(read /usage)`. Record `USED1-USED0` as this wave's window cost, and sanity-check it
-   against § "Measured run cost" (expect `shards + 1` points). A wave that costs materially more than
-   that is a signal something changed — investigate before launching the next one.
-4. If `USED1 > 75` or no shards remain → stop. Else go to 2.
+4. Go to 1.
 
-The authoritative stop condition is always the live `/usage` read, not the recorded figure; the
-recorded figure only lets a run *anticipate* how many waves fit before it starts. Note that step 3's
-read is itself billed at ~1 point, so `WAVE_SIZE` of 4 spends ~20% of the window on measurement —
-8–9 is the better default (see § "Measured run cost").
+The authoritative stop condition is always the live reading, not the recorded figure; the recorded
+figure only lets a run *anticipate* how many waves fit before it starts. Note that each reading is
+itself billed at ~1 point, so `WAVE_SIZE` of 4 spends ~20% of the window on measurement. 8–9 is the
+better default (see § "Measured run cost").
 
-Stopping at >75% leaves headroom for the analysis step and Josh's later passes. If the window is
+Stopping at 75% leaves headroom for the analysis step and Josh's later passes. If the window is
 exhausted before all 44-ish shards are done, that is fine — the run is resumable; a fresh window
 continues where this one stopped (the driver skips completed shards).
 
@@ -408,12 +400,12 @@ Steps, in order:
    usage.output_tokens, total_cost_usd). If claude-opus-5 is unavailable, stop and tell me.
 2. Build the worklist and shards (the plan's Python snippet). Re-derive the gap count.
 3. Save the wave driver from the plan as verbdata/authored/run_wave.sh and chmod +x it.
-4. Read `claude -p "/usage"` (Current session line). Then run waves of ~4 shards, models
-   interleaved 4.8/5.0 within each wave, skipping shards that already have output. This is the
+4. Run waves of ~4 shards, models interleaved 4.8/5.0 within each wave, skipping shards that
+   already have output, and run `check-usage` before each wave. This is the
    FIRST run, so the "Measured run cost" is UNRESOLVED — measure the window cost per wave and,
    once you have a representative figure, edit plans/example_generation.md to resolve that
-   placeholder permanently. Keep launching waves, re-reading /usage after each, until the Current
-   session exceeds 75% or all shards are done.
+   placeholder permanently. Keep launching waves until all shards are done or `check-usage` says to
+   stop.
 5. Run the analysis snippet to print the A/B table and write provenance.json, and the
    gloss-disagreements collector. Report the table to me.
 

@@ -14530,3 +14530,26 @@ five of five for the second variant running. Fifty-five Opus 5.5 runs, most of t
 it, produced one stumble, a stray newline that the run caught itself. The stumbles in this
 experiment belong to the older model and to rules that had gone stale. That is a cleaner ending
 for the post than the one the plan expected.
+
+## The usage check moves out of the repo (2026-12-22)
+
+How to read the five-hour window from inside a session has lived here since July, first in two plans that
+contradicted each other, then in `docs/usage.md`, which was written so that the figure would have one home.
+It did not stay that way. The comment sweep copied the command, the example plans kept theirs, and in December
+Conjuguer made a copy of its own. A document in one repo cannot be the home of something that three repos use.
+
+It is now a personal skill, `~/.claude/skills/check-usage/SKILL.md`, and the plans here say to run
+`check-usage` where they used to carry a command and a threshold. What belongs to a plan stayed in it: the
+sweep's 60% limit and its calibration, the cost per shard, and the July measurements in
+`plans/example_generation.md`. The sweep also needed a new sentence. The skill ends a session when it says to
+stop, but the sweep stops its waves early in order to leave room for its review, so there the review comes next.
+
+The part of `docs/usage.md` that was never about usage, what a headless child costs to start, is now
+[`docs/headless_children.md`](headless_children.md), linked from `CLAUDE.md`. The usage command was measured
+again on Claude Code 2.1.355 and still uses no tokens.
+
+One claim was dropped on the way. The old notes said that the percentage covers only this Mac. The usage panel
+prints "sessions on this machine only" under its breakdown of what used the tokens, not under the limits, so
+the notes had probably stretched it. The other July mistake had got into print. A footnote to the post on Opus 4.8
+and Opus 5 blamed the child session for the cost of a reading, and this journal corrected that a day later
+without anyone looking at the post. It was corrected today, with a dated note.

@@ -2143,12 +2143,12 @@ enum L {
       String(localized: "Onboarding.welcomeBody")
     }
 
-    static var browseTitle: String {
-      String(localized: "Onboarding.browseTitle")
+    static func browseTitle(_ count: Int) -> String {
+      String(localized: "Onboarding.browseTitle.\(count)")
     }
 
-    static var browseBody: String {
-      String(localized: "Onboarding.browseBody")
+    static func browseBody(_ count: Int) -> String {
+      String(localized: "Onboarding.browseBody.\(count)")
     }
 
     static var quizTitle: String {

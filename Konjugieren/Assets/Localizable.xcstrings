@@ -6404,34 +6404,34 @@
         }
       }
     },
-    "Onboarding.browseBody" : {
+    "Onboarding.browseBody.%lld" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erkunde 988 starke, schwache, gemischte und -ieren-Verben. Tippe auf ein Verb, um die vollständige Konjugationstabelle mit hervorgehobenen Ablautänderungen und anderen Unregelmäßigkeiten zu sehen. Sortiere Verben nach Gebrauchshäufigkeit zum Lernen."
+            "value" : "Erkunde %lld starke, schwache, gemischte und -ieren-Verben. Tippe auf ein Verb, um die vollständige Konjugationstabelle mit hervorgehobenen Ablautänderungen und anderen Unregelmäßigkeiten zu sehen. Sortiere Verben nach Gebrauchshäufigkeit zum Lernen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Explore 988 strong, weak, mixed, and -ieren verbs. Tap any verb to see its full conjugation table with ablaut changes and other irregularities highlighted. Sort verbs by frequency of use for study purposes."
+            "value" : "Explore %lld strong, weak, mixed, and -ieren verbs. Tap any verb to see its full conjugation table with ablaut changes and other irregularities highlighted. Sort verbs by frequency of use for study purposes."
           }
         }
       }
     },
-    "Onboarding.browseTitle" : {
+    "Onboarding.browseTitle.%lld" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "988 deutsche Verben durchstöbern"
+            "value" : "%lld deutsche Verben durchstöbern"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Browse 988 German Verbs"
+            "value" : "Browse %lld German Verbs"
           }
         }
       }

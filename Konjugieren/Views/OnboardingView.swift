@@ -59,8 +59,8 @@ struct OnboardingView: View {
 
           OnboardingPageView(
             symbolName: "list.bullet.rectangle.portrait.fill",
-            title: L.Onboarding.browseTitle,
-            bodyText: L.Onboarding.browseBody,
+            title: L.Onboarding.browseTitle(Verb.verbs.count),
+            bodyText: L.Onboarding.browseBody(Verb.verbs.count),
             navigationButtonTitle: L.Onboarding.browseVerbsButton,
             navigationAction: .navigateToTab(.verbs),
             onNavigate: { finishOnboarding() }

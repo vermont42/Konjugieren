@@ -1,0 +1,11 @@
+One of my favorite features of ../Conjugar is the flamenco song that plays over the onboarding and end-of-game scene. I'd like a similar song for Konjugieren's onboarding and (eventually) end-of-game scene. The two music genres I associate with Germany are polka and techno. I prefer techno, so techno it is. I considered licensing a German techno song, but I'm a big fan of slopcore. Three slopcore artists I like are anabology ([song/video](https://x.com/anabology/status/2120010995309457643)), Degenerative Pixels ([song/video](https://youtu.be/AUvAf_BZUgM?si=AG-dmZpNKnO5CKDq)), and Astra Blue ([song/video](https://youtu.be/BqwuVeOW-rc)). I have decided to have you write the lyrics and, eventually, use Suno to make the song. Outside the scope of Konjugieren, I'd like to eventually have OpenAI and Anthropic models create visuals for the song for a YouTube video on [my channel](https://www.youtube.com/@joshadams8761/videos), similar to the Degenerative Pixels video cited above.
+
+For additional reference, my favorite techno song of all time is Eisenfunk's [Pong](https://youtu.be/cNAdtkSjSps). I also like The Prodigy. I'm not sure that's a techno band, but [these](https://youtu.be/wmin5WkOuPw) [two](https://youtu.be/r3EIogaEwxY) favorites have techno elements.
+
+I need a concept for the lyrics. An obvious choice springs to mind: the history of the German verb from the formation of the Solar System to today. I have already documented this on the Info tab.
+
+I know nothing about song creation with Suno. I don't even have an account. Anabology shared [his workflow](https://claudia.gallery/record/fable/prompts-suno/) for creating the song (and video) "Fable", which I adore. He seems to have an LLM generate lyrics and then iterate on them, with a focus on scansion and assonance, two concepts I recently learned the names of. Thus, I believe we can and should finalize lyrics before we start using Suno.
+
+I'm not asking you to write the lyrics at this time. Instead, I would like your input on my approach. Would research help inform the lyrics-writing process?
+
+Chrome is running and is authed to YouTube and X. Use claude-in-chrome if that is helpful.

@@ -14553,3 +14553,63 @@ prints "sessions on this machine only" under its breakdown of what used the toke
 the notes had probably stretched it. The other July mistake had got into print. A footnote to the post on Opus 4.8
 and Opus 5 blamed the child session for the cost of a reading, and this journal corrected that a day later
 without anyone looking at the post. It was corrected today, with a dated note.
+
+## Researching a song before writing it (2026-12-24)
+
+Conjugar plays a flamenco track over its onboarding, and Josh wants something similar here: a techno
+song about the history of the German verb, with lyrics by Claude and music by Suno. He asked not for
+lyrics but for a verdict on the approach, and whether research would help. It did, though not in the
+place either of us would have guessed. The history needed nothing, because the essay had already been
+fact-checked. What needed checking was the workflow.
+
+Josh had read anabology's account of making "Fable" and concluded that the lyric should be finished
+before Suno is opened. The account says otherwise. Fable's lyric changed after its first takes, and so
+did WHITEPILL's, in lines that the scansion scorer had passed. The plan now tests a hook and one verse
+before the real writing starts. The other lesson from Fable is about Claude: the model picked a take
+it could not hear, the director called it the worst of the batch, and the film was made twice. Josh
+will pick by ear.
+
+The best idea came from a page that Josh already had, on scansion and assonance in that song. Assonance
+keeps the vowel and changes the consonants. Ablaut does the opposite. A song whose verses ring on i,
+then a, then u would take itself through "singen, sang, gesungen", so the device he had just learned
+the name of turned out to be the mirror image of his subject.
+
+Two numbers were wrong on the first pass. YouTube's transcript rows hide a spoken time label, which
+doubled the word count for Eisenfunk's "Pong", and a stray wildcard cut the count for ESCAPE VELOCITY
+by a third. Both were caught by counting a second way.
+
+Late in the session Josh asked whether Suno can sing in German, with English subtitles on the video.
+It can, by secondhand and mixed accounts, and nobody seems to have tested the current models. That
+search also turned up a Munich ruling against Suno from July, which a release in Germany will have to
+take into account. The findings and the open questions are in [`song_research.md`](song_research.md).
+
+The order of work changed once more. Josh linked the source of Voguin, a song he likes for being upbeat
+and danceable, and its maker had made the beat first and written lyrics over it. The plan had been
+built around the words. Now Josh picks a beat by ear, and the syllables are counted to fit it.
+
+Then Josh settled the language. The brief had said English with some German words, and the question
+about subtitles undid it: a song about German verbs should be in German. The first deliverable is
+therefore not a lyric but three prompts for beats, in [`plans/song_beats.md`](../plans/song_beats.md).
+All three carry a synth motif that passes through ee, ah, and oo, so the chosen beat will contain the
+ablaut before anyone sings it.
+
+A question about one feature then answered three others. Suno's help center allows downloaded songs in
+video games, which had looked like something to ask its support about. It counts reworkings of one's own
+songs as commercial. And it offers a connection to Claude Code, so Claude may be able to run the prompts
+itself and leave Josh the part that needs ears.
+
+Josh's last rulings gave the song a female lead and a place for his grandfather. The second matters more.
+The essay ends on language passing from generation to generation, and the app itself is a tribute to
+Cliff.
+
+## Onboarding stops counting verbs by hand (2026-12-24)
+
+Reading the onboarding strings for the song turned up an old number. The Browse page still offered 988
+verbs, in its title and its body, in English and German. That was exactly right on 2026-02-05, when the
+page was written. The July imports took the corpus to 3,572, and nothing pointed at this text.
+`scripts/check_docs.py` was written that same week to catch stale counts, but it reads documents, and
+this one lived in the string catalog.
+
+Typing in the new number would only have reset the clock, since the corpus is still growing. The page now
+takes the count from `Verb.verbs`, as the verb list already does. The credits still say that the corpus
+grew from 990 verbs, which is history and stays.

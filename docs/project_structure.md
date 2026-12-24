@@ -418,6 +418,7 @@ docs/
 ├── roadmap.md                                 # START HERE for verb-corpus expansion: the sequence of plans, what gates what
 ├── screenshot_playbook.md                     # App Store screenshot workflow: prerequisites, driver flags, the 12 workarounds, recovery guidance
 ├── screenshots/                               # Captured App Store screenshots produced by `scripts/take_screenshots.sh` (gitignored)
+├── song_research.md                           # Research (2026-12-24) for the techno song that prompts/lyrics.md asks about: what Josh has decided, what awaits him, the hook, syllable and word budgets, why the lyric is German, Suno's limits and rights, and what the app needs
 ├── telemetry_usage.md                         # Usage snapshot (2026-11-10) for Konjugieren, Conjuguer, Conjugar from TelemetryDeck and App Store Connect, the China-device reconciliation, and the recipes and gotchas for refreshing both
 ├── terminology.md                             # Conjugationgroup definitions, tense/mood/voice distinctions
 ├── timed_workarounds.md                       # Every timed wait that works around iOS (focus, transitions, sheets, layout), what each waits for, and how to tell whether a new iOS has made it unnecessary; from the browse review's S7
@@ -488,6 +489,7 @@ plans/                         # What Claude wrote to get another session to do 
 ├── screenshot.md                           # App Store screenshot capture spec: 9 view categories × light/dark × English/German across iPhone 6.9" and iPad 13". Begun by Josh and mostly written by Claude since; docs/screenshot_playbook.md says to update it first when the shipped views change
 ├── separability_audit.md                   # Plan (queued 2026-07-22) for auditing the separability markers and root splits of imported verbs that mining subagents flagged; a conjugation-correctness task
 ├── ship_verb_history.md                    # Procedure for shipping the corrected verb-history essay into the string catalog; complete 2026-07-29, and kept as the procedure for any later edit to the essay
+├── song_beats.md                           # Three Suno style prompts (2026-12-24) for instrumental beats, with settings and what to listen for: step 1 of the process in docs/song_research.md
 ├── sound_replacement.md                    # Two prompts for Claude in Chrome on Pixabay, to find non-violent replacements for the game's shot and rapid-fire sounds. Was docs/sound-replacement-prompts.md until 2026-11-16
 ├── sweep_comments.md                       # Plan for sweeping low-value comments to CLAUDE.md's comment policy; executed in 3f7b8fd and rerun for provenance in b55a3b1. Answers prompts/comments.md; superseded for future sweeps by comment_sweep.md
 ├── swift_testing_doc_improvements.md       # Prompt for a session tightening the Swift Testing code and the docs on test conventions (2026-06-22)
@@ -508,6 +510,7 @@ prompts/                       # What Josh wrote to get Claude to do something. 
 ├── frequency.md               # Quotes BBAW's permission for the DWDS frequency data and asks to adopt it, credit it, and note DWDS's term Flexionsparadigma
 ├── game_orientation.md        # Asks to remove the game's UIKit orientation hack and fix its iPad layout; executed in bbdb8ec
 ├── location_cleanup.md        # Asks for the sorting of 2026-11-16 that put prompts, plans, and documents in the folders this file describes
+├── lyrics.md                  # Asks whether research would help before writing lyrics for a techno song about the history of the German verb, made with Suno for onboarding and the end-of-game scene; answered by docs/song_research.md
 ├── more_verbs.md              # Asks for new sources of verbs; executed 2026-07-18, producing docs/verb_sources.md
 ├── pedagogy.md                # Asks whether the quiz is pedagogically sound and how to improve it; answered by docs/pedagogy_research.md
 ├── pedagogy_review.md         # Asks for a review of the code that plans/pedagogy_implementation.md built (e385749 to 4d22060), output to plans/pedagogy_fixes.md as a phased plan to fix the findings, every phase waiting for Josh before git

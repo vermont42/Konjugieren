@@ -14632,3 +14632,6 @@ and asked for six minutes. Suno ignored the six minutes until the beat itself wa
 listening tool kept reporting distortion in the long takes, and Claude nearly talked Josh out of the best
 one. He listened, heard none, and picked it: 5:46, with a solo he called mind-blowing. In the morning he
 had thought that he did not have a Suno account.
+
+What the day taught about working Suno, through its connection to Claude Code and through its website, is
+in [`suno_playbook.md`](suno_playbook.md), for the next song.

@@ -418,6 +418,7 @@ docs/
 ├── roadmap.md                                 # START HERE for verb-corpus expansion: the sequence of plans, what gates what
 ├── screenshot_playbook.md                     # App Store screenshot workflow: prerequisites, driver flags, the 12 workarounds, recovery guidance
 ├── screenshots/                               # Captured App Store screenshots produced by `scripts/take_screenshots.sh` (gitignored)
+├── song_credits.md                            # Who and what shaped the song "Langer Atem": anabology, Dan Kieft, Degenerative Pixels, the bands, and the models, with draft video credits and threads for a blog post
 ├── song_lyrics.md                             # The German lyric for the techno song, fitted to the chosen beat, with English subtitles, a source for each line, the test results, and the Suno prompt that sings it
 ├── song_research.md                           # Research (2026-12-24) for the techno song that prompts/lyrics.md asks about: what Josh has decided, what awaits him, the hook, syllable and word budgets, why the lyric is German, Suno's limits and rights, and what the app needs
 ├── song_review.md                             # GPT-6.3 Astra's adversarial review (2026-12-24) of the German song lyric, with the decision on each finding; its brief is plans/song_review.md

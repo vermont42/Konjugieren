@@ -14635,3 +14635,34 @@ had thought that he did not have a Suno account.
 
 What the day taught about working Suno, through its connection to Claude Code and through its website, is
 in [`suno_playbook.md`](suno_playbook.md), for the next song.
+
+## A seven-minute song, just for fun (2026-12-25)
+
+Josh wanted a song in the style of New Order's "Blue Monday", for himself and not for the app: the same key,
+an electric bass and not a keyboard bass, seven minutes, and a woman singing the words of "Langer Atem". Of
+the song itself, only his prompt is in this repo, [`prompts/blue_monday.md`](../prompts/blue_monday.md). It
+taught enough about Suno to belong in this journal anyway.
+
+The research turned up a wrinkle. The record has two basses, a sequenced Moog underneath and Peter Hook's
+six-string bass guitar on top. Leaving out the Moog sounded simple and turned out to be the hardest part.
+Prompt after prompt asked for a bass guitar, and Suno kept answering with a synthesizer.
+
+Claude was also slow to notice. Suno's listening tool had said that the finished beats had a picked bass
+guitar, and three of them were already named as finalists when a differently worded question got the
+opposite answer. Asked again, the tool reversed itself about every clip. The scores in `audio-analysis`,
+free and available the whole time, settled the matter: two of the three finalists were synthesizer records.
+
+What worked was starting with less. A two-minute duet for bass guitar and drum machine, with nothing else
+allowed, scored as disco and rock with no synthesizer, and the rest of the beat was grown from it by
+extension. That also solved the other problem, since Suno's duration setting stops at six minutes.
+
+One shortcut failed outright. Claude composed a demo in Python and uploaded it for Suno to imitate, and
+Suno's copyright check refused it as a match for an existing recording. The melody was new, but the opening
+drum pattern was close to the famous one. The attempt ended there.
+
+Josh picked the beat with a black bass on its cover, loved a clap break that had been Suno's own idea, and
+said that the singer reminded him of Nena. The last 78 seconds were added after he chose the take. Suno
+decided by itself to have the last line spoken twice, like a false ending, and he kept that too.
+
+What the day taught is now in [`suno_playbook.md`](suno_playbook.md), where six minutes is no longer the
+limit.

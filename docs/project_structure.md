@@ -422,7 +422,7 @@ docs/
 ├── song_lyrics.md                             # The German lyric for the techno song, fitted to the chosen beat, with English subtitles, a source for each line, the test results, and the Suno prompt that sings it
 ├── song_research.md                           # Research (2026-12-24) for the techno song that prompts/lyrics.md asks about: what Josh has decided, what awaits him, the hook, syllable and word budgets, why the lyric is German, Suno's limits and rights, and what the app needs
 ├── song_review.md                             # GPT-6.3 Astra's adversarial review (2026-12-24) of the German song lyric, with the decision on each finding; its brief is plans/song_review.md
-├── suno_playbook.md                           # How to make a song with Suno from Claude Code: which jobs suit Suno MCP and which need the web interface, costs, form-filling steps and scripts, pitfalls, and what was not tried
+├── suno_playbook.md                           # How to make a song with Suno from Claude Code: which jobs suit Suno MCP and which need the web interface, costs, songs longer than six minutes, getting a real instrument, how far to trust the listening tool, form-filling steps and scripts, pitfalls, and what was not tried
 ├── telemetry_usage.md                         # Usage snapshot (2026-11-10) for Konjugieren, Conjuguer, Conjugar from TelemetryDeck and App Store Connect, the China-device reconciliation, and the recipes and gotchas for refreshing both
 ├── terminology.md                             # Conjugationgroup definitions, tense/mood/voice distinctions
 ├── timed_workarounds.md                       # Every timed wait that works around iOS (focus, transitions, sheets, layout), what each waits for, and how to tell whether a new iOS has made it unnecessary; from the browse review's S7
@@ -508,6 +508,7 @@ plans/                         # What Claude wrote to get another session to do 
 
 prompts/                       # What Josh wrote to get Claude to do something. A plan Claude writes in answer goes in plans/, and research or other informational output goes in docs/
 ├── bersten.md                 # Asks whether the carets in bersten's entry mark more letters irregular than the vowel that changes
+├── blue_monday.md             # Asks for a song in the style of New Order's "Blue Monday", made with Suno for fun and not for the app; what it taught is in docs/suno_playbook.md
 ├── code_review.md             # Asks for a full-codebase review ranked by impact; answered by docs/code_review_recommendations.md
 ├── comments.md                # Asks for a comment-sweep plan like Conjugar's; answered by plans/sweep_comments.md
 ├── creation_test.md           # Asks for the authored-example pipeline, an orchestrator plan and a subagent brief, split between Opus 4.8 and 5.0; answered by plans/example_generation.md and plans/example_authoring.md

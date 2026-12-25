@@ -418,7 +418,9 @@ docs/
 ├── roadmap.md                                 # START HERE for verb-corpus expansion: the sequence of plans, what gates what
 ├── screenshot_playbook.md                     # App Store screenshot workflow: prerequisites, driver flags, the 12 workarounds, recovery guidance
 ├── screenshots/                               # Captured App Store screenshots produced by `scripts/take_screenshots.sh` (gitignored)
+├── song_lyrics.md                             # The German lyric for the techno song, fitted to the chosen beat, with English subtitles, a source for each line, the test results, and the Suno prompt that sings it
 ├── song_research.md                           # Research (2026-12-24) for the techno song that prompts/lyrics.md asks about: what Josh has decided, what awaits him, the hook, syllable and word budgets, why the lyric is German, Suno's limits and rights, and what the app needs
+├── song_review.md                             # GPT-6.3 Astra's adversarial review (2026-12-24) of the German song lyric, with the decision on each finding; its brief is plans/song_review.md
 ├── telemetry_usage.md                         # Usage snapshot (2026-11-10) for Konjugieren, Conjuguer, Conjugar from TelemetryDeck and App Store Connect, the China-device reconciliation, and the recipes and gotchas for refreshing both
 ├── terminology.md                             # Conjugationgroup definitions, tense/mood/voice distinctions
 ├── timed_workarounds.md                       # Every timed wait that works around iOS (focus, transitions, sheets, layout), what each waits for, and how to tell whether a new iOS has made it unnecessary; from the browse review's S7
@@ -490,6 +492,7 @@ plans/                         # What Claude wrote to get another session to do 
 ├── separability_audit.md                   # Plan (queued 2026-07-22) for auditing the separability markers and root splits of imported verbs that mining subagents flagged; a conjugation-correctness task
 ├── ship_verb_history.md                    # Procedure for shipping the corrected verb-history essay into the string catalog; complete 2026-07-29, and kept as the procedure for any later edit to the essay
 ├── song_beats.md                           # Three Suno style prompts (2026-12-24) for instrumental beats, with settings and what to listen for: step 1 of the process in docs/song_research.md
+├── song_review.md                          # Brief for GPT-6.3 Astra's adversarial review of the German song lyric, run through Codex from a folder that holds only the lyric, the essay, and the dedication
 ├── sound_replacement.md                    # Two prompts for Claude in Chrome on Pixabay, to find non-violent replacements for the game's shot and rapid-fire sounds. Was docs/sound-replacement-prompts.md until 2026-11-16
 ├── sweep_comments.md                       # Plan for sweeping low-value comments to CLAUDE.md's comment policy; executed in 3f7b8fd and rerun for provenance in b55a3b1. Answers prompts/comments.md; superseded for future sweeps by comment_sweep.md
 ├── swift_testing_doc_improvements.md       # Prompt for a session tightening the Swift Testing code and the docs on test conventions (2026-06-22)
@@ -531,6 +534,8 @@ scripts/
 ├── test_sync_verb_history.py  # Negative-tests every validator in sync_verb_history.py by corrupting a copy of the essay one way at a time; also asserts both shipping extracts validate clean
 ├── take_screenshots.sh        # Drives ios-build-verify + axe/simctl through 36 App Store screenshots (9 views × 2 langs × 2 devices); see docs/screenshot_playbook.md
 └── write_forms_json.sh        # Builds ConjugationMapTool and writes corpus/working/forms.json for the Python pipelines (replaced the CorpusFormsDumpTests harness, 2026-11-12)
+
+audio_sources/                 # The Suno song and its instrumental as MP3s (gitignored; docs/song_lyrics.md § Files)
 
 corpus/                        # German text corpus for example sentence sourcing (gitignored,
 │                              # except corpus/working/*.py — see .gitignore for why)

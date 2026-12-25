@@ -84,3 +84,7 @@ verbdata/style/xc_sentences.json
 
 # LLVM coverage output that test runs drop at the repo root
 *.profraw
+
+# Downloads of the techno song made with Suno: the full song and its instrumental. They are kept
+# here, not in git. How the song was made is in docs/song_lyrics.md.
+audio_sources/

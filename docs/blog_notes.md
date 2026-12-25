@@ -14613,3 +14613,22 @@ this one lived in the string catalog.
 Typing in the new number would only have reset the clock, since the corpus is still growing. The page now
 takes the count from `Verb.verbs`, as the verb list already does. The credits still say that the corpus
 grew from 990 verbs, which is history and stays.
+
+## The verb sings (2026-12-24)
+
+Suno turned out to have a connection for Claude Code, so Claude made six beats from three prompts and Josh
+picked one, the medieval big beat. A test lyric followed, the hook and one verse. Josh ran it, wrote back
+in capitals that he had chills, and the question that had hung over the day, whether Suno could sing
+convincing German, was settled.
+
+The rest of the lyric went to Astra for an adversarial review, because no German speaker was available. It
+saw the lyric and its sources but not the reasons behind each line. The review was worth the thirteen
+minutes. It caught a line that sounded like an agreement mistake, in a song for an app about conjugation,
+and an image that suggested breastfeeding. Its best change was to the verse about Josh's grandfather: far
+from his own children, he helped other children into the world.
+
+Then came the takes. Josh asked Claude to work Suno through the browser, asked for a solo that went nuts,
+and asked for six minutes. Suno ignored the six minutes until the beat itself was six minutes long. The
+listening tool kept reporting distortion in the long takes, and Claude nearly talked Josh out of the best
+one. He listened, heard none, and picked it: 5:46, with a solo he called mind-blowing. In the morning he
+had thought that he did not have a Suno account.

@@ -30,7 +30,7 @@ Use the Advanced form, and open More Options.
 | Model | v6-wild for all three | It is the one the research covers. Suno also lists v6.1-wild, so try the winning prompt there too |
 | Instrumental | On | No lyrics yet |
 | Variety | Off | Otherwise Suno rewrites the style prompt |
-| Max Mode | On | Anabology's setting |
+| Max Mode | Off for round 1 | Anabology's setting, but it costs several times the credits. Consider it for the winning beat |
 | Weirdness, Style Influence | 50% each | The defaults, until there is a reason to change them |
 | Duration | Auto | The full length comes later, with the lyric |
 | My Taste | Off | It would pull the three beats toward each other |
@@ -77,6 +77,32 @@ Claude can do steps 1 and 3, and Josh only listens.
 3. Run the best prompt once more, for two more takes of it.
 4. Download only the finalists, since Pro allows 20 downloads a month, and put them in
    `~/Desktop/Slopcore`.
+
+## Round 1, 2026-12-24
+
+Claude made two takes of each beat through Suno MCP, for 30 credits in all. They are private in Josh's
+Suno library, with remixing off. Both takes of a beat share a title, so go by length.
+
+| Beat | Take 1 | Take 2 |
+|---|---|---|
+| A, Arcade | 2:54 | 2:12 |
+| B, Drehleier | 3:53 | 3:42 |
+| C, Festzelt | 1:15 | 2:01 |
+
+**Josh first chose B, take 1.** It measures a steady 140 BPM in D minor, with no voice. Suno's listening tool
+hears the three-note vowel motif at both drops (0:41 and 2:03), but no definite hurdy-gurdy, only a
+buzzing synth drone. The lyric written to it is in [`docs/song_lyrics.md`](../docs/song_lyrics.md).
+
+## Beat D: Langer Atem, the winner
+
+Josh asked for a six-minute beat along Drehleier's lines. Two takes came back, and the second, 5:59.8,
+carries the finished song. "Einen langen Atem haben" means to have staying power. Settings: v6-wild,
+instrumental, duration 360 seconds, Variety off, Weirdness and Style Influence at 50%, Max Mode off, and
+the exclude list above.
+
+```
+Big beat techno with a medieval engine, 140 BPM, D minor, 4/4, instrumental, a full six-minute arrangement. A hurdy-gurdy plays the main riff through a blown-out guitar amp, buzzing and snarling over its own drone. Chopped breakbeats roll on top of a solid kick on every beat. A rubbery synth bass drops out and slams back in. A synth lead with a vowel filter answers with a three-note motif, one vowel to a note, ee, ah, oo, then a rest. Siren swells on the builds, tambourine and stamping feet in the drops. Verses strip down to drums, bass and drone, with plenty of empty space in the middle of the mix. After the third drop, one long, unhinged, virtuoso hurdy-gurdy solo, wilder every eight bars, cuts off dead into a quiet breakdown of drone alone, no drums. Then a rising build, a last verse, the biggest drop, and a clear final ending. Rowdy, grinning, high-energy, very danceable, clean, punchy modern mix.
+```
 
 ## What to listen for
 

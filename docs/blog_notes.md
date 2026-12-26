@@ -14872,3 +14872,29 @@ included, had become part of the comment. Neither Josh nor Claude noticed. It is
 
 In the last shot of the last drop, the camera looks straight down on six dancers, sixteen guests, and forty regular verbs. They
 waited outside for the whole song, and the code now refuses to draw that crowd unless it counts to forty.
+
+## The dot of the i (2026-12-26)
+
+The last phase of the "Langer Atem" video was supposed to be chores: take the clock off the drawings, render everything, check
+for flashing, and get the credits right. The chores are done. The ending, which had kept its rough staging while everything
+around it was redrawn, turned out to be the real work.
+
+The script asks for a sign that goes dark, "all but the dot of an i", and then admits that "Langer Atem" has no i. So the last
+light in the film was a yellow circle floating over a word that it did not belong to. But the picture just before it is the
+fogged window with a dedication on it, and "Clifford" has an i. Now the dot of that i turns gold, and the camera goes into it.
+When the camera comes out again, the dot is the head of the dancer, who is sitting on the sign and swinging her legs. Then the
+power goes, and she is the last light. The film's oldest motif ends in Cliff's name, and it took until the last day to see it.
+
+The sign had also been going dark too early. The time came from Suno's list of beats, and the list has a beat at 5:43.2. The
+boom is not on that beat. It comes more than half a second later, at 5:43.75, and only a plot of the loudness showed it. The
+rule until now had been never to add up rounded beats. The better rule is that a beat is not a sound.
+
+Two of the credits were wrong in ways that only a second reading catches. "Rat: GPT-6.3 ASTRA" is good German for advice and,
+to everyone else, a rodent. "Danke" over the names of people who had no part in the video suggested that they did.
+
+One check failed usefully. To prove that the approved part of the film had not changed, the new drawings were compared with the
+old video, and half the film came back as different. That was only compression. Since every drawing depends on nothing but its
+number, the honest test was to draw the same ones with the old code and with the new. All 477 matched, byte for byte.
+
+The forty regular verbs leave their name tags on the steps when they go home. Nobody asked for that. It seemed right that
+after one night in the club they would not need them.

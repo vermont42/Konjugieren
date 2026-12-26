@@ -96,6 +96,10 @@ two sung takes, and 20 for a longer ending.
   `confirm: true`. Its URLs expire after about an hour.
 - **Files arrive as 48 kHz MP3s at about 194 kbps, with the cover image embedded.** Strip the image before
   putting one in an app.
+- **A WAV costs nothing extra once the song is unlocked.** Pass `format: "wav"`. It is 16-bit and 48 kHz, and it
+  lines up with the MP3 to the sample, so timings made on one hold for the other. Use it for anything that will be
+  compressed again, such as a video. Its name ends in `_paid_wm`, which probably means that it is watermarked. On
+  2026-12-26 the server sent only about 120 KB a second, and fetching the 67 MB in twelve ranges at once was faster.
 - **An upload has to pass a copyright check.** Suno refused a demo that Claude had composed and synthesized,
   because it "matches an existing recording". The likely cause was an opening drum pattern that imitated a
   famous record. Treat a refusal as final, and do not rework the file to slip it past.
@@ -312,4 +316,4 @@ const hash = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0'
   Max Mode is not available, and the score has to pass a copyright check.
 - Edit instruments, in the web form's mode menu, which says that it adds or replaces instruments.
 - Suno Studio, which needs the Premier plan.
-- WAV downloads, and the twelve-stem split.
+- The twelve-stem split.

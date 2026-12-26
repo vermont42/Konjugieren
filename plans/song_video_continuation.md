@@ -26,7 +26,9 @@ A 5:46 music video for "Langer Atem", Josh's techno song in which the German ver
 - **Phase 6, the guests and the last drop: approved on 2026-12-26,** with the small additions. It is `film/guests_v1.mp4`,
   two minutes with the main stretches that changed, and `film/film_v2.mp4` is the whole song. What changed is in
   `song_video_build.md` § What the guests settled.
-- **Phase 7, the finish: next, and not started.** Josh is doing it in a fresh session.
+- **Phase 7, the finish: approved on 2026-12-26.** "Everything looks good." `film/film_v3.mp4` is the finished film, and
+  `film/ending_v1.mp4` is its last half minute, the only part whose drawing changed. What changed is in `song_video_build.md`
+  § What the finish settled.
 
 ## Cliff's verse is finished, 3:32.7 to 4:10
 
@@ -35,10 +37,11 @@ short video again, render `full=1 label=CLIFF from=2546 to=3005` and join `2546:
 
 ## What is left
 
-- **Phase 7, finish.** Full 1080p render, flash check, credits, and `docs/song_credits.md` § Before publishing. Every drawing
-  still has a clock and the word DRAFT in its top bar, for naming times in notes. `titles()` in `film.js` draws both, and
-  they must come off for the final render.
-- **Small known flaw:** the ending keeps the rough cut's staging, except for the crowd at 5:22.
+- **Josh's tweaks.** He said on 2026-12-26 that he will give them in a fresh session, so ask him for them if he has not. The
+  finished drawings were in a temporary folder, so a new version of the film needs all of them rendered again: about five
+  minutes, and then four for `master.py`.
+- **Publishing,** which is Josh's to do. The credits, the description, and the settings for YouTube are in
+  `docs/song_credits.md`. One item is open under § Before publishing: upload it as private first.
 
 ## The code
 
@@ -51,12 +54,15 @@ Everything is in `~/Desktop/workspace/Video/work/langer_atem/`. **`film/` is cur
 - In song order: `scenes.js` (the street and the stairs down), `verse1.js`, `verse2.js` (from the stairs up), `solo.js` (and
   the ß), `cliff.js` (and the window that the dedication shares), `verse3.js` (from the drums' return), `scenes3.js` (from
   5:18). Each verse is one world, and its file begins by saying where everything stands.
-- `film.js`: the clock, captions, and saving. `timing.json`, `captions.json`, `voice.json`: data from the song.
+- `film.js`: the schedule, captions, and saving. `timing.json`, `captions.json`, `voice.json`: data from the song.
 
 Run these from `film/`, where OUT is any new folder:
 
 - **Contact sheets, the quickest way to look:** `python3 look.py OUT 54 59 step=2`, from and to in seconds. Step 1 is every drawing.
 - **Render at 1080p, in parallel, and count:** `python3 render.py OUT 0:4157`, or any `first:count`. The whole film takes about five minutes.
+  Add `label=DRAFT` for a clock in the top bar, so that notes can name a time. Without it the picture is clean.
+- **Make the finished film:** render all of it with `q=.98`, and then `python3 master.py OUT film_v4.mp4 WAV`. It converts the color for
+  video sites, which `join_segments.py` does not. WAV is `Konjugieren/audio_sources/langer_atem_full.wav`, also gitignored.
 - **The guests, apart from the film:** `bun server.js frames OUT lineup=turn full=1` shows everyone from five sides, and
   `lineup=charleston`, or any dance or guest, shows a dance in half beats.
 - **Three checks:** `python3 flash.py OUT` for flashing, `python3 pops.py OUT` for a thing that jumps for one drawing, and `./slips.sh` for feet that slide.
@@ -81,6 +87,9 @@ it draws.
 - After changing files with a script, confirm that the change was saved. Text matches failed silently more than once.
 - A cue in a score can be a time in the song: `armL @55.09:brim`. Plain numbers are beats from the start.
 - Two renders must not write to the same folder at once.
+- To prove that a change left the rest of the film alone, draw the same numbers with the committed code and with the new code,
+  and compare the files. They should be identical. Comparing with an old MP4 shows only its compression.
+- A beat in `timing.json` is not always a sound. The last boom is at 5:43.75, and the nearest beats are at 5:43.2 and 5:43.6.
 - The lines are long, and a `//` comment hides the rest of its line. The ß vanished from the street that way.
 - Parts of a body are painted from far to near. From a camera on the floor, a chest is farther away than a waist.
 - Compare the film with the script before showing it. The last hook shot had drifted from what Josh approved.
@@ -97,6 +106,7 @@ it draws.
 
 ## What is backed up
 
+- **Phase 7 was committed and pushed to both repos on 2026-12-26.**
 - **Phase 6 was committed and pushed to both repos on 2026-12-26.**
 - **Cliff's verse and Phase 5 were committed and pushed to both repos on 2026-12-26.**
 - **Both repos were committed and pushed on 2026-12-25:** the documents in Konjugieren, and the code in the private Video

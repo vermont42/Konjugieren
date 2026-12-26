@@ -7,7 +7,8 @@ How to make the video in [`song_video.md`](song_video.md), after Astra's advice 
 nothing in them feels like a repeat, and no shot is too busy to read. He approved Phase 4, Cliff's verse, on
 2026-12-26. He approved Phase 5, the verses, stairs, and solo, the same day: `film/verses_v1.mp4`. He approved Phase 6,
 the guests and the last drop, that day too: `film/guests_v1.mp4` has the main stretches that changed, and `film/film_v2.mp4`
-is the whole song. Phase 7, the finish, is next.
+is the whole song. He approved Phase 7, the finish, the same day: `film/film_v3.mp4` is the finished film, and
+`film/ending_v1.mp4` is the only part whose drawing changed. He will ask for some tweaks in a later session.
 Everything is in
 `~/Desktop/workspace/Video/work/langer_atem/`:
 
@@ -180,6 +181,37 @@ Josh approved Phase 6 the same day.
 
 **Fixed on the way:** the ß had been missing from the street, at 0:14 and at 4:10, since Phase 5. An edit had put a
 comment in the middle of the line that draws him.
+
+## What the finish settled, 2026-12-26
+
+**Josh approved Phase 7 the same day:** "Everything looks good." Everything before 5:18 is what he had approved already, without
+the clock and the word DRAFT.
+
+- **The sign goes dark on the boom.** It had gone dark at 5:43.3, on a beat that Suno's analysis names. The sound itself has
+  the boom at 5:43.75.
+- **The ending is one move from 5:37.9.** It was four pictures with cuts between them.
+- **The credits** say "Beratung" and "Inspiriert von". They had said "Rat", which looks like an animal to a reader of English,
+  and "Danke", which suggests that the people named took part.
+- **The song comes from Suno's WAV,** so it is compressed once and not twice.
+- **The colors are converted for video.** Earlier files kept the color format of the drawings, which are JPEGs, and a video
+  site could have shifted them.
+
+**Changed or added at the end, and approved with the phase:**
+
+| Time | What |
+|---|---|
+| 5:18 | She holds the microphone. It had floated in front of her hand. A and U, behind her, keep their hands on their hips |
+| 5:37.9 | The crowd vanishes between two drawings, and the same room is there under the house lights. Forty tags that say *-te* lie where forty regular verbs stood, with the senator's umbrella, the ravers' glow sticks, and the seven flyers on the wall |
+| 5:38.4 | The camera backs out through Cliff's window. The breath fogs the glass, and the street in Ohio replaces the club behind it. The dedication can be read for three seconds, as before |
+| 5:41.4 | The dot of the i in "Clifford" turns gold, and the camera goes into it |
+| 5:42.8 | It is I's head. She is sitting on the sign, on the T, and swinging her legs |
+| 5:43.75 | The boom. Everything goes dark except the dot, which goes out with the last of the sound |
+
+"Langer Atem" has no i, so the script's "dot of an i" had come from nowhere. Now it comes from Cliff's name.
+
+**Checks on the finished film:** 4,157 drawings of 4,157. No flashing over the limit, and at most two flashes in any second. No
+foot slides by more than 3 centimeters. All 34 captions match the table in [`docs/song_lyrics.md`](../docs/song_lyrics.md). Of the
+drawings before 5:17.9, every eighth one was drawn again with the approved code, and all 477 are identical.
 
 ## Rules for every phase
 

@@ -161,7 +161,7 @@ almost still, and the ring is now the whole club.
 | 5:21.1 | "Jetzt bist du dran." | She turns the microphone around and holds it out to the lens |
 | 5:22.4 | **The beat returns** | The lights come up. The whole club is facing you, clapping in time and waiting. Credits appear as flyers on the walls |
 | 5:37.9 | The beat drops out, and one tone holds | The house lights. The room is empty. On the way out we pass the fogged window: *For Clifford August Schmiesing, 1904–1944* |
-| 5:43.2 | One last boom | The sign over the door goes dark, all but the dot of an i. Then the dot |
+| 5:43.75 | One last boom | The sign over the door goes dark, all but the dot of an i. Then the dot |
 
 "Langer Atem" has no i. The dot is the head of the dancer, sitting on top of the sign.
 

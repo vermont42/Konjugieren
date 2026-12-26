@@ -143,28 +143,40 @@ suit a song in which Luther appears.
   also operated Suno.
 - **Suno, v6-wild and v6.1:** the music and the voice, which is not a real singer's.
 
-## Draft credits for the video
+## Credits for the video
 
-Short, for the end card:
+**On screen,** seven flyers from 5:23 to 5:37, in German:
 
-> **Langer Atem**
+| Flyer | Names |
+|---|---|
+| LANGER ATEM, ein Lied aus der App KONJUGIEREN | |
+| Idee und Regie | Josh Adams |
+| Text | Claude Opus 5.6, GPT-6.3 Astra |
+| Musik und Stimme | Suno |
+| Animation | Claude Opus 5.6. Beratung: GPT-6.3 Astra |
+| Inspiriert von | anabology, Dan Kieft |
+| Inspiriert von | Degenerative Pixels |
+
+The dedication follows them, on the window: "For Clifford August Schmiesing, 1904–1944".
+
+**For the description on YouTube,** approved by Josh on 2026-12-26:
+
+> "Langer Atem" is a song about the German verb, told by the verb: 4.6 billion years in one night at a techno club. The
+> title means "long breath", or staying power. It is dedicated to Clifford August Schmiesing (1904–1944), who grew up
+> with German in Minster, Ohio.
+>
+> The song and the video were made with AI.
 > Concept and direction: Josh Adams
 > Lyrics: Claude Opus 5.6 and GPT-6.3 Astra
 > Music and voice: Suno
-> For Clifford August Schmiesing
-
-Longer, for the description:
-
-> "Langer Atem" is a song about the German verb, told by the verb. It was made with AI: lyrics by Claude
-> Opus 5.6 and GPT-6.3 Astra, music and voice by Suno.
+> Animation: Claude Opus 5.6, which drew every frame in code, with advice from GPT-6.3 Astra. No image or video
+> generator was used.
 >
-> Thank you to anabology, whose published notes on making the Claudia films taught us how to do this, and
-> to Dan Kieft, who convinced us to start with the beat. Inspired by "After the Pop" by Degenerative
-> Pixels and "FABLE-OUS" by Astra Blue, with love for Eisenfunk and The Prodigy.
+> Inspired by the songwriting notes that anabology publishes at https://claudia.gallery, by Dan Kieft's "Voguin'", by
+> "After the Pop" by Degenerative Pixels, and by "FABLE-OUS" by Astra Blue, with love for Eisenfunk and The Prodigy. None
+> of them took part in this video.
 >
 > From Konjugieren, an app for learning German verbs.
-
-Add whoever or whatever makes the visuals.
 
 ## Threads for a blog post
 
@@ -182,7 +194,41 @@ A post goes out under Josh's byline, so [`english_writing_style.md`](english_wri
 
 - [x] Ask Josh whether his mother is comfortable with the line about her. He said yes on 2026-12-25, and yes to
       the small handprint in the video's version of that verse.
-- [ ] Confirm how each creator wants to be named, and that every link still works.
-- [ ] Say "inspired by", never anything that suggests that a creator took part or approved.
-- [ ] Check YouTube's current rules on disclosing AI-made music and visuals.
-- [ ] Check where GEMA's case against Suno stands, as [`song_research.md`](song_research.md) explains.
+- [x] Confirm how each creator wants to be named, and that every link still works. **Checked on 2026-12-26.** All of the
+      links work. The channels are called Dan Kieft, Degenerative Pixels, and Astra Blue. The site's own credit line is
+      "Directed by anabology", in lowercase, and it calls credit "appreciated, not required". The flyers set every name in
+      capitals. The link for "Invaders Must Die" goes to a channel called OFFSHORE, not to the band's.
+- [x] Say "inspired by", never anything that suggests that a creator took part or approved. **Done on 2026-12-26.** The
+      flyers had said "Danke", and now they say "Inspiriert von".
+- [x] Check YouTube's current rules on disclosing AI-made music and visuals. **Checked on 2026-12-26: disclose it.** See below.
+- [x] Check where GEMA's case against Suno stands, as [`song_research.md`](song_research.md) explains. **Checked on
+      2026-12-26: not final.** See below.
+- [x] Josh approves the ending, the flyers, and the description. He did on 2026-12-26.
+- [ ] Upload the video as private first, and wait for YouTube's copyright check. That is also the best test of whether the
+      song resembles a known one.
+
+### What the checks found, 2026-12-26
+
+**YouTube: set "AI use" to Yes.** The setting is in the Attributes section of the upload form. The
+[rules](https://support.google.com/youtube/answer/14328491?hl=en) list "AI generated music" among the things that a creator
+must disclose, and above all music that is "the main focus of the video". Animation that is clearly not realistic is exempt,
+but that covers only the pictures. The page does not discuss an animated video with an AI song, so this is a reading of its
+two lists. It says that a label may appear in the player, and that disclosure does not limit the audience or the right to
+earn money.
+
+**Suno: publishing is allowed.** Songs downloaded during a paid subscription
+["are granted commercial use rights"](https://help.suno.com/en/articles/9601665), and no credit is required. The
+[terms](https://suno.com/terms), revised on 2026-08-10, promise no copyright and forbid removing a watermark. Two of their
+conditions also restrict advertising that is not "authorized". Whether that touches a video that names an app is not clear.
+Suno's support could say.
+
+**GEMA against Suno: an appeal is pending.** By [a law firm's account](https://lausen.com/en/gema-v-suno-what-the-munich-ai-judgment-means-for-the-four-phases-of-ai-model-use/)
+of 2026-09-30, the case is before the Oberlandesgericht München (6 U 2314/26 e). A search on 2026-12-26 found neither a
+hearing date nor a decision. Two points matter here:
+
+- The court held Suno responsible for what simple prompts produce, and not the user. The same firm adds that whoever
+  publishes a song is responsible for publishing it.
+- The case concerned songs that the model had closely reproduced, in versions 3.5 and 4. "Langer Atem" has its own lyric and
+  was made with version 6.1.
+
+None of this is legal advice.

@@ -227,7 +227,8 @@ rushes a line. It does not let Claude judge a take, so Josh still picks by ear. 
 763/25), over six existing songs that Suno had trained on and closely reproduced. The ruling was not
 final as of August. By a law firm's account, the court held Suno responsible rather than its users.
 Before a release sold in Germany, check the appeal and Suno's terms again, and make sure the chosen
-take does not resemble a known song.
+take does not resemble a known song. Checked again on 2026-12-26: an appeal is pending. See
+[`song_credits.md`](song_credits.md) § What the checks found.
 
 ## In the app
 

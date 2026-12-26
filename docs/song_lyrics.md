@@ -36,11 +36,13 @@ Section times, from Suno's listening tool:
 
 ## Files
 
-Downloaded on 2026-12-24 on the Pro plan, which is what carries the commercial rights. All three are
-5:46 MP3s in `audio_sources/`, which is gitignored, so a fresh clone lacks them. Suno's library has the
+Downloaded on 2026-12-24 on the Pro plan, which is what carries the commercial rights. All of them
+are 5:46 long, in `audio_sources/`, which is gitignored, so a fresh clone lacks them. Suno's library has the
 originals.
 
 - `langer_atem_full.mp3`: the finished song.
+- `langer_atem_full.wav`: the same, uncompressed, 67 MB, added on 2026-12-26 for the video. It lines up with the MP3 to the
+  sample.
 - `langer_atem_instrumental.mp3`: Suno's split without the vocals, for onboarding. Its listening tool
   hears a trace of voice around 4:07.
 - `langer_atem_instrumental_alternate.mp3`: a second split, with more residue.

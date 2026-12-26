@@ -14817,3 +14817,32 @@ red, and blue lights at the end had been added to pale fog, and light added to l
 the way a lamp colors a wall.
 
 Oran's lights still burn behind the glass when the name comes back. Now the snow of Ohio falls in front of them.
+
+## Verses without cuts (2026-12-26)
+
+The script says that hooks cut on every vowel and verses never cut. The rough cut had ignored the second half: eleven plain
+cuts inside the verses, and dancers from the first skeleton in all of them. Now each verse is one shot, from its first word
+to the hook.
+
+The cuts turned out to have a single cause. Every scene had its own coordinates, so there was nowhere for the camera to go
+next. Verse 2 was the cure in its purest form. It is one long world laid out from left to right: a stairwell, snow, a row of
+mirrors, a forest, the Rhine, a coat check, a stamping machine, and a stage. The line of weak verbs that waits behind the
+Roman senator is the same line that leads indoors to the stamp, so the camera follows the queue, and the joke about Rome runs
+into the joke about *-te* without a seam.
+
+Looking for joins kept producing meanings that nobody had planned. The mirror ball becomes the sun when the walls of the
+first dance floor fall outward. The wind that carries the verb for five thousand years needed a way into the mother's
+mouth, so she breathes it in, verb and all, just before she whispers. The song is called "Langer Atem", long breath. The
+two roadies who lift U are printed on the flyer that Luther nails up. And in the last verse the word on the tip of your
+tongue is finally spoken: the tongue flicks her out past the teeth and into the light.
+
+Three first attempts were wrong in ways that only looking could catch. I's mouth had been a black hole that read as an eye,
+and the first repair, with teeth and a tongue, turned her into an emoji. She has painted lips now, like the mother's. The
+gold slit of her opening coat did not look like a coat. And the finger on "muss" went from a thumb to a camera lens before it
+was drawn a little from the side, which is the only angle from which a pointing finger looks like one.
+
+Checking found what looking had missed, and then looking found what checking had missed. A count of slipping feet showed
+that every walk dragged the back foot by up to 24 centimeters, because it stayed down after the weight had left it. A
+detector for things that jump between two drawings found lamps that went out as the camera passed. But that detector called
+the joins clean, and one was a plain cut hidden inside a fast pan. Only a strip of the drawings around each join showed it.
+Now U is already out there in the dark, and the last face falls away to reveal her.

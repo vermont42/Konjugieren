@@ -5,10 +5,11 @@ How to make the video in [`song_video.md`](song_video.md), after Astra's advice 
 
 **Status, 2026-12-25:** Josh approved the script changes, the rough cut, the new dancers, the captions, and the hooks:
 nothing in them feels like a repeat, and no shot is too busy to read. He approved Phase 4, Cliff's verse, on
-2026-12-26. Phase 5, the verses, stairs, and solo, is next. Everything is in
+2026-12-26. He approved Phase 5, the verses, stairs, and solo, the same day: `film/verses_v1.mp4`. Phase 6, the guests, is next.
+Everything is in
 `~/Desktop/workspace/Video/work/langer_atem/`:
 
-- **`film/` is the current code,** with the new dancers in the hooks and the rough cut everywhere else.
+- **`film/` is the current code,** with the new dancers everywhere. Only the guests are still from the rough cut.
   `film/hooks_v1.mp4` has all 84 hook shots at 1080p, 95 seconds.
 - `rough_cut/rough_cut_v2.mp4` is the whole song, 5:46, with a clock in the corner.
 - `dancers/dancers_v1.mp4` is the dancer reel, 21 seconds.
@@ -102,6 +103,47 @@ dancers.
 - **No drips under the letters.** They were tried, and they looked like the title of a horror film.
 - **The dedication at 5:40 uses the same window.** The cave hands at 0:43 are unchanged.
 - **No flashing.** The colors at 4:07.8 are multiplied onto the fog, because adding them turned the middle white.
+
+## What the verses settled, 2026-12-26
+
+Josh approved Phase 5: "All good. The hurdy-gurdy animation is incredible." `film/verses_v1.mp4` has every stretch that changed, with its music.
+
+- **One world for each verse.** The plain cuts came from scenes that each had their own coordinates. Now a join is a place
+  that the camera goes past, or into. Each file begins with a comment that says where everything stands.
+- **How each cut was closed:**
+
+| Time | Instead of a cut |
+|---|---|
+| 0:27.6 | The camera goes through the club's door, and the stairs are already visible in it |
+| 0:54 | The dot stays where the stairs left it. A stem falls from it, a letter i, and the stem is a dancer |
+| 0:57.4 | Her coat opens on deep space, and the camera goes in |
+| 1:04 | The mirror ball lights the room it hangs in |
+| 1:11 | The walls of the dance floor fall outward, grass comes up, and the ball is the sun |
+| 1:14 | The wind lifts her off her last step |
+| 1:17.3 | The mother breathes in the wind, and I with it, and then whispers |
+| 1:49.5 | A's coat crosses the lens inside the last shot of the drop, and she climbs ahead of us |
+| 2:03 to 2:23 | One tracking shot to the right, from the top of the stairs to the stage |
+| 2:29.1 | The rewind ends with one dancer, and the camera drops to the floor as the lights come up red |
+| 3:05.3 | The camera dives at the wheel, and there is one cut, on the bass |
+| 3:19 | The broken string bends into the first door frame |
+| 4:13 to 4:23 | Through the door, and then down through three floors as if in a lift |
+| 4:26.5 | The page turns, and the blue U on it is hers |
+| 4:30.3 | The lift is a picture on Luther's flyer |
+| 4:31.7 | A flyer covers the lens |
+| 4:33.4 | The last face falls away, and U is behind it. The strand of light becomes the edge of her path |
+| 4:36 | Her landing sends out the rings that are the next room |
+| 4:40.5 | The finger withdraws, and the camera backs away from one dancer to six |
+| 4:44 | The lights go out on the other five, and rings spread from her feet: a tree, then a record |
+| 4:47.5 | The record softens into a tongue |
+
+- **I has lips.** Her mouth was a hole that read as an eye. This also changes the approved hooks.
+- **The finger at 4:39 is a finger,** and U's shadow in "geklungen" is under her feet.
+- **The hurdy-gurdy is a model in three dimensions,** with a wheel, strings, nine keys, and a crank, because the solo opens
+  with close-ups of its parts. It is also the one on the street.
+- **Each century on the stairs has its own walls,** from concrete to clay.
+- **The Ü and Ö in the corner at 4:37 are gone.** Nobody could have written them there, and her neon says the same thing.
+- **The ending has the new dancers too,** since no other phase covered it. Its staging did not change.
+- **Still to do:** the guests, in phase 6.
 
 ## Rules for every phase
 

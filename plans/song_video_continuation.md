@@ -20,7 +20,10 @@ A 5:46 music video for "Langer Atem", Josh's techno song in which the German ver
 - **Phase 2, the dancers: approved.** "Both the new dancers and captions look great."
 - **Phase 3, the hooks: approved.** Nothing feels like a repeat, and no shot is too busy to read.
 - **Phase 4, Cliff's verse: approved on 2026-12-26.** "Looks great." It is `film/cliff_v1.mp4`. What changed is in `song_video_build.md` § What Cliff's verse settled.
-- **Phase 5, the verses, stairs, and solo: next, and not started.**
+- **Phase 5, the verses, stairs, and solo: approved on 2026-12-26.** "All good. The hurdy-gurdy animation is incredible." It is
+  `film/verses_v1.mp4`, and `film/film_v1.mp4` is the whole song. How each cut was closed is in `song_video_build.md`
+  § What the verses settled.
+- **Phase 6, the guests and the last drop: next, and not started.**
 
 ## Cliff's verse is finished, 3:32.7 to 4:10
 
@@ -29,38 +32,51 @@ short video again, render `full=1 label=CLIFF from=2546 to=3005` and join `2546:
 
 ## What is left
 
-- **Phase 5, verses, stairs, and solo.** These scenes still use the first skeleton (`perf`, `skeleton`, `poseAt`, `drawDancer`). Move them to the new one (`score`, `solve`, `drawBody`, in `film/rig.js`). Replace the plain cuts inside verses with continuous moves. The build plan lists their times.
-- **Phase 6, guests and the last drop.** The guests look like cardboard beside the dancers.
+- **Phase 6, guests and the last drop.** The guests look like cardboard beside the dancers. They are the last thing that uses
+  the first skeleton (`skeleton`, `poseAt`, `POSES`, in `dancers.js`), and their feet slide when they walk. They are in the
+  verses as well as the hooks: the stairs, the first people, the legions, the senator, the weak verbs, the monks, the
+  roadies, and Luther. U stands on the roadies' shoulders, so `perch` in `verse3.js` must keep finding those.
 - **Phase 7, finish.** Full 1080p render, flash check, credits, and `docs/song_credits.md` § Before publishing.
-- **Small known flaws:** I's open mouth reads as an eye from the side; the pointing finger at 4:39 looks like a thumb; U's shadow in "geklungen" is not under her feet.
+- **Small known flaws:** the ending from 5:18 has the new dancers in the rough cut's staging.
 
 ## The code
 
 Everything is in `~/Desktop/workspace/Video/work/langer_atem/`. **`film/` is current.** `look_test/`, `rough_cut/`, and `dancers/` are finished stages, kept for reference.
 
-- `kit.js`: camera, brush, glow, grain. `rig.js`: the new dancers and their notation. `dancers.js`: costumes and the old skeleton. `guests.js`: guests, text, the ß player.
+- `kit.js`: camera, brush, glow, grain. `rig.js`: the new dancers and their notation. `dancers.js`: costumes, I's mouth, and the old skeleton. `guests.js`: guests and text.
+- `acting.js`: tools for the unbroken shots: cues in song time, walks, portals, and things that pass the lens.
 - `shots.js`: the three rooms, the crowd's hands, and the whisper. `hooks.js`: 24 setups that make 84 shots.
-- `scenes.js`, `scenes2.js`, `scenes3.js`: everything between the hooks, in song order, except Cliff's verse.
-- `cliff.js`: Cliff's verse, and the window that the dedication shares.
+- In song order: `scenes.js` (the street and the stairs down), `verse1.js`, `verse2.js` (from the stairs up), `solo.js` (and
+  the ß), `cliff.js` (and the window that the dedication shares), `verse3.js` (from the drums' return), `scenes3.js` (from
+  5:18). Each verse is one world, and its file begins by saying where everything stands.
 - `film.js`: the clock, captions, and saving. `timing.json`, `captions.json`, `voice.json`: data from the song.
 
 Run these from `film/`, where OUT is any new folder:
 
+- **Contact sheets, the quickest way to look:** `python3 look.py OUT 54 59 step=2`, from and to in seconds. Step 1 is every drawing.
+- **Render at 1080p, in parallel, and count:** `python3 render.py OUT 0:4157`, or any `first:count`. The whole film takes about five minutes.
+- **Three checks:** `python3 flash.py OUT` for flashing, `python3 pops.py OUT` for a thing that jumps for one drawing, and `./slips.sh` for feet that slide.
 - Sample frames, by song time in seconds: `bun server.js frames OUT at=212.9,223,240`
 - A range at 1080p, by drawing number, 12 to a second: `bun server.js frames OUT full=1 from=2552 to=3005`
 - One hook shot everywhere it occurs: `bun server.js frames OUT hooks=1 full=1 only=klingen2` (0 is i, 1 is a, 2 is u)
 - All hooks: `./hooks_reel.sh OUT hooks_v2.mp4 SONG`
 - Join drawings with the song: `python3 join_segments.py OUT out.mp4 SONG start:count`
-- Flash check: `python3 flash.py OUT`. Ignore `check.py`'s flash report, which is too crude.
+- Ignore `check.py`'s flash report, which is too crude.
 
-SONG is `Konjugieren/audio_sources/langer_atem_full.mp3`, which is gitignored. For the whole film, run five copies at once with `part=0 of=5` to `part=4 of=5`, and expect exactly 4,157 drawings. `film/` has not been rendered from start to finish since the new dancers went in, so look at every scene when it is.
+SONG is `Konjugieren/audio_sources/langer_atem_full.mp3`, which is gitignored.
+
+**All the scripts share one global scope,** so a name that two files declare stops the page. `look.py` checks for that before
+it draws.
 
 ## Lessons that cost time
 
 - Count the drawings after every render. Log lines from parallel parts arrive out of order.
 - Look at drawings in sequence, not only samples. Contact sheets every quarter second found most of the faults.
 - A drawing depends only on its number, so redraw just what changed.
+- `pops.py` cannot see a cut inside a fast pan. Look at the eight drawings around every join.
 - After changing files with a script, confirm that the change was saved. Text matches failed silently more than once.
+- A cue in a score can be a time in the song: `armL @55.09:brim`. Plain numbers are beats from the start.
+- Two renders must not write to the same folder at once.
 - Compare the film with the script before showing it. The last hook shot had drifted from what Josh approved.
 - Claude sees stills and cannot hear. Say so, and ask Josh about timing and music.
 
@@ -75,7 +91,7 @@ SONG is `Konjugieren/audio_sources/langer_atem_full.mp3`, which is gitignored. F
 
 ## What is backed up
 
-- **Cliff's verse was committed to both repos on 2026-12-26.** Check `git status` for whether it was pushed.
+- **Cliff's verse and Phase 5 were committed and pushed to both repos on 2026-12-26.**
 - **Both repos were committed and pushed on 2026-12-25:** the documents in Konjugieren, and the code in the private Video
   repo, under `work/langer_atem/`.
 - **The finished MP4s are only on this laptop.** Video's `.gitignore` leaves them out. They can be rendered again from the

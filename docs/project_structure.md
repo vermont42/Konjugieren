@@ -501,7 +501,7 @@ plans/                         # What Claude wrote to get another session to do 
 ├── song_beats.md                           # Three Suno style prompts (2026-12-24) for instrumental beats, with settings and what to listen for: step 1 of the process in docs/song_research.md
 ├── song_review.md                          # Brief for GPT-6.3 Astra's adversarial review of the German song lyric, run through Codex from a folder that holds only the lyric, the essay, and the dedication
 ├── song_video.md                           # Script for the "Langer Atem" video (2026-12-25), Die Starken: what happens at every line, hook, and wordless stretch, the 24 hook setups, limits, and Josh's decisions
-├── song_video_build.md                     # Plan for building the song video in seven phases, rough cut first, with five script changes that wait for Josh
+├── song_video_build.md                     # Plan for building the song video in seven phases, with what each finished phase settled. Phases 1 to 5 are approved; phase 6, the guests, is next
 ├── song_video_continuation.md              # START HERE to resume the song video: a handoff (2026-12-25) for a session with no memory of the first one, with what is approved, what is next, the code and its commands, and what is not yet committed
 ├── sound_replacement.md                    # Two prompts for Claude in Chrome on Pixabay, to find non-violent replacements for the game's shot and rapid-fire sounds. Was docs/sound-replacement-prompts.md until 2026-11-16
 ├── sweep_comments.md                       # Plan for sweeping low-value comments to CLAUDE.md's comment policy; executed in 3f7b8fd and rerun for provenance in b55a3b1. Answers prompts/comments.md; superseded for future sweeps by comment_sweep.md

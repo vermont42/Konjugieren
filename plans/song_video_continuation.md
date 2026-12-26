@@ -18,22 +18,16 @@ A 5:46 music video for "Langer Atem", Josh's techno song in which the German ver
 
 - **Phase 1, the rough cut: approved.** Josh: the story makes sense and does not drag, Cliff's verse is right, all jokes land.
 - **Phase 2, the dancers: approved.** "Both the new dancers and captions look great."
-- **Phase 3, the hooks: approved.** Nothing feels like a repeat, and no shot is too busy to read. `song_video_build.md` still says that this phase waits for his verdict, so update it.
-- **Phase 4, Cliff's verse: not started.** Claude proposed it and asked "Shall I go ahead?" Josh has not answered that question. Ask him.
+- **Phase 3, the hooks: approved.** Nothing feels like a repeat, and no shot is too busy to read.
+- **Phase 4, Cliff's verse: approved on 2026-12-26.** "Looks great." It is `film/cliff_v1.mp4`. What changed is in `song_video_build.md` § What Cliff's verse settled.
+- **Phase 5, the verses, stairs, and solo: next, and not started.**
 
-## Phase 4: Cliff's verse, 3:32.7 to 4:10
+## Cliff's verse is finished, 3:32.7 to 4:10
 
-Story and timing are approved. Leave them alone and raise only the drawing:
+Leave it alone unless Josh asks. The code is `film/cliff.js`, and the dedication at 5:40 uses the same window. To make the
+short video again, render `full=1 label=CLIFF from=2546 to=3005` and join `2546:459`.
 
-- better snow, glass, fog, and light, and a boy's hand that looks like a boy's hand
-- keep Oran's lights burning behind the glass when the name returns at 4:05. It was an accident, and it stays
-- keep the small handprint, which the cave hands at 0:43 set up
-- no faces, no neon, no dancers, and no color until "Drum sing ich hier"
-- the music decides the timing: near silence at 3:34, bass back on "Krieg" at 3:46.4, bass out at 4:01 just after "heim", drums at 4:10
-
-The code is in `film/scenes3.js`: `minster`, `fogGlass`, `oran`, `pane`, `hand`, `cliffSnow`, and the scene that starts at 212.7. Give Josh this verse alone as a short video.
-
-## After that
+## What is left
 
 - **Phase 5, verses, stairs, and solo.** These scenes still use the first skeleton (`perf`, `skeleton`, `poseAt`, `drawDancer`). Move them to the new one (`score`, `solve`, `drawBody`, in `film/rig.js`). Replace the plain cuts inside verses with continuous moves. The build plan lists their times.
 - **Phase 6, guests and the last drop.** The guests look like cardboard beside the dancers.
@@ -46,7 +40,8 @@ Everything is in `~/Desktop/workspace/Video/work/langer_atem/`. **`film/` is cur
 
 - `kit.js`: camera, brush, glow, grain. `rig.js`: the new dancers and their notation. `dancers.js`: costumes and the old skeleton. `guests.js`: guests, text, the ß player.
 - `shots.js`: the three rooms, the crowd's hands, and the whisper. `hooks.js`: 24 setups that make 84 shots.
-- `scenes.js`, `scenes2.js`, `scenes3.js`: everything between the hooks, in song order.
+- `scenes.js`, `scenes2.js`, `scenes3.js`: everything between the hooks, in song order, except Cliff's verse.
+- `cliff.js`: Cliff's verse, and the window that the dedication shares.
 - `film.js`: the clock, captions, and saving. `timing.json`, `captions.json`, `voice.json`: data from the song.
 
 Run these from `film/`, where OUT is any new folder:
@@ -80,6 +75,7 @@ SONG is `Konjugieren/audio_sources/langer_atem_full.mp3`, which is gitignored. F
 
 ## What is backed up
 
+- **Cliff's verse was committed to both repos on 2026-12-26.** Check `git status` for whether it was pushed.
 - **Both repos were committed and pushed on 2026-12-25:** the documents in Konjugieren, and the code in the private Video
   repo, under `work/langer_atem/`.
 - **The finished MP4s are only on this laptop.** Video's `.gitignore` leaves them out. They can be rendered again from the

@@ -14800,3 +14800,20 @@ finished ring with the whole club in it, so the script and the film had quietly 
 
 An earlier entry said that the rough cut flashed too much in about a dozen places. That was wrong. The first check
 measured brightness crudely, and a better one found a single stretch. The new hooks have none.
+
+## Inside the window (2026-12-26)
+
+Cliff's verse has its real drawings now. The story and the timing were already approved, so only the drawing changed: a
+snowy street with the two spires of the church, an oil lamp, fog that spreads like a breath, a boy's hand in a nightshirt
+cuff, and Oran as a town of stacked houses under its mountain.
+
+The rough cut had a mistake that nobody had noticed. Snow fell in front of the glass, as if we stood in the street, but
+the boy's hand was in front of it too, as if we stood beside him. Josh chose the room. That raised a new problem, because
+a camera that enters by the window is facing the wrong way. The lamp solved it. Its flame fills the picture as we arrive,
+and when the light shrinks it is a reflection in the glass, and we are looking out.
+
+Two attempts failed usefully. Drips under the letters were meant as condensation and looked like a horror film. The gold,
+red, and blue lights at the end had been added to pale fog, and light added to light goes white, so now they color the fog
+the way a lamp colors a wall.
+
+Oran's lights still burn behind the glass when the name comes back. Now the snow of Ohio falls in front of them.

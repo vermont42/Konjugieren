@@ -3,8 +3,9 @@
 How to make the video in [`song_video.md`](song_video.md), after Astra's advice in
 [`docs/astra_animation_advice.md`](../docs/astra_animation_advice.md).
 
-**Status, 2026-12-25:** Josh approved the script changes, the rough cut, the new dancers, and the captions. Phase 3, the
-hooks, waits for his verdict. Phase 4, Cliff's verse, is next. Everything is in
+**Status, 2026-12-25:** Josh approved the script changes, the rough cut, the new dancers, the captions, and the hooks:
+nothing in them feels like a repeat, and no shot is too busy to read. He approved Phase 4, Cliff's verse, on
+2026-12-26. Phase 5, the verses, stairs, and solo, is next. Everything is in
 `~/Desktop/workspace/Video/work/langer_atem/`:
 
 - **`film/` is the current code,** with the new dancers in the hooks and the rough cut everywhere else.
@@ -90,6 +91,17 @@ dancers.
 - **One shot can be redrawn alone:** `only=klingen2` renders just "geklungen", in seconds. The number is 0 for i, 1 for
   a, and 2 for u.
 - **Still to do:** the guests are cardboard until phase 6.
+
+## What Cliff's verse settled, 2026-12-26
+
+- **`film/cliff_v1.mp4` is the verse alone,** 38 seconds at 1080p. The code is `film/cliff.js`, moved out of `scenes3.js`.
+- **We are inside the room,** which Josh chose. The camera goes through the flame of a lamp on the sill, and the flame
+  becomes its own reflection in the glass. Breath, finger, name, and handprint are on our side, and snow is on the other.
+- **Snow falls again from 3:58.6,** in front of Oran, because we are back in Ohio while its lights still burn.
+- **The lamplight in the room fades** on "Er kam nicht heim".
+- **No drips under the letters.** They were tried, and they looked like the title of a horror film.
+- **The dedication at 5:40 uses the same window.** The cave hands at 0:43 are unchanged.
+- **No flashing.** The colors at 4:07.8 are multiplied onto the fog, because adding them turned the middle white.
 
 ## Rules for every phase
 

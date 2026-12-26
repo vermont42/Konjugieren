@@ -14666,3 +14666,137 @@ decided by itself to have the last line spoken twice, like a false ending, and h
 
 What the day taught is now in [`suno_playbook.md`](suno_playbook.md), where six minutes is no longer the
 limit.
+
+## Two videos, frame by frame (2026-12-25)
+
+The song needs a video, and Josh wants Opus to draw all of it in code. He asked which should come first, the
+timestamps and script or the tools. He also asked for a close study of two videos he admires.
+
+Half of the first option turned out to be done already. Suno will say when each word of a song is sung, for
+free, and it gives every beat besides. Matching that to the lyric exposed a small difference: the singer repeats
+the first drop, though the lyric prints it once. The times are in [`song_timing.json`](song_timing.json).
+
+"After the Pop" looked like a string of beautiful scenes at one frame every five seconds. At two frames a second
+it turned out to be a single shot. A face sheds a tear, and there is a city inside the tear. A search for cuts
+flagged 17 candidates, and not one was a cut. It also holds every drawing for two frames, the old animators'
+economy, so its five minutes are about 3,600 pictures.
+
+"Voguin'" is the opposite, with 60 cuts in 63 seconds and a camera that is always somewhere it should not be.
+The two seemed to pull in different directions until the hook's rhythm was measured. "Singen, sang, gesungen"
+lands on every second beat, 0.86 seconds apart, which is close to the pace of "Voguin'". So a video could flow
+through its verses and cut on its vowels. And "langer Atem" means a long breath, which is a fair description of
+a shot that never ends.
+
+The recommendation was to start with the script, but to test the look on ten seconds before writing all of it.
+Opus 5.5 has a well-known video to its name, "LGTM", but it is made of type and simple shapes. Nothing found
+that day shows Opus painting the way that Astra did, so that is the thing to find out early. The study is in
+[`video_observations.md`](video_observations.md).
+
+## Three ways to film a verb (2026-12-25)
+
+Josh asked for concept pitches, and there are three: the verb as a breath, as the wheel of a hurdy-gurdy, and as
+a dancer in a club that has been open for 4.6 billion years. Claude recommends the breath.
+
+The reason is in the app's dedication. The lyric says that Cliff helped other people's children into the world,
+and the dedication says more: he was an obstetrician, and he delivered most of the babies born in Oran in 1943.
+The title means a long breath, and his work was first ones. Nobody had planned that. In the pitch, a boy writes his
+name on a fogged window, the fog clears, and a grandson's breath brings the name back.
+
+The hook was the practical problem. A new angle on each vowel would take 84 shots. It became eight sets by
+giving each verb its own place, and the angles came from phonetics: i, a, and u are the corners of the triangle
+that the tongue makes in the mouth, so the camera goes to the same corners. The pitches are in
+[`video_concepts.md`](video_concepts.md).
+
+## The dancers are letters (2026-12-25)
+
+Josh turned down the recommendation and chose the riskiest concept, the techno club, because he is smitten with
+"Voguin'". The worry was the dancing. It turned out that voguing is a good dance for code to attempt, since it is
+made of held poses with quick snaps between them. Animation at 12 drawings a second works the same way.
+
+A ten-second test followed, drawn by Opus with no library and no image generator. A mother's whisper travels as a
+strand of light into a child's ear, down a spiral, and out through the singing mouth of a dancer whose head is the
+dot on an i. Then the camera cuts on the vowels. By the last shot, three dancers lie in a ring like a Busby Berkeley
+number and spell i, a, and u.
+
+Most of the work was looking. The first drawings had an emoji for a head, twigs for hands, and a pointed hood that
+had to go at once, given the subject. The dancers froze between beats until their arms were put on the half beat.
+Josh paused the work to board a plane, and it was finished while he was in the air. His verdict comes next, then the
+script, and then Astra, whom he wants asked about animating dancers. The test is described in
+[`video_concepts.md`](video_concepts.md).
+
+## A club that goes down through time (2026-12-25)
+
+Josh watched the ten-second test and said yes three times, to the look, the dancing, and the cuts. The script came
+next, in [`plans/song_video.md`](../plans/song_video.md). The club is a staircase: the street is today, and the bottom
+room is older than the Sun.
+
+Two things turned up in the song that nobody had planned for the picture. The verses rhyme on i, then a, then u, so
+each one already belonged to a dancer. And a measurement of the music under Cliff's verse showed the bass returning on
+the word "Krieg", which is war, and stopping just after "heim", which is home. Suno put it there, or chance did. The script
+follows it.
+
+The breakdown also borrows the fogged window from the concept that Josh did not choose, and asks him whether it
+belongs. Astra has the script and is being asked how to animate it, with half of the brief about dancers, as Josh
+wanted.
+
+## Astra studies the dancers (2026-12-25)
+
+Astra took about half an hour, stepped through all 142 drawings of the test, and built three prototypes that nobody
+had required. Its best line is about hands: one makes a place, and the other changes its meaning. It showed that a hand
+covering a face has to be aimed at what the camera sees, or it misses by the width of a head.
+
+It praised the poses and the camera, and it called the dancers a pin-jointed vector puppet on a very good poster. It
+also caught two mistakes of Claude's. A caption in the test came up one drawing before its cut, and the script counted two
+spare beats in each hook that do not exist, since two and two and four make eight.
+
+One finding was a compliment by accident. In the overhead shot, the dancer and the room reverse direction two
+drawings apart, and Astra advised keeping that disagreement because it is part of the excitement. Claude had not
+planned it. The advice, with a decision on each point, is in
+[`astra_animation_advice.md`](astra_animation_advice.md), and the plan is in
+[`plans/song_video_build.md`](../plans/song_video_build.md).
+
+## The whole song, roughly (2026-12-25)
+
+Josh approved five simpler versions of the riskiest shots, and by the end of the evening there was a rough cut of all
+5:46. It has 24 setups for the hooks, a staircase that drops a century at each landing, a dinosaur that looks into an
+empty club, and forty weak verbs who are finally let in.
+
+Two things came out of making it. The stairs went dark at 0:43 while the music was still pounding, so the walls got
+painted hands, one to a beat, the way people signed caves. Only afterward did it register that Cliff's window has a small
+handprint too. And when the fog comes back with his name on it, the lights of Oran are still burning behind the letters,
+because the scene behind the glass had never been switched off. That accident stays.
+
+The render failed once and the repair failed once. A scene could be asked for a moment just before it began, and then the
+wrong fifth of the film was redrawn because the log's lines had arrived out of order. The frame count caught both. A
+check for flashing also found that the gold room's stripes are too harsh when the camera swings, which has to be solved
+before anyone else sees it. The list is in [`plans/song_video_build.md`](../plans/song_video_build.md).
+
+## Dances written as text (2026-12-25)
+
+Josh's verdict on the rough cut: the story makes sense, nothing drags, Cliff's verse is right, and all the jokes land.
+His one correction was sharp. The captions in the hooks followed the app's colors, with a changed vowel in red, while the
+video has a rule of its own, in which i is gold, a is red, and u is blue. A red u under a blue dancer contradicted the
+picture. Now each vowel wears its dancer's color, and the caption teaches more than it did.
+
+Then the dancers were rebuilt on Astra's advice. A dance is now a few lines of text, one for each part of the body, so
+that a phrase can be read and revised like a sentence. Feet are planted first and the hips follow the loaded foot, which
+gave everyone weight. A spins the way dancers do, with her head on the audience until the last moment. U drops to the
+floor with one leg in the air.
+
+The open question was whether the simple 2D canvas could draw arms that cross, or whether the whole renderer had to be
+rebuilt. It could. The mannequin look, which had survived every earlier repair, turned out to live in the joints: each
+half of a limb was painting over the light on the other half. The plan is in
+[`plans/song_video_build.md`](../plans/song_video_build.md).
+
+## Eighty-four shots (2026-12-25)
+
+Josh liked the new dancers and the new captions, so the dancers went into every hook. The 84 shots still come from 24
+setups, but each return of the hook now has its own company: nobody, the first people, snow, dancers in each other's
+rooms, and at last everyone, with the bouncer's rope falling across the lens.
+
+Looking at every shot in order paid for itself three times. U swung clean out of the frame at the top of each arc. From
+above she was a tangle of limbs. And the final shot was still a swing, although Josh had approved an ending on the
+finished ring with the whole club in it, so the script and the film had quietly parted ways.
+
+An earlier entry said that the rough cut flashed too much in about a dozen places. That was wrong. The first check
+measured brightness crudely, and a better one found a single stretch. The new hooks have none.

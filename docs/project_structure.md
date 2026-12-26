@@ -370,6 +370,7 @@ KonjugierenTests/
 
 docs/
 ├── adding_verbs.md                            # Verb-addition guide: XML formats, ablaut system, lessons learned
+├── astra_animation_advice.md                  # GPT-6.3 Astra's advice (2026-12-25) on animating the song video in code, half of it on dancers: rig, dance notation, timing, weight, hands, crowds, long shots, and the shots likeliest to fail, with Claude's decision on each point
 ├── blog_notes.md                              # Work journal: dated narrative notes for future blog posts and session memory
 ├── browse_and_verb_ideas.md                   # Findings and ranked ideas for the verb list and verb page (2026-11-10): where a lookup fails today, what other tools do, ideas with basis, effort, signal, and carry-over to Conjuguer and Conjugar, the pieces shared with the quiz track, signals to add, and defects found while checking
 ├── bug_report_gitcommitsha.md                 # Bug report draft: Claude Code `plugin update` doesn't refresh `gitCommitSha` in `installed_plugins.json`
@@ -422,6 +423,7 @@ docs/
 ├── song_lyrics.md                             # The German lyric for the techno song, fitted to the chosen beat, with English subtitles, a source for each line, the test results, and the Suno prompt that sings it
 ├── song_research.md                           # Research (2026-12-24) for the techno song that prompts/lyrics.md asks about: what Josh has decided, what awaits him, the hook, syllable and word budgets, why the lyric is German, Suno's limits and rights, and what the app needs
 ├── song_review.md                             # GPT-6.3 Astra's adversarial review (2026-12-24) of the German song lyric, with the decision on each finding; its brief is plans/song_review.md
+├── song_timing.json                           # When each line, word, and beat of "Langer Atem" falls, in seconds, from Suno; for the video. How far to trust it is in docs/video_observations.md
 ├── suno_playbook.md                           # How to make a song with Suno from Claude Code: which jobs suit Suno MCP and which need the web interface, costs, songs longer than six minutes, getting a real instrument, how far to trust the listening tool, form-filling steps and scripts, pitfalls, and what was not tried
 ├── telemetry_usage.md                         # Usage snapshot (2026-11-10) for Konjugieren, Conjuguer, Conjugar from TelemetryDeck and App Store Connect, the China-device reconciliation, and the recipes and gotchas for refreshing both
 ├── terminology.md                             # Conjugationgroup definitions, tense/mood/voice distinctions
@@ -442,6 +444,8 @@ docs/
 ├── verb_history_phase2_reports/               # The 31 skeptic reports, the 19 second opinions, the coverage audit, and final.json
 ├── verb_history_phase3.md                     # Phase 3 of the fact-check: the essay's 27 `$…$` spans against the app's own conjugation output, markup integrity, and four findings against the app rather than the essay, one of them a shipped `sollen` bug since fixed. Phase 4's other input; the deliverable is `history_corrections.md`
 ├── verb_sources.md                            # Verb-corpus expansion research (2026-07): Wiktionary/kaikki/Wikidata/DWDS measurements, licenses, extraction pipeline
+├── video_concepts.md                         # Three concept pitches (2026-12-25) for the "Langer Atem" video, One Breath, The Hurdy-Gurdy, and The Strong Ones, with a shared plan for the hook's camera, a recommendation, the ten seconds to test first, and Josh's choice, Die Starken
+├── video_observations.md                     # What "After the Pop" and "Voguin'" teach about making a video for "Langer Atem" (2026-12-25): the unbroken shot, the look, the camera, ideas for the concept, and how accurate song_timing.json is; answers prompts/video.md
 ├── video_script.md                            # App Store preview script with bilingual captions and 30-second timing math
 ├── voiceover.md                               # VoiceOver pronunciation patterns and per-screen strategy
 ├── whats_new.md                               # App Store "What's New" copy by version, English and German
@@ -453,6 +457,7 @@ docs/
 └── wwdc2026_whats_new_swiftui_transcript.txt  # Verbatim WWDC2026 session-269 transcript (Apple copyrighted; gitignored)
 
 plans/                         # What Claude wrote to get another session to do something: plans, orchestrator plans, subagent briefs, and resume prompts. Josh's own prompts are in prompts/, and Claude's research and other informational output is in docs/
+├── astra_animation_advice.md               # Brief for GPT-6.3 Astra on animating the song video, half of it about dancers, run through Codex from a folder without Claude's own design
 ├── bratwurst_icon.md                       # Three prompts for an image generator, for a bratwurst icon that matches the game's illustrated icons, with a verification checklist and asset-integration steps. Was docs/bratwurst-icon-prompts.md until 2026-11-16
 ├── browse_and_verb_ideation.md             # Brief for the research-and-ideation session on the Browse and Verb screens, written in parallel with the quiz research in docs/pedagogy_research.md; carried out 2026-11-10, with the findings in docs/browse_and_verb_ideas.md
 ├── browse_and_verb_implementation.md       # Multi-session plan, in 16 phases plus a closing, for building the ideas Josh accepted in docs/browse_and_verb_ideas.md; each session marks its phase done and notes how it differed
@@ -495,6 +500,9 @@ plans/                         # What Claude wrote to get another session to do 
 ├── ship_verb_history.md                    # Procedure for shipping the corrected verb-history essay into the string catalog; complete 2026-07-29, and kept as the procedure for any later edit to the essay
 ├── song_beats.md                           # Three Suno style prompts (2026-12-24) for instrumental beats, with settings and what to listen for: step 1 of the process in docs/song_research.md
 ├── song_review.md                          # Brief for GPT-6.3 Astra's adversarial review of the German song lyric, run through Codex from a folder that holds only the lyric, the essay, and the dedication
+├── song_video.md                           # Script for the "Langer Atem" video (2026-12-25), Die Starken: what happens at every line, hook, and wordless stretch, the 24 hook setups, limits, and Josh's decisions
+├── song_video_build.md                     # Plan for building the song video in seven phases, rough cut first, with five script changes that wait for Josh
+├── song_video_continuation.md              # START HERE to resume the song video: a handoff (2026-12-25) for a session with no memory of the first one, with what is approved, what is next, the code and its commands, and what is not yet committed
 ├── sound_replacement.md                    # Two prompts for Claude in Chrome on Pixabay, to find non-violent replacements for the game's shot and rapid-fire sounds. Was docs/sound-replacement-prompts.md until 2026-11-16
 ├── sweep_comments.md                       # Plan for sweeping low-value comments to CLAUDE.md's comment policy; executed in 3f7b8fd and rerun for provenance in b55a3b1. Answers prompts/comments.md; superseded for future sweeps by comment_sweep.md
 ├── swift_testing_doc_improvements.md       # Prompt for a session tightening the Swift Testing code and the docs on test conventions (2026-06-22)
@@ -523,7 +531,8 @@ prompts/                       # What Josh wrote to get Claude to do something. 
 ├── telemetry.md               # Asks for the usage data of all three apps from TelemetryDeck; answered by docs/telemetry_usage.md
 ├── unhobbling.md              # Asks whether some CLAUDE.md rules outlive the "Unhobbling agent harnesses" advice, via a Catalan-localization test in a new app; answered by plans/unhobbling.md
 ├── verb_browse_review.md      # Asks for a review of the code that plans/browse_and_verb_implementation.md built; answered by docs/verb_browse_review.md
-└── verbview_fixes.md          # Asks to drop the verb page's navigation-bar title and to flow its metadata pills, both broken at large Dynamic Type sizes
+├── verbview_fixes.md          # Asks to drop the verb page's navigation-bar title and to flow its metadata pills, both broken at large Dynamic Type sizes
+└── video.md                   # Asks whether to start the "Langer Atem" video with timestamps and a script or with the tools, and for a study of two videos; answered by docs/video_observations.md
 
 scripts/
 ├── check_docs.py              # Asserts the checkable claims the docs make about themselves: corpus/ablaut/test counts in the four cache files, relative-link targets, roadmap commit hashes, the kaikki attribution invariant, every analytics signal, key, and source named in feature_architecture.md § Analytics, and etymology completeness

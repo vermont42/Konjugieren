@@ -180,7 +180,8 @@ A post goes out under Josh's byline, so [`english_writing_style.md`](english_wri
 
 ## Before publishing
 
-- [ ] Ask Josh whether his mother is comfortable with the line about her.
+- [x] Ask Josh whether his mother is comfortable with the line about her. He said yes on 2026-12-25, and yes to
+      the small handprint in the video's version of that verse.
 - [ ] Confirm how each creator wants to be named, and that every link still works.
 - [ ] Say "inspired by", never anything that suggests that a creator took part or approved.
 - [ ] Check YouTube's current rules on disclosing AI-made music and visuals.

@@ -5,8 +5,9 @@ How to make the video in [`song_video.md`](song_video.md), after Astra's advice 
 
 **Status, 2026-12-25:** Josh approved the script changes, the rough cut, the new dancers, the captions, and the hooks:
 nothing in them feels like a repeat, and no shot is too busy to read. He approved Phase 4, Cliff's verse, on
-2026-12-26. He approved Phase 5, the verses, stairs, and solo, the same day: `film/verses_v1.mp4`. Phase 6, the guests and the last drop, is drawn and
-waits for his review: `film/guests_v1.mp4` has the stretches that changed, and `film/film_v2.mp4` is the whole song.
+2026-12-26. He approved Phase 5, the verses, stairs, and solo, the same day: `film/verses_v1.mp4`. He approved Phase 6,
+the guests and the last drop, that day too: `film/guests_v1.mp4` has the main stretches that changed, and `film/film_v2.mp4`
+is the whole song. Phase 7, the finish, is next.
 Everything is in
 `~/Desktop/workspace/Video/work/langer_atem/`:
 
@@ -148,7 +149,7 @@ Josh approved Phase 5: "All good. The hurdy-gurdy animation is incredible." `fil
 
 ## What the guests settled, 2026-12-26
 
-Waiting for Josh's review.
+Josh approved Phase 6 the same day.
 
 - **The guests are on the dancers' skeleton,** in `film/cast.js` (bodies, dances, and `guest()`) and `film/wardrobe.js`
   (clothes and things to carry). Clothes hang from the joints, so a coat, a shield, or a tag turns with its owner. The first
@@ -165,7 +166,7 @@ Waiting for Josh's review.
 - **The snail is in the last drop,** on the edge of the stage at 5:06 and 5:10.
 - **No straight raised arms,** for the Romans above all, and no goose step.
 
-**Added, for Josh to approve or cut:**
+**Added to the script, and approved with the phase:**
 
 | Time | What |
 |---|---|

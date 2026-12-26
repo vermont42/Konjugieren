@@ -23,9 +23,10 @@ A 5:46 music video for "Langer Atem", Josh's techno song in which the German ver
 - **Phase 5, the verses, stairs, and solo: approved on 2026-12-26.** "All good. The hurdy-gurdy animation is incredible." It is
   `film/verses_v1.mp4`, and `film/film_v1.mp4` is the whole song. How each cut was closed is in `song_video_build.md`
   § What the verses settled.
-- **Phase 6, the guests and the last drop: drawn on 2026-12-26, and waiting for Josh's review.** Show him `film/guests_v1.mp4`,
-  two minutes with the main stretches that changed. `film/film_v2.mp4` is the whole song. What changed, and a table of small additions
-  that he has not approved, are in `song_video_build.md` § What the guests settled.
+- **Phase 6, the guests and the last drop: approved on 2026-12-26,** with the small additions. It is `film/guests_v1.mp4`,
+  two minutes with the main stretches that changed, and `film/film_v2.mp4` is the whole song. What changed is in
+  `song_video_build.md` § What the guests settled.
+- **Phase 7, the finish: next, and not started.** Josh is doing it in a fresh session.
 
 ## Cliff's verse is finished, 3:32.7 to 4:10
 
@@ -34,8 +35,9 @@ short video again, render `full=1 label=CLIFF from=2546 to=3005` and join `2546:
 
 ## What is left
 
-- **Phase 6:** whatever Josh wants changed.
-- **Phase 7, finish.** Full 1080p render, flash check, credits, and `docs/song_credits.md` § Before publishing.
+- **Phase 7, finish.** Full 1080p render, flash check, credits, and `docs/song_credits.md` § Before publishing. Every drawing
+  still has a clock and the word DRAFT in its top bar, for naming times in notes. `titles()` in `film.js` draws both, and
+  they must come off for the final render.
 - **Small known flaw:** the ending keeps the rough cut's staging, except for the crowd at 5:22.
 
 ## The code
@@ -95,7 +97,7 @@ it draws.
 
 ## What is backed up
 
-- **Phase 6 was committed and pushed to both repos on 2026-12-26,** before Josh had reviewed it.
+- **Phase 6 was committed and pushed to both repos on 2026-12-26.**
 - **Cliff's verse and Phase 5 were committed and pushed to both repos on 2026-12-26.**
 - **Both repos were committed and pushed on 2026-12-25:** the documents in Konjugieren, and the code in the private Video
   repo, under `work/langer_atem/`.

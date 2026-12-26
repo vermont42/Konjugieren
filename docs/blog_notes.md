@@ -14846,3 +14846,29 @@ that every walk dragged the back foot by up to 24 centimeters, because it stayed
 detector for things that jump between two drawings found lamps that went out as the camera passed. But that detector called
 the joins clean, and one was a plain cut hidden inside a fast pan. Only a strip of the drawings around each join showed it.
 Now U is already out there in the dark, and the last face falls away to reveal her.
+
+## Forty regular verbs (2026-12-26)
+
+The guests in the video were cardboard. Each was the same mannequin with a different hat, and what they carried was drawn flat
+on the screen, so a shield or a name tag always faced the lens, whichever way its owner stood. Now they share the dancers'
+skeleton, and their clothes hang from its joints. A toga trails its wearer, and a shield is thin when seen from the side.
+
+Giving everyone a body made room for giving everyone a dance. The stairs go down through the centuries, so each landing has its
+own: glow sticks, a charleston, a minuet behind a fan, a galliard in pumpkin breeches, and a stomp in wolf fur. The regular
+verbs do the robot, all alike and exactly on the beat, which is the joke about them told without a word. The script promised a
+monk who should not be there. He is raving when we find him. Then he sees us, and folds his hands.
+
+The three legions that the forest swallows have numbers on their shields: XVII, XVIII, and XIX. Those are the legions that Varus
+lost in the year 9.
+
+The advice for crowds had been to draw them at three levels of detail, to save time. Measuring first was the better advice. The
+whole film, with every guest fully drawn, takes as long to render as it did with cardboard.
+
+Three mistakes are worth remembering. The flapper's body was sorted in front of her dress, so in the first test she had no dress
+on, and the cure was to stop drawing bodies under clothes at all. A Roman with one open hand raised looked harmless in the
+notes and wrong in the picture, so no guest raises a straight arm. And the hurdy-gurdy player had been missing from the street
+since the phase before. An edit had put a comment in the middle of a long line, and everything after it on that line, the player
+included, had become part of the comment. Neither Josh nor Claude noticed. It is hard to see what is not there.
+
+In the last shot of the last drop, the camera looks straight down on six dancers, sixteen guests, and forty regular verbs. They
+waited outside for the whole song, and the code now refuses to draw that crowd unless it counts to forty.

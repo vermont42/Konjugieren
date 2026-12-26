@@ -23,7 +23,9 @@ A 5:46 music video for "Langer Atem", Josh's techno song in which the German ver
 - **Phase 5, the verses, stairs, and solo: approved on 2026-12-26.** "All good. The hurdy-gurdy animation is incredible." It is
   `film/verses_v1.mp4`, and `film/film_v1.mp4` is the whole song. How each cut was closed is in `song_video_build.md`
   § What the verses settled.
-- **Phase 6, the guests and the last drop: next, and not started.**
+- **Phase 6, the guests and the last drop: drawn on 2026-12-26, and waiting for Josh's review.** Show him `film/guests_v1.mp4`,
+  two minutes with the main stretches that changed. `film/film_v2.mp4` is the whole song. What changed, and a table of small additions
+  that he has not approved, are in `song_video_build.md` § What the guests settled.
 
 ## Cliff's verse is finished, 3:32.7 to 4:10
 
@@ -32,18 +34,16 @@ short video again, render `full=1 label=CLIFF from=2546 to=3005` and join `2546:
 
 ## What is left
 
-- **Phase 6, guests and the last drop.** The guests look like cardboard beside the dancers. They are the last thing that uses
-  the first skeleton (`skeleton`, `poseAt`, `POSES`, in `dancers.js`), and their feet slide when they walk. They are in the
-  verses as well as the hooks: the stairs, the first people, the legions, the senator, the weak verbs, the monks, the
-  roadies, and Luther. U stands on the roadies' shoulders, so `perch` in `verse3.js` must keep finding those.
+- **Phase 6:** whatever Josh wants changed.
 - **Phase 7, finish.** Full 1080p render, flash check, credits, and `docs/song_credits.md` § Before publishing.
-- **Small known flaws:** the ending from 5:18 has the new dancers in the rough cut's staging.
+- **Small known flaw:** the ending keeps the rough cut's staging, except for the crowd at 5:22.
 
 ## The code
 
 Everything is in `~/Desktop/workspace/Video/work/langer_atem/`. **`film/` is current.** `look_test/`, `rough_cut/`, and `dancers/` are finished stages, kept for reference.
 
-- `kit.js`: camera, brush, glow, grain. `rig.js`: the new dancers and their notation. `dancers.js`: costumes, I's mouth, and the old skeleton. `guests.js`: guests and text.
+- `kit.js`: camera, brush, glow, grain. `rig.js`: the skeleton and its notation. `dancers.js`: the dancers' costumes and I's mouth.
+- `cast.js`: the guests' bodies and dances. `wardrobe.js`: their clothes. `guests.js`: only text, planes, and lamps.
 - `acting.js`: tools for the unbroken shots: cues in song time, walks, portals, and things that pass the lens.
 - `shots.js`: the three rooms, the crowd's hands, and the whisper. `hooks.js`: 24 setups that make 84 shots.
 - In song order: `scenes.js` (the street and the stairs down), `verse1.js`, `verse2.js` (from the stairs up), `solo.js` (and
@@ -55,6 +55,8 @@ Run these from `film/`, where OUT is any new folder:
 
 - **Contact sheets, the quickest way to look:** `python3 look.py OUT 54 59 step=2`, from and to in seconds. Step 1 is every drawing.
 - **Render at 1080p, in parallel, and count:** `python3 render.py OUT 0:4157`, or any `first:count`. The whole film takes about five minutes.
+- **The guests, apart from the film:** `bun server.js frames OUT lineup=turn full=1` shows everyone from five sides, and
+  `lineup=charleston`, or any dance or guest, shows a dance in half beats.
 - **Three checks:** `python3 flash.py OUT` for flashing, `python3 pops.py OUT` for a thing that jumps for one drawing, and `./slips.sh` for feet that slide.
 - Sample frames, by song time in seconds: `bun server.js frames OUT at=212.9,223,240`
 - A range at 1080p, by drawing number, 12 to a second: `bun server.js frames OUT full=1 from=2552 to=3005`
@@ -77,6 +79,8 @@ it draws.
 - After changing files with a script, confirm that the change was saved. Text matches failed silently more than once.
 - A cue in a score can be a time in the song: `armL @55.09:brim`. Plain numbers are beats from the start.
 - Two renders must not write to the same folder at once.
+- The lines are long, and a `//` comment hides the rest of its line. The ß vanished from the street that way.
+- Parts of a body are painted from far to near. From a camera on the floor, a chest is farther away than a waist.
 - Compare the film with the script before showing it. The last hook shot had drifted from what Josh approved.
 - Claude sees stills and cannot hear. Say so, and ask Josh about timing and music.
 
@@ -91,6 +95,7 @@ it draws.
 
 ## What is backed up
 
+- **Phase 6 was committed and pushed to both repos on 2026-12-26,** before Josh had reviewed it.
 - **Cliff's verse and Phase 5 were committed and pushed to both repos on 2026-12-26.**
 - **Both repos were committed and pushed on 2026-12-25:** the documents in Konjugieren, and the code in the private Video
   repo, under `work/langer_atem/`.

@@ -5,11 +5,12 @@ How to make the video in [`song_video.md`](song_video.md), after Astra's advice 
 
 **Status, 2026-12-25:** Josh approved the script changes, the rough cut, the new dancers, the captions, and the hooks:
 nothing in them feels like a repeat, and no shot is too busy to read. He approved Phase 4, Cliff's verse, on
-2026-12-26. He approved Phase 5, the verses, stairs, and solo, the same day: `film/verses_v1.mp4`. Phase 6, the guests, is next.
+2026-12-26. He approved Phase 5, the verses, stairs, and solo, the same day: `film/verses_v1.mp4`. Phase 6, the guests and the last drop, is drawn and
+waits for his review: `film/guests_v1.mp4` has the stretches that changed, and `film/film_v2.mp4` is the whole song.
 Everything is in
 `~/Desktop/workspace/Video/work/langer_atem/`:
 
-- **`film/` is the current code,** with the new dancers everywhere. Only the guests are still from the rough cut.
+- **`film/` is the current code,** with the new dancers and the new guests everywhere.
   `film/hooks_v1.mp4` has all 84 hook shots at 1080p, 95 seconds.
 - `rough_cut/rough_cut_v2.mp4` is the whole song, 5:46, with a clock in the corner.
 - `dancers/dancers_v1.mp4` is the dancer reel, 21 seconds.
@@ -144,6 +145,40 @@ Josh approved Phase 5: "All good. The hurdy-gurdy animation is incredible." `fil
 - **The Ü and Ö in the corner at 4:37 are gone.** Nobody could have written them there, and her neon says the same thing.
 - **The ending has the new dancers too,** since no other phase covered it. Its staging did not change.
 - **Still to do:** the guests, in phase 6.
+
+## What the guests settled, 2026-12-26
+
+Waiting for Josh's review.
+
+- **The guests are on the dancers' skeleton,** in `film/cast.js` (bodies, dances, and `guest()`) and `film/wardrobe.js`
+  (clothes and things to carry). Clothes hang from the joints, so a coat, a shield, or a tag turns with its owner. The first
+  skeleton is gone from `film/`.
+- **Feet are planted.** No guest's foot slips by more than 1.5 centimeters, which is the least that the check reports.
+- **There are no levels of detail.** Astra advised three, to save time. Full bodies everywhere cost none: the film still renders
+  in just over five minutes. Outlines, folds, and fingers thin out with size instead, so nobody changes shape as the camera
+  passes.
+- **Each century has its own dance:** 1995 jumps with glow sticks, 1925 does the charleston, 1725 a minuet with a fan, the
+  1500s a galliard, and the first people stomp. The regular verbs do the robot, always in unison.
+- **Forty weak verbs are forty.** They are in the last ring and in the last crowd, and the code stops if the crowd has any
+  other number.
+- **The last ring has the whole cast:** six dancers, then sixteen guests, then the forty in two rings.
+- **The snail is in the last drop,** on the edge of the stage at 5:06 and 5:10.
+- **No straight raised arms,** for the Romans above all, and no goose step.
+
+**Added, for Josh to approve or cut:**
+
+| Time | What |
+|---|---|
+| 0:21 | The line looks up as the neon comes on, one head after another |
+| 0:37 | The monk who should not be there is raving, sees us, and prays |
+| 1:07 | One of the first people is a child, who takes two steps to everyone else's one |
+| 2:09 | The shields are numbered XVII, XVIII, and XIX, the three legions that Varus lost |
+| 2:14 | The senator checks his ticket after he is refused |
+| 5:05 | The hands near the lens come out of sleeves: a monk's, a regular verb's, a legionary's |
+| 5:22 | The last crowd stands on steps, and the credits hang above the dancers |
+
+**Fixed on the way:** the ß had been missing from the street, at 0:14 and at 4:10, since Phase 5. An edit had put a
+comment in the middle of the line that draws him.
 
 ## Rules for every phase
 

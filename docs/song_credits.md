@@ -145,7 +145,7 @@ suit a song in which Luther appears.
 
 ## Credits for the video
 
-**On screen,** seven flyers from 5:23 to 5:37, in German:
+**On screen,** six flyers from 5:23 to 5:37, in German. The last one stays twice as long as the others:
 
 | Flyer | Names |
 |---|---|
@@ -153,13 +153,13 @@ suit a song in which Luther appears.
 | Idee und Regie | Josh Adams |
 | Text | Claude Opus 5.6, GPT-6.3 Astra |
 | Musik und Stimme | Suno |
-| Animation | Claude Opus 5.6. Beratung: GPT-6.3 Astra |
-| Inspiriert von | anabology, Dan Kieft |
-| Inspiriert von | Degenerative Pixels |
+| Animation | Claude Opus 5.6, GPT-6.3 Astra |
+| Inspiriert von | anabology, Dan Kieft, Degenerative Pixels, Terrence Malick |
 
 The dedication follows them, on the window: "For Clifford August Schmiesing, 1904–1944".
 
-**For the description on YouTube,** approved by Josh on 2026-12-26:
+**For the description on YouTube,** approved by Josh on 2026-12-26, with two changes that he approved on
+2026-12-27: the line about the animation, after Astra drew the dinosaurs, and Terrence Malick among the inspirations:
 
 > "Langer Atem" is a song about the German verb, told by the verb: 4.6 billion years in one night at a techno club. The
 > title means "long breath", or staying power. It is dedicated to Clifford August Schmiesing (1904–1944), who grew up
@@ -169,12 +169,12 @@ The dedication follows them, on the window: "For Clifford August Schmiesing, 190
 > Concept and direction: Josh Adams
 > Lyrics: Claude Opus 5.6 and GPT-6.3 Astra
 > Music and voice: Suno
-> Animation: Claude Opus 5.6, which drew every frame in code, with advice from GPT-6.3 Astra. No image or video
-> generator was used.
+> Animation: Claude Opus 5.6 and GPT-6.3 Astra, which drew every frame in code. Astra drew the dinosaurs and advised on
+> the rest. No image or video generator was used.
 >
 > Inspired by the songwriting notes that anabology publishes at https://claudia.gallery, by Dan Kieft's "Voguin'", by
-> "After the Pop" by Degenerative Pixels, and by "FABLE-OUS" by Astra Blue, with love for Eisenfunk and The Prodigy. None
-> of them took part in this video.
+> "After the Pop" by Degenerative Pixels, by "FABLE-OUS" by Astra Blue, and by Terrence Malick's film "The Tree of Life",
+> with love for Eisenfunk and The Prodigy. None of them took part in this video.
 >
 > From Konjugieren, an app for learning German verbs.
 
@@ -204,6 +204,8 @@ A post goes out under Josh's byline, so [`english_writing_style.md`](english_wri
 - [x] Check where GEMA's case against Suno stands, as [`song_research.md`](song_research.md) explains. **Checked on
       2026-12-26: not final.** See below.
 - [x] Josh approves the ending, the flyers, and the description. He did on 2026-12-26.
+- [x] Choose a thumbnail. Josh chose Fourteen Arms on 2026-12-26: `thumbnail_v1.jpg`, described in
+      [`thumbnail_concepts.md`](thumbnail_concepts.md).
 - [ ] Upload the video as private first, and wait for YouTube's copyright check. That is also the best test of whether the
       song resembles a known one.
 

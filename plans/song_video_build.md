@@ -213,6 +213,41 @@ the clock and the word DRAFT.
 foot slides by more than 3 centimeters. All 34 captions match the table in [`docs/song_lyrics.md`](../docs/song_lyrics.md). Of the
 drawings before 5:17.9, every eighth one was drawn again with the approved code, and all 477 are identical.
 
+## What changed after the finish, 2026-12-26
+
+**`film/film_v4.mp4` has one repair.** Whenever a raver raised an arm, the shoulder stood clear of the body, because the skeleton
+lifts the joint and the narrow top hid the skin between them. The first person in the tunic had a milder version of it.
+`bareShoulders` in `film/wardrobe.js` draws the skin that was missing.
+
+- **Only those two guests changed.** Every sixth drawing was compared with the approved code: 133 of 693 differ, all in scenes with
+  one of the two.
+- **The checks pass:** 4,157 drawings of 4,157, no flashing over the limit, and no foot that slides by more than 3 centimeters. The
+  sound is identical to version 3's.
+
+## The dinosaurs, 2026-12-27
+
+**Approved, in Astra's version, and in `film/film_v5.mp4`.** Josh asked for the moment in Terrence Malick's "The Tree of Life" when a
+hunter looks down at a fallen plant eater and does not eat it, but with smiles and an animated heart. It replaces the dinosaur that
+looked in at the door. Claude drew two versions, and Astra drew one from [`astra_dinosaurs.md`](astra_dinosaurs.md) without seeing them.
+
+- **Josh's choice:** "Let's go with Astra's version. I like how the dinos bob in time with the music. No need to change the
+  mirror-ball or door-slam timings. I like how Astra's cut gives the dinos more time." Claude had proposed to hold the mirror ball
+  longer and to shut the door sooner. **Do not do that.**
+- **The code:** `film/dinos.js` is the scene, and `film/verse1.js` has five small changes that call it.
+- **The verse still has no cut.** The camera goes out through the door at 1:03.8 and comes back through it at 1:07.2.
+- **Only drawings 760 to 809 changed.** Every sixteenth drawing of the whole film was compared with version 4's code, and all the
+  others are identical. There is no flashing.
+- **The credits changed with it,** with Josh's approval: the flyer for the animation, 5:31.7 to 5:33.7, now names Claude and Astra
+  side by side, where it used to say "Beratung: GPT-6.3 ASTRA". That is drawings 3980 to 4004. The description for YouTube in
+  [`docs/song_credits.md`](../docs/song_credits.md) says who drew what.
+- **One flyer for all who inspired it, in `film/film_v6.mp4`.** At Josh's request, the two that said "Inspiriert von" are one, and Terrence
+  Malick is on it. It keeps the time of both, 5:33.7 to 5:37.8, and all four names have the same size. So six flyers hang in the
+  empty hall, not seven, and the last is taller. That is drawings 4005 to 4083.
+- **What Josh said about Claude's first version** holds for any later change: the plant eater must be clearly smaller than the hunter,
+  and its crest must not look like the ear of a mouse.
+- **Claude's second version** is kept in `claude_dino/`, beside `film/`. `astra_dino/` has Astra's notes, and the small service that drew
+  pictures for it, since Chrome cannot start in Codex's sandbox.
+
 ## Rules for every phase
 
 - **A drawing depends only on its number,** so that any one can be redrawn alone and parts can render in parallel.

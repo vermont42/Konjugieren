@@ -427,6 +427,7 @@ docs/
 ├── suno_playbook.md                           # How to make a song with Suno from Claude Code: which jobs suit Suno MCP and which need the web interface, costs, songs longer than six minutes, getting a real instrument, how far to trust the listening tool, form-filling steps and scripts, pitfalls, and what was not tried
 ├── telemetry_usage.md                         # Usage snapshot (2026-11-10) for Konjugieren, Conjuguer, Conjugar from TelemetryDeck and App Store Connect, the China-device reconciliation, and the recipes and gotchas for refreshing both
 ├── terminology.md                             # Conjugationgroup definitions, tense/mood/voice distinctions
+├── thumbnail_concepts.md                     # Six concepts (2026-12-26) for the YouTube thumbnail of the "Langer Atem" video, three by GPT-6.3 Astra and three by Claude, all drawn, with how to draw them again and Josh's choice, Fourteen Arms
 ├── timed_workarounds.md                       # Every timed wait that works around iOS (focus, transitions, sheets, layout), what each waits for, and how to tell whether a new iOS has made it unnecessary; from the browse review's S7
 ├── tutor_recording.md                         # Playbook for recording the short Tutor walkthrough that the App Store nomination lists as supplemental material
 ├── tutor_test_queries.txt                     # Test queries for the AI tutor
@@ -458,6 +459,7 @@ docs/
 
 plans/                         # What Claude wrote to get another session to do something: plans, orchestrator plans, subagent briefs, and resume prompts. Josh's own prompts are in prompts/, and Claude's research and other informational output is in docs/
 ├── astra_animation_advice.md               # Brief for GPT-6.3 Astra on animating the song video, half of it about dancers, run through Codex from a folder without Claude's own design
+├── astra_dinosaurs.md                     # Brief (2026-12-27) for GPT-6.3 Astra to draw its own version of the dinosaur scene in the song video, through Codex, from a folder without Claude's version
 ├── bratwurst_icon.md                       # Three prompts for an image generator, for a bratwurst icon that matches the game's illustrated icons, with a verification checklist and asset-integration steps. Was docs/bratwurst-icon-prompts.md until 2026-11-16
 ├── browse_and_verb_ideation.md             # Brief for the research-and-ideation session on the Browse and Verb screens, written in parallel with the quiz research in docs/pedagogy_research.md; carried out 2026-11-10, with the findings in docs/browse_and_verb_ideas.md
 ├── browse_and_verb_implementation.md       # Multi-session plan, in 16 phases plus a closing, for building the ideas Josh accepted in docs/browse_and_verb_ideas.md; each session marks its phase done and notes how it differed
@@ -512,7 +514,8 @@ plans/                         # What Claude wrote to get another session to do 
 ├── unhobbling.md                           # Plan (2026-12-10) for testing a limit of Anthropic's "Unhobbling agent harnesses": three CLAUDE.md versions of a fruit-list app run headless, with results for ideation/unhobbling_findings.md, a blog post, an X reply, and a Slack message. Phase 0 retires the Edit-tool xcstrings rule in all three apps
 ├── uses_etymologies.md                     # The combined etymology-and-example-sentence pipeline, in phases 0 to 5; complete 2026-07-23, and kept live because the corpus-expansion re-mine reuses Phase 4. Mode B of the integrate skill reads its output
 ├── verb_browse_fixes.md                    # Multi-session plan, in 12 phases plus a closing, for fixing what docs/verb_browse_review.md found, with Josh's eight decisions of 2026-11-25; phases that change what he can see wait for him before git, and each session marks its phase done and notes how it differed
-└── verify_verb_history.md                  # Plan for fact-checking "A History of the German Verb System" in phases 0 to 4; every phase done, with docs/history_corrections.md as the deliverable
+├── verify_verb_history.md                  # Plan for fact-checking "A History of the German Verb System" in phases 0 to 4; every phase done, with docs/history_corrections.md as the deliverable
+└── video_thumbnail.md                     # Brief (2026-12-26) asking GPT-6.3 Astra, through Codex, for three concepts for the song video's YouTube thumbnail; the answer is in docs/thumbnail_concepts.md
 
 prompts/                       # What Josh wrote to get Claude to do something. A plan Claude writes in answer goes in plans/, and research or other informational output goes in docs/
 ├── bersten.md                 # Asks whether the carets in bersten's entry mark more letters irregular than the vowel that changes
@@ -520,6 +523,7 @@ prompts/                       # What Josh wrote to get Claude to do something. 
 ├── code_review.md             # Asks for a full-codebase review ranked by impact; answered by docs/code_review_recommendations.md
 ├── comments.md                # Asks for a comment-sweep plan like Conjugar's; answered by plans/sweep_comments.md
 ├── creation_test.md           # Asks for the authored-example pipeline, an orchestrator plan and a subagent brief, split between Opus 4.8 and 5.0; answered by plans/example_generation.md and plans/example_authoring.md
+├── dino.md                    # Asks for a scene in the "Langer Atem" video after the dinosaurs of "The Tree of Life", with smiles and a heart; answered in plans/song_video_build.md § The dinosaurs
 ├── etymology_fixes.md         # Asks for two etymology-formatting sweeps: capitals at the start of sentences, and a bullet in place of the hyphen that introduces a verb's parts
 ├── frequency.md               # Quotes BBAW's permission for the DWDS frequency data and asks to adopt it, credit it, and note DWDS's term Flexionsparadigma
 ├── game_orientation.md        # Asks to remove the game's UIKit orientation hack and fix its iPad layout; executed in bbdb8ec

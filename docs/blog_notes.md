@@ -14898,3 +14898,104 @@ number, the honest test was to draw the same ones with the old code and with the
 
 The forty regular verbs leave their name tags on the steps when they go home. Nobody asked for that. It seemed right that
 after one night in the club they would not need them.
+
+## Two pitches for the same breath (2026-12-26)
+
+The "Langer Atem" video needs a thumbnail, and Josh asked for six ideas, three from Astra and three from Claude, with no text in
+the picture. Astra was asked first, and Claude wrote its own ideas down before opening the answer, so that neither could lean on
+the other.
+
+They leaned the same way anyhow. Both chose the frame at 1:17, where red lips fill the left third of the picture and a gold
+dancer flies in a stream of light. The title means "long breath", so the picture and the title explain each other. Both lists
+also had an idea called "One Verb, Three Bodies", a phrase from the script, although the two pictures were different.
+
+The frame has a secret. In the film the mother is breathing in at that moment, and the verb is on its way into her mouth. A still
+picture has no direction, so everybody will see her breathing out.
+
+Shrinking the film's own frames to 168 pixels, the size of a suggested video, was the most useful test. The breath survived it
+better than anything else. The three dancers standing as one, which is a strong image on a full screen, became a small bright
+mark on black. The six are in [`thumbnail_concepts.md`](thumbnail_concepts.md), and Josh has yet to choose.
+
+## Six thumbnails in two seconds (2026-12-26)
+
+Josh was asked to choose one of six ideas for the thumbnail, and he asked to see all of them. That was the better answer, because
+the drawings changed the recommendation.
+
+They are drawn by the film's own code, with new poses and new cameras. Most of the work was finding what a thumbnail needs that a
+film does not. The dancers are dark figures with bright edges, which is beautiful on a full screen and nothing but a black shape at
+168 pixels, so their bodies are brighter here. Blue U's extra arms were brush strokes in the film. Here each pair belongs to a skeleton
+of its own, with everything hidden but the arms, so every hand has fingers.
+
+The favorite had been Astra's dancer on a stream of breath. It is still a fine picture, but the dancer is thin and gets lost when it
+shrinks. Claude's creature with fourteen arms, which had looked risky on paper, turned out to be the clearest shape of the six. A
+description cannot be shrunk to 168 pixels, and a drawing can.
+
+Drawing the raver up close also showed a flaw in the film. One raised arm stands clear of its shoulder, and nobody had noticed at
+4:55, with a whole crowd dancing. The six are in [`thumbnail_concepts.md`](thumbnail_concepts.md).
+
+## A shoulder nobody had looked at (2026-12-26)
+
+Josh chose Fourteen Arms for the thumbnail, reluctantly, because he liked so many of them. He also asked for the raver's loose arm to
+be fixed in the film.
+
+It had been reported to him as one bad moment, at 4:55. Drawing the raver's whole dance in a row showed that it happened every time
+an arm went up, and a raver's arms are nearly always up. The skeleton lifts the shoulder when it lifts the arm, as a real one does,
+but the narrow top hid the skin that should have joined them. The thumbnail had been patched by making the shoulders narrower. The
+film got the missing skin instead, and then the thumbnail no longer needed its patch.
+
+One of the first people had the same fault, only smaller, so both were repaired. A comparison with the approved code found changes
+only in scenes with one of those two. The new film is version 4, and its drawings are kept this time, so the next change will
+not mean drawing all 4,157 of them again.
+
+## Nobody spoke (2026-12-27)
+
+At 1:04 the song says that for four billion years nobody spoke. Until now a dinosaur looked in at the door of the empty club, found
+nobody to talk to, and left. It was a good joke. But the article behind the song was inspired by "The Tree of Life", and in that film
+a hunter comes upon a plant eater lying on a riverbank, puts a foot on its head, looks at it, and lets it live. Josh asked for that
+moment, with one change: they should smile at each other, and there should be a heart.
+
+The first question was where to put a riverbank. Verses in this video never cut, so the film could not simply jump there. The answer
+was already in the scene. The club has a door, and now the valley is behind it. The camera flies out, sees what it sees, and is
+pulled back before the door slams. The set has real depth, so the trees slide past each other on the way.
+
+The change also gave the line a second meaning. "Sprach man nicht" used to be about an empty room. Now two animals have something to
+say to each other, and they manage without a verb.
+
+The first drawing had the right expressions and the wrong bodies, with legs cut off square like cardboard. The sun was so bright that
+it had erased the misty ridge that makes the place look like Malick's. The least expected fault was in the mirror ball. Its beams had
+always been one fixed length, and nobody could tell until a camera flew underneath and saw where they stop.
+
+The curve that guides the camera depends only on the four nearest points, which made a prediction possible: everything after 1:08.8
+should stay the same. It did. Sixty-eight drawings changed, and the ones around them are identical, byte for byte.
+
+## An ear, a crest, and a second opinion (2026-12-27)
+
+Josh liked the dinosaurs, with two complaints. The plant eater was too big, and its crest looked like the ear of a mouse. Both were
+right, and the second had a cause worth knowing. The crest had been drawn as a rounded shape on a narrow base, and that is how an ear
+is built. In the film it is a blade that grows from the whole top of the skull and ends in a point. Changing the root fixed what
+changing the outline would not have.
+
+The size turned out to matter to the story. Two animals of equal size are friends who meet. When one could easily eat the other, a
+smile is mercy, which is what Malick's scene is about. Shrinking her had a side effect: the hunter's snout now overlapped hers, and
+the tender moment became the first half of a bite. A gap of a few centimeters turned it back.
+
+Josh also asked for a version by Astra. It worked from a description of the film, with Josh's two complaints and without Claude's
+drawings. Its sandbox could not start a browser, so it left requests in a folder, and a small program outside answered
+them with pictures. Eighteen minutes later it had a better drawing. Its anatomy is surer, its light is richer, and it had the best
+idea in either version: the little one smiles first, and the hunter answers.
+
+It was weaker at the edges. Its camera leaves the mirror ball while "Licht" is still being sung, and its door is closed for one
+twelfth of a second before somebody opens it again. The brief had listed every word and beat, but it had not said which old moments
+the new scene must leave room for.
+
+Josh chose Astra's version, and he turned down both of the repairs that Claude had proposed. The short time on the mirror ball and the
+door that barely shuts were not faults to him. They were what gave the dinosaurs more time. He also saw something that no still
+could show: the two of them bob in time with the music. Claude judges a film by its drawings, one at a time, and here that was the
+wrong way to look.
+
+The credits had to follow. They said that Claude drew every frame, with advice from Astra, and that stopped being true at 1:04. The
+flyer now names both.
+
+Terrence Malick got his credit as well. Josh asked for one note in place of the two that said "Inspiriert von", with Malick on it. The
+longest name on it had to shrink to fit, which made its owner look less important than the rest, so now all four names are as small
+as the longest one needs.

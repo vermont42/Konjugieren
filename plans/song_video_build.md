@@ -248,6 +248,37 @@ looked in at the door. Claude drew two versions, and Astra drew one from [`astra
 - **Claude's second version** is kept in `claude_dino/`, beside `film/`. `astra_dino/` has Astra's notes, and the small service that drew
   pictures for it, since Chrome cannot start in Codex's sandbox.
 
+## Josh's feedback on version 6, 2026-12-27
+
+Josh watched version 6 and wrote [`prompts/video_edits.md`](../prompts/video_edits.md). `film/film_v7.mp4` has all of it,
+and he approved it the same day: "All good." Claude
+showed him options for the fonts and the letter first. They are in `options/`, beside `film/`.
+
+| Time | What changed |
+|---|---|
+| Everywhere | **The lettering is Federo,** Olexa Volochay's version of the Feder-Grotesk that Jakob Erbar drew in 1909. Josh wanted Art Deco, the Berlin of the 1920s, and "Metropolis". He chose it over Righteous, which Claude had preferred, and Limelight |
+| 0:43 | The painted hands have long fingers, in pads with gaps at the joints. They had looked like the prints of paws |
+| 1:06 | The heart is blue, with its yellow and white kept. The dinosaurs are fond of each other, not in love |
+| 1:11 to 1:15 | The cart is in line with the man nearest to it. He steps between two handles and pushes it like a wheelbarrow, and the handles go up on one beat and down on the next |
+| 3:40 to 3:43 | The boy's thumb and pointing finger grow out of his hand. Each had ended in a dark, round edge that made it look folded back. Josh's note said 3:31, and he confirmed that he meant 3:41 |
+| 4:24 to 4:27 | The monks' page is the start of the Gospel of John, as Luther translated it, in modern spelling. Its first letter is the two dinosaurs, wrestling, after the Book of Kells |
+
+- **Some lettering keeps its old font, Avenir Next:** the sign over the door, the shields and the ticket of the Romans, and the body of
+  the ß. The names on the window are drawn by hand, as before. In the code, `FACE` is Federo and `OLDFACE` is the other.
+- **Federo has one weight,** so `letters()` in `kit.js` also draws an outline around each letter, thicker where a heavy weight is
+  asked for. It also makes the capitals as tall as Avenir Next's, for which every sign was measured.
+- **The page is set in Missaali,** a font by Tommi Syrjänen after a missal that Bartholomäus Ghotan printed in Lübeck in 1488. Josh had
+  suggested Fraktur, and then said that anything would do that "screams late-medieval German manuscript". Fraktur is a little too late.
+- **The letter is the one picture in the film that is not drawn in code.** GPT Image painted it, and Josh preferred it to Gemini's. It
+  is a salute to Grace Ryan, Cliff's Irish-American wife. `film/initial.py` takes it off its parchment. The original is only in
+  `options/`, which git ignores, and the prompt is beside it.
+- **The blue U is smaller.** It used to be the page's first letter. Now the quill writes it in "Und", and it still becomes U's neon.
+- **The land at 1:11 is flatter.** It used to curve so much that the cart, which is farther along it, sank below the man's feet and
+  looked closer to us than he is. The pole at the front of the cart is gone, since nobody pulls it.
+- **Checks:** 4,157 drawings of 4,157, no flashing over the limit, and no planted foot that slides by more than 3 centimeters. Every
+  drawing was compared with version 6, without the caption bar. 3,151 are identical, and every stretch that differs has something in it
+  that Josh asked for.
+
 ## Rules for every phase
 
 - **A drawing depends only on its number,** so that any one can be redrawn alone and parts can render in parallel.

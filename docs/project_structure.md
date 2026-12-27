@@ -460,6 +460,7 @@ docs/
 plans/                         # What Claude wrote to get another session to do something: plans, orchestrator plans, subagent briefs, and resume prompts. Josh's own prompts are in prompts/, and Claude's research and other informational output is in docs/
 ├── astra_animation_advice.md               # Brief for GPT-6.3 Astra on animating the song video, half of it about dancers, run through Codex from a folder without Claude's own design
 ├── astra_dinosaurs.md                     # Brief (2026-12-27) for GPT-6.3 Astra to draw its own version of the dinosaur scene in the song video, through Codex, from a folder without Claude's version
+├── astra_video_qa.md                      # Plan (2026-12-27) for GPT-6.3 Astra to review the finished song video with both picture and sound, through OpenAI's API, with the full prompt, the cost, and what to do with its findings; not yet run
 ├── bratwurst_icon.md                       # Three prompts for an image generator, for a bratwurst icon that matches the game's illustrated icons, with a verification checklist and asset-integration steps. Was docs/bratwurst-icon-prompts.md until 2026-11-16
 ├── browse_and_verb_ideation.md             # Brief for the research-and-ideation session on the Browse and Verb screens, written in parallel with the quiz research in docs/pedagogy_research.md; carried out 2026-11-10, with the findings in docs/browse_and_verb_ideas.md
 ├── browse_and_verb_implementation.md       # Multi-session plan, in 16 phases plus a closing, for building the ideas Josh accepted in docs/browse_and_verb_ideas.md; each session marks its phase done and notes how it differed
@@ -536,6 +537,7 @@ prompts/                       # What Josh wrote to get Claude to do something. 
 ├── unhobbling.md              # Asks whether some CLAUDE.md rules outlive the "Unhobbling agent harnesses" advice, via a Catalan-localization test in a new app; answered by plans/unhobbling.md
 ├── verb_browse_review.md      # Asks for a review of the code that plans/browse_and_verb_implementation.md built; answered by docs/verb_browse_review.md
 ├── verbview_fixes.md          # Asks to drop the verb page's navigation-bar title and to flow its metadata pills, both broken at large Dynamic Type sizes
+├── video_edits.md             # Josh's notes on version 6 of the "Langer Atem" video: an Art Deco font, handprints, a blue heart, a pushed cart, a boy's hand, and Luther's Gospel of John with an illuminated letter; answered in plans/song_video_build.md § Josh's feedback on version 6
 └── video.md                   # Asks whether to start the "Langer Atem" video with timestamps and a script or with the tools, and for a study of two videos; answered by docs/video_observations.md
 
 scripts/

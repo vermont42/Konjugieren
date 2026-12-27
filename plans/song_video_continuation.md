@@ -29,9 +29,11 @@ A 5:46 music video for "Langer Atem", Josh's techno song in which the German ver
 - **Phase 7, the finish: approved on 2026-12-26.** "Everything looks good." That was `film/film_v3.mp4`, and
   `film/ending_v1.mp4` is its last half minute, the only part whose drawing changed. What changed is in `song_video_build.md`
   § What the finish settled.
-- **`film/film_v6.mp4` is the current film,** made on 2026-12-27. It is version 4 with a new scene at 1:04, two dinosaurs drawn by Astra,
-  and with new credits for the animation and the inspirations.
-  See `song_video_build.md` § The dinosaurs. Version 4 had one repair, to the shoulders of two guests.
+- **`film/film_v7.mp4` is the current film,** made on 2026-12-27 from Josh's notes in `prompts/video_edits.md`. It has a new font, a man
+  who pushes the cart, and a page of scripture with an illuminated letter, among other changes. **Josh approved it the same day:** "All good." See
+  `song_video_build.md` § Josh's feedback on version 6.
+- **Version 6** is version 4 with a new scene at 1:04, two dinosaurs drawn by Astra, and with new credits for the animation and the
+  inspirations. See `song_video_build.md` § The dinosaurs. Version 4 had one repair, to the shoulders of two guests.
 
 ## Cliff's verse is finished, 3:32.7 to 4:10
 
@@ -40,10 +42,11 @@ short video again, render `full=1 label=CLIFF from=2546 to=3005` and join `2546:
 
 ## What is left
 
-- **Josh's tweaks.** On 2026-12-27 he asked for the dinosaurs and for two changes to the credits, and version 6 has them. He may have
-  more, so ask. The
-  drawings of version 6 are kept in `drawings/`, beside `film/` (3 GB, ignored by git). So a tweak needs only its own drawings:
-  `python3 render.py ../drawings first:count q=.98`, and then `master.py`, which takes about four minutes.
+- **Astra's review.** Josh will start it in a fresh session from [`astra_video_qa.md`](astra_video_qa.md). It uses OpenAI's API, because
+  Astra has to hear the film as well as see it.
+- **Tweaks.** Josh may have more, so ask. The drawings of version 7 are kept in `drawings_v7/`, beside
+  `film/` (3 GB, ignored by git), and those of version 6 in `drawings/`. So a tweak needs only its own drawings:
+  `python3 render.py ../drawings_v7 first:count q=.98`, and then `master.py`, which takes about four minutes.
 - **The thumbnail is chosen:** Fourteen Arms, `thumbnail/thumbnail_v1.jpg`, beside `film/`. See `docs/thumbnail_concepts.md`.
 - **Publishing,** which is Josh's to do. The credits, the description, and the settings for YouTube are in
   `docs/song_credits.md`. One item is open under § Before publishing: upload it as private first.
@@ -59,6 +62,8 @@ Everything is in `~/Desktop/workspace/Video/work/langer_atem/`. **`film/` is cur
 - In song order: `scenes.js` (the street and the stairs down), `verse1.js`, `dinos.js` (the dinosaurs behind its door, by Astra), `verse2.js` (from the stairs up), `solo.js` (and
   the ß), `cliff.js` (and the window that the dedication shares), `verse3.js` (from the drums' return), `scenes3.js` (from
   5:18). Each verse is one world, and its file begins by saying where everything stands.
+- **Lettering:** `letters()` in `kit.js`, and the fonts `federo.ttf` and `missaali.otf`, which are open source. `initial.webp` is the
+  illuminated letter, made by `initial.py`.
 - `film.js`: the schedule, captions, and saving. `timing.json`, `captions.json`, `voice.json`: data from the song.
 
 Run these from `film/`, where OUT is any new folder:
@@ -66,7 +71,7 @@ Run these from `film/`, where OUT is any new folder:
 - **Contact sheets, the quickest way to look:** `python3 look.py OUT 54 59 step=2`, from and to in seconds. Step 1 is every drawing.
 - **Render at 1080p, in parallel, and count:** `python3 render.py OUT 0:4157`, or any `first:count`. The whole film takes about five minutes.
   Add `label=DRAFT` for a clock in the top bar, so that notes can name a time. Without it the picture is clean.
-- **Make the finished film:** render all of it with `q=.98`, and then `python3 master.py OUT film_v7.mp4 WAV`. It converts the color for
+- **Make the finished film:** render all of it with `q=.98`, and then `python3 master.py OUT film_v8.mp4 WAV`. It converts the color for
   video sites, which `join_segments.py` does not. WAV is `Konjugieren/audio_sources/langer_atem_full.wav`, also gitignored.
 - **The guests, apart from the film:** `bun server.js frames OUT lineup=turn full=1` shows everyone from five sides, and
   `lineup=charleston`, or any dance or guest, shows a dance in half beats.
@@ -92,6 +97,8 @@ it draws.
 - After changing files with a script, confirm that the change was saved. Text matches failed silently more than once.
 - A cue in a score can be a time in the song: `armL @55.09:brim`. Plain numbers are beats from the start.
 - Two renders must not write to the same folder at once.
+- A new entry in a shared table, such as `ARM.grip`, silently replaces an old one with the same name. Search for the name first. On
+  2026-12-27 a pose for the man with the cart took away the one with which I holds her neon bar in the hooks.
 - To prove that a change left the rest of the film alone, draw the same numbers with the committed code and with the new code,
   and compare the files. They should be identical, if both runs draw the same numbers in the same order: a few drawings vary by an
   invisible amount with the one drawn just before them. Comparing with an old MP4 shows only its compression.
@@ -103,7 +110,7 @@ it draws.
 
 ## Josh's rules for this project
 
-- Everything is drawn in code, with no image or video generators.
+- Everything is drawn in code, with no image or video generators. The one exception is the illuminated letter at 4:25, which he asked for.
 - Captions in the hooks are white, with each vowel in its dancer's color: gold i, red a, blue u.
 - He loves the camera angles and energy of "Voguin'".
 - No pointed hoods, runes, eagles, or heroic warriors. No faces for Cliff or his family.
@@ -112,6 +119,8 @@ it draws.
 
 ## What is backed up
 
+- **Version 7 of the film was committed and pushed to both repos on 2026-12-27,** with its fonts and the illuminated letter as the film uses
+  it. GPT Image's original of the letter is only on this laptop, in `options/`.
 - **Version 6 of the film was committed and pushed to both repos on 2026-12-27,** with the thumbnail's code and the repair to the shoulders.
   The thumbnail itself is a JPEG, which Video's `.gitignore` leaves out, so it is only on this laptop, as the films are.
 - **Phase 7 was committed and pushed to both repos on 2026-12-26.**

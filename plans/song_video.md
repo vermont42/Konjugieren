@@ -69,7 +69,7 @@ Four lines, twelve cuts, from the first frame. Bare rooms, one dancer in each, n
 | 1:00.8 | Ein Nebel fiel zusammen, es ward Licht, | Dust swirls inward to a point. It is a mirror ball | "Licht", 1:03.2: it catches fire |
 | 1:04.0 | gut vier Milliarden Jahre sprach man nicht. | The door of the empty dance floor opens on a river at sunset, and the camera flies out. A hunter stands over a small plant eater on the stones. The little one smiles first, and the hunter bows and smiles back. A heart appears, and we are pulled back inside. (Changed on 2026-12-27 at Josh's request, after "The Tree of Life", and drawn by Astra. Before that, one dinosaur looked in at the door) | "nicht", 1:06.6: their noses touch, and the heart swells |
 | 1:07.6 | Dann kamen Menschen, und da ging ich mit, | The door opens again. The first people come in, and I falls into step | "mit", 1:10.0: she links arms |
-| 1:11.0 | mit Karren durch die Steppe, Schritt für Schritt. | The floor grows grass. We travel beside the hub of a cartwheel while the land turns around it, and she walks next to it | "Schritt", 1:12.6 and 1:13.3: two steps |
+| 1:11.0 | mit Karren durch die Steppe, Schritt für Schritt. | The floor grows grass. We travel beside a cart, and she walks next to it. The man nearest to it pushes it like a wheelbarrow, and rocks it on the beat | "Schritt", 1:12.6 and 1:13.3: two steps |
 | 1:14.3 | Fünftausend Jahre trägt mich schon der Wind, | The wind lifts her. She floats sideways across the frame, like the singers in "Voguin'" | "Wind", 1:16.9: grass becomes strands of light |
 | 1:17.9 | vom Mund der Mutter in das Ohr vom Kind. | The whisper, as in the test | "Kind", 1:20.7: into the ear |
 
@@ -136,7 +136,7 @@ each room for two bars and see it wake: gold, red, blue. The bouncer looks at th
 
 | Time | Line | What happens | The hit |
 |---|---|---|---|
-| 4:23.5 | Die Mönche schrieben mich mit Müh und Lust. | Monks sit along the bar, copying the set list by candle. A blue pen stroke becomes U | "Lust", 4:25.4: the snail in the margin starts to dance |
+| 4:23.5 | Die Mönche schrieben mich mit Müh und Lust. | Monks sit along the bar, copying by candle. The page is the start of the Gospel of John in Luther's German. Its first letter is the two dinosaurs of 1:04, wrestling, after the Book of Kells. The pen writes the blue U of "Und", which becomes U. (Changed on 2026-12-27 at Josh's request. Before that, the page had one big U and no words) | "Lust", 4:25.4: the snail in the margin starts to dance |
 | 4:26.9 | Mir helfen haben, sein. Hast du's gewusst? | The two roadies lift her onto their shoulders | "haben", 4:27.5, and "sein", 4:27.9: one side, then the other. "Hast du's gewusst": both look at us |
 | 4:30.3 | Herr Luther trug mich weit, von Mund zu Mund, | Luther nails a flyer to the club's door. Copies fly off it, and the strand of light runs from mouth to mouth through the crowd | "weit", 4:31.4: the hammer |
 | 4:33.8 | und werden gab der Zukunft festen Grund. | U walks out over nothing, and a tile lights up under each step just in time | "Grund", 4:35.6: she lands on both feet |
@@ -202,7 +202,8 @@ already in the test for each of the first two verbs are marked with a check.
 - **The forest is a joke about Rome.** No runes, eagles, or heroic warriors, and nobody is shown dying.
 - **No pointed hoods,** for the monks either. Theirs are round and down.
 - **At most one flash per beat.**
-- **Everything is drawn in code.** No image or video generators.
+- **Everything is drawn in code.** No image or video generators. (One exception since 2026-12-27, at Josh's request: the
+  illuminated letter at 4:25, by GPT Image.)
 
 ## Josh's decisions, 2026-12-25
 

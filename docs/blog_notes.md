@@ -14999,3 +14999,39 @@ flyer now names both.
 Terrence Malick got his credit as well. Josh asked for one note in place of the two that said "Inspiriert von", with Malick on it. The
 longest name on it had to shrink to fit, which made its owner look less important than the rest, so now all four names are as small
 as the longest one needs.
+
+## Paws, a wheelbarrow, and In the Beginning (2026-12-27)
+
+Josh watched version 6 of the "Langer Atem" video and wrote down what a viewer sees, which is not always what was drawn. The hands on
+the cave wall were paws, because the fingers were smooth ovals with no joints. A boy's thumb looked folded back, because its shading
+ended in a dark, round edge on top of his hand. Both were cases of a shape being right and its boundary being wrong.
+
+The cart was the most interesting of these. Josh said that it stood too close to us, and by the numbers it hardly did. The land in that
+scene is curved, though, like a small planet, and the cart is farther along the curve. So it sank below the feet of the man beside it,
+and in a flat picture lower means nearer. Most of the repair was to the planet and not to the cart. Then the man got handles, and he now
+rocks the cart on the beat.
+
+**The font.** Josh asked for Art Deco, the Berlin of the 1920s, and "Metropolis". The first candidate, Josefin Sans, had to be dropped
+because it looked too much like what was already there: Avenir Next descends from the same German geometric fonts of the 1920s. Claude
+preferred Righteous, after posters by Robert Berény, who had lived in Berlin. Josh chose Federo, after Jakob Erbar's Feder-Grotesk of
+1909, which looks written with a pen.
+
+**The page.** The monks had been copying squiggles, and now they copy the start of the Gospel of John in Luther's German. Its first
+letter is the two dinosaurs of 1:04, wrestling, in the style of the Book of Kells, as a salute to Grace Ryan, Cliff's Irish-American
+wife. The choice is better than it first looks. The Book of Kells gives this same page one of its great initials. And the Latin there
+is "In principio erat verbum". *Verbum* means "word", and it is also where the German *Verb* comes from. The narrator of this song, who
+begins with "Ich bin ein Verb", turns out to be in the first line of John.
+
+The letter is also the first picture in the film that is not drawn in code. GPT Image and Gemini had the same prompt and the same two
+frames of the dinosaurs. Gemini's bodies were closer to the manuscript, with flat color and a spiral at every joint, but it turned a
+crest into a mane. GPT Image kept the animals recognizable, and that decided it, because the page is on screen for two seconds. The
+description for YouTube had said that no image generator was used, so it had to change as well.
+
+**The mistake that only one check could find.** The man with the cart needed a new pose for his hands, and Claude named it "grip". There
+already was one. It belongs to the dancer in the hooks who swings on a neon bar, and her arms dropped to her sides while the bar swung
+on alone. Nothing flashed, jumped, or slid, so three of the four checks passed. The fourth compared all 4,157 drawings with version 6
+and asked a plainer question: what changed that nobody asked for? JavaScript stops when two files declare the same name, and that had
+already caught three clashes that day. It says nothing when one file overwrites an entry in another file's table.
+
+Josh approved version 7, and he saw something in it that nobody had planned: five monks bent over a long bar, one hand on the
+page and one on the quill, look like DJs at their decks. The script had always put them in the club, but not behind the turntables.

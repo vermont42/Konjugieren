@@ -158,19 +158,21 @@ suit a song in which Luther appears.
 
 The dedication follows them, on the window: "For Clifford August Schmiesing, 1904–1944".
 
-**For the description on YouTube,** approved by Josh on 2026-12-26, with two changes that he approved on
-2026-12-27: the line about the animation, after Astra drew the dinosaurs, and Terrence Malick among the inspirations:
+**For the description on YouTube,** approved by Josh on 2026-12-26, with changes that he approved on
+2026-12-27: the line about the animation, after Astra drew the dinosaurs and GPT Image painted a letter; Terrence Malick
+among the inspirations; and the line for Grace Ryan:
 
 > "Langer Atem" is a song about the German verb, told by the verb: 4.6 billion years in one night at a techno club. The
 > title means "long breath", or staying power. It is dedicated to Clifford August Schmiesing (1904–1944), who grew up
-> with German in Minster, Ohio.
+> with German in Minster, Ohio. The illuminated letter at 4:25, after the Book of Kells, is a salute to Grace Ryan, his
+> Irish-American wife.
 >
 > The song and the video were made with AI.
 > Concept and direction: Josh Adams
 > Lyrics: Claude Opus 5.6 and GPT-6.3 Astra
 > Music and voice: Suno
-> Animation: Claude Opus 5.6 and GPT-6.3 Astra, which drew every frame in code. Astra drew the dinosaurs and advised on
-> the rest. No image or video generator was used.
+> Animation: Claude Opus 5.6 and GPT-6.3 Astra. Every frame is drawn in code, except the illuminated letter, which GPT
+> Image drew. Astra drew the dinosaurs and advised on the rest.
 >
 > Inspired by the songwriting notes that anabology publishes at https://claudia.gallery, by Dan Kieft's "Voguin'", by
 > "After the Pop" by Degenerative Pixels, by "FABLE-OUS" by Astra Blue, and by Terrence Malick's film "The Tree of Life",

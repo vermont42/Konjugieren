@@ -1,5 +1,8 @@
 # Astra's QA Pass on the Video
 
+**Run on 2026-12-27.** The results are in [`docs/video_qa.md`](../docs/video_qa.md), and versions 8 and 9 of the film came of them. The upload
+described below did not work over a weak connection. To run another pass, use the scripts that the results describe.
+
 How to have GPT-6.3 Astra watch and listen to the finished "Langer Atem" video and report small faults. Josh asked for this on
 2026-12-27, after he approved version 7. It assumes no memory of the session that made the film. For the film itself, read
 [`song_video_continuation.md`](song_video_continuation.md) first.

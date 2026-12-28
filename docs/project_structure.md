@@ -424,7 +424,7 @@ docs/
 ├── song_research.md                           # Research (2026-12-24) for the techno song that prompts/lyrics.md asks about: what Josh has decided, what awaits him, the hook, syllable and word budgets, why the lyric is German, Suno's limits and rights, and what the app needs
 ├── song_review.md                             # GPT-6.3 Astra's adversarial review (2026-12-24) of the German song lyric, with the decision on each finding; its brief is plans/song_review.md
 ├── song_timing.json                           # When each line, word, and beat of "Langer Atem" falls, in seconds, from Suno; for the video. How far to trust it is in docs/video_observations.md
-├── suno_playbook.md                           # How to make a song with Suno from Claude Code: which jobs suit Suno MCP and which need the web interface, costs, songs longer than six minutes, getting a real instrument, how far to trust the listening tool, form-filling steps and scripts, pitfalls, and what was not tried
+├── suno_playbook.md                           # Pointer (2026-12-27) to the Suno playbook, which moved to ~/Desktop/workspace/Music/suno_playbook.md, in the private repo vermont42/Music
 ├── telemetry_usage.md                         # Usage snapshot (2026-11-10) for Konjugieren, Conjuguer, Conjugar from TelemetryDeck and App Store Connect, the China-device reconciliation, and the recipes and gotchas for refreshing both
 ├── terminology.md                             # Conjugationgroup definitions, tense/mood/voice distinctions
 ├── thumbnail_concepts.md                     # Six concepts (2026-12-26) for the YouTube thumbnail of the "Langer Atem" video, three by GPT-6.3 Astra and three by Claude, all drawn, with how to draw them again and Josh's choice, Fourteen Arms
@@ -447,6 +447,7 @@ docs/
 ├── verb_sources.md                            # Verb-corpus expansion research (2026-07): Wiktionary/kaikki/Wikidata/DWDS measurements, licenses, extraction pipeline
 ├── video_concepts.md                         # Three concept pitches (2026-12-25) for the "Langer Atem" video, One Breath, The Hurdy-Gurdy, and The Strong Ones, with a shared plan for the hook's camera, a recommendation, the ten seconds to test first, and Josh's choice, Die Starken
 ├── video_observations.md                     # What "After the Pop" and "Voguin'" teach about making a video for "Langer Atem" (2026-12-25): the unbroken shot, the look, the camera, ideas for the concept, and how accurate song_timing.json is; answers prompts/video.md
+├── video_qa.md                              # GPT-6.3 Astra's review (2026-12-27) of the "Langer Atem" video, by eye and ear: what was wrong, what versions 8 and 9 fix and leave alone, four jokes, why the hooks keep their timing, the coverage, the cost, and how to run another pass
 ├── video_script.md                            # App Store preview script with bilingual captions and 30-second timing math
 ├── voiceover.md                               # VoiceOver pronunciation patterns and per-screen strategy
 ├── whats_new.md                               # App Store "What's New" copy by version, English and German
@@ -460,7 +461,7 @@ docs/
 plans/                         # What Claude wrote to get another session to do something: plans, orchestrator plans, subagent briefs, and resume prompts. Josh's own prompts are in prompts/, and Claude's research and other informational output is in docs/
 ├── astra_animation_advice.md               # Brief for GPT-6.3 Astra on animating the song video, half of it about dancers, run through Codex from a folder without Claude's own design
 ├── astra_dinosaurs.md                     # Brief (2026-12-27) for GPT-6.3 Astra to draw its own version of the dinosaur scene in the song video, through Codex, from a folder without Claude's version
-├── astra_video_qa.md                      # Plan (2026-12-27) for GPT-6.3 Astra to review the finished song video with both picture and sound, through OpenAI's API, with the full prompt, the cost, and what to do with its findings; not yet run
+├── astra_video_qa.md                      # Plan (2026-12-27) for GPT-6.3 Astra to review the finished song video with both picture and sound, through OpenAI's API, with the full prompt, the cost, and what to do with its findings; run the same day, with the results in docs/video_qa.md
 ├── bratwurst_icon.md                       # Three prompts for an image generator, for a bratwurst icon that matches the game's illustrated icons, with a verification checklist and asset-integration steps. Was docs/bratwurst-icon-prompts.md until 2026-11-16
 ├── browse_and_verb_ideation.md             # Brief for the research-and-ideation session on the Browse and Verb screens, written in parallel with the quiz research in docs/pedagogy_research.md; carried out 2026-11-10, with the findings in docs/browse_and_verb_ideas.md
 ├── browse_and_verb_implementation.md       # Multi-session plan, in 16 phases plus a closing, for building the ideas Josh accepted in docs/browse_and_verb_ideas.md; each session marks its phase done and notes how it differed
@@ -520,7 +521,7 @@ plans/                         # What Claude wrote to get another session to do 
 
 prompts/                       # What Josh wrote to get Claude to do something. A plan Claude writes in answer goes in plans/, and research or other informational output goes in docs/
 ├── bersten.md                 # Asks whether the carets in bersten's entry mark more letters irregular than the vowel that changes
-├── blue_monday.md             # Asks for a song in the style of New Order's "Blue Monday", made with Suno for fun and not for the app; what it taught is in docs/suno_playbook.md
+├── blue_monday.md             # Asks for a song in the style of New Order's "Blue Monday", made with Suno for fun and not for the app; what it taught is in the Suno playbook, now in the Music repo
 ├── code_review.md             # Asks for a full-codebase review ranked by impact; answered by docs/code_review_recommendations.md
 ├── comments.md                # Asks for a comment-sweep plan like Conjugar's; answered by plans/sweep_comments.md
 ├── creation_test.md           # Asks for the authored-example pipeline, an orchestrator plan and a subagent brief, split between Opus 4.8 and 5.0; answered by plans/example_generation.md and plans/example_authoring.md

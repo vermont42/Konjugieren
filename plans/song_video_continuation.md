@@ -29,7 +29,10 @@ A 5:46 music video for "Langer Atem", Josh's techno song in which the German ver
 - **Phase 7, the finish: approved on 2026-12-26.** "Everything looks good." That was `film/film_v3.mp4`, and
   `film/ending_v1.mp4` is its last half minute, the only part whose drawing changed. What changed is in `song_video_build.md`
   § What the finish settled.
-- **`film/film_v7.mp4` is the current film,** made on 2026-12-27 from Josh's notes in `prompts/video_edits.md`. It has a new font, a man
+- **`film/film_v9.mp4` is the current film,** made on 2026-12-27 after Astra's review, on the full authority that Josh gave Claude. **He
+  approved it the same day:** "Fan-freaking-tastic." It has about 45 small repairs and four small jokes, all listed in [`docs/video_qa.md`](../docs/video_qa.md). Its
+  drawings are in `drawings_v9/`. `film_v8.mp4` is a step on the way, without the last 17 repairs.
+- **`film/film_v7.mp4` is the film before the review,** made on 2026-12-27 from Josh's notes in `prompts/video_edits.md`. It has a new font, a man
   who pushes the cart, and a page of scripture with an illuminated letter, among other changes. **Josh approved it the same day:** "All good." See
   `song_video_build.md` § Josh's feedback on version 6.
 - **Version 6** is version 4 with a new scene at 1:04, two dinosaurs drawn by Astra, and with new credits for the animation and the
@@ -42,11 +45,9 @@ short video again, render `full=1 label=CLIFF from=2546 to=3005` and join `2546:
 
 ## What is left
 
-- **Astra's review.** Josh will start it in a fresh session from [`astra_video_qa.md`](astra_video_qa.md). It uses OpenAI's API, because
-  Astra has to hear the film as well as see it.
-- **Tweaks.** Josh may have more, so ask. The drawings of version 7 are kept in `drawings_v7/`, beside
+- **Tweaks.** Josh may have more, so ask. The drawings of version 9 are kept in `drawings_v9/`, beside
   `film/` (3 GB, ignored by git), and those of version 6 in `drawings/`. So a tweak needs only its own drawings:
-  `python3 render.py ../drawings_v7 first:count q=.98`, and then `master.py`, which takes about four minutes.
+  `python3 render.py ../drawings_v9 first:count q=.98`, and then `master.py`, which takes about four minutes.
 - **The thumbnail is chosen:** Fourteen Arms, `thumbnail/thumbnail_v1.jpg`, beside `film/`. See `docs/thumbnail_concepts.md`.
 - **Publishing,** which is Josh's to do. The credits, the description, and the settings for YouTube are in
   `docs/song_credits.md`. One item is open under § Before publishing: upload it as private first.
@@ -119,6 +120,8 @@ it draws.
 
 ## What is backed up
 
+- **Version 9 of the film was committed and pushed to both repos on 2026-12-27,** with Astra's reports and the scripts that ran them, in
+  `astra_qa/` in the Video repo.
 - **Version 7 of the film was committed and pushed to both repos on 2026-12-27,** with its fonts and the illuminated letter as the film uses
   it. GPT Image's original of the letter is only on this laptop, in `options/`.
 - **Version 6 of the film was committed and pushed to both repos on 2026-12-27,** with the thumbnail's code and the repair to the shoulders.

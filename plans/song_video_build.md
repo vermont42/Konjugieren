@@ -279,6 +279,20 @@ showed him options for the fonts and the letter first. They are in `options/`, b
   drawing was compared with version 6, without the caption bar. 3,151 are identical, and every stretch that differs has something in it
   that Josh asked for.
 
+## Astra's review, and versions 8 and 9, 2026-12-27
+
+GPT-6.3 Astra watched and listened to version 7, and to part of version 8, and Claude fixed what it agreed with. [`docs/video_qa.md`](../docs/video_qa.md) lists every
+finding and what became of it. What a later change to the code should know:
+
+- **Order is everything.** Most of the faults were things painted in the wrong order: a handprint over a dancer, a door frame over a
+  senator, a boat under its own reflections. When something new is added, ask what can stand in front of it.
+- **`lost: 'R'`** in `drawBody` hides one forearm and hand, for a shot that draws its own.
+- **`CTX.skirt`** pushes a skirt behind the body, in metres, for a pose in which the two would trade places.
+- **`said(t)`** is `voice(t)` with the lips closed on each m, b, and p of verse 1. The times are in `LIPS`, in `acting.js`.
+- **A guest's `twice`** gives a weak verb a second ticket.
+- **`faded(u, f)`** in `acting.js` mixes whatever `f` draws with what was there before, so that something can arrive or leave by degrees.
+- **`thigh`** in `drawBody` pushes the thighs behind a tunic, in metres, and leaves the shins alone.
+
 ## Rules for every phase
 
 - **A drawing depends only on its number,** so that any one can be redrawn alone and parts can render in parallel.

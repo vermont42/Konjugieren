@@ -15035,3 +15035,64 @@ already caught three clashes that day. It says nothing when one file overwrites 
 
 Josh approved version 7, and he saw something in it that nobody had planned: five monks bent over a long bar, one hand on the
 page and one on the quill, look like DJs at their decks. The script had always put them in the club, but not behind the turntables.
+
+## The Suno playbook gets a home of its own (2026-12-27)
+
+Josh is planning a song about the history of Swift that has nothing to do with any app, and he asked where to work on it. "Blauer Montag"
+had raised the same question two days earlier without anyone noticing: it was made only for fun, and its notes still ended up among this
+app's documents. So there is now a private repo for music, `vermont42/Music`, with a folder for each song.
+
+The Suno playbook moved there, because its advice was never about German verbs. `docs/suno_playbook.md` stays as a pointer, so older links
+still work. Everything about "Langer Atem" stays here, since that song belongs to the app.
+
+## A second pair of eyes, and a first pair of ears (2026-12-27)
+
+Claude had looked through the drawings of the "Langer Atem" video in order. GPT-6.3 Astra watched it and found about thirty
+faults. A ring of six dancers had seven, for one drawing, every time it appeared. A shoe turned into a triangle. A bouncer clapped for fifteen seconds without his
+hands ever meeting. The legions of Rome, who spend the whole film outside the club, were dancing inside it two minutes early.
+
+None of these was hard to see. They were hard to notice, because Claude had always checked whether a change did what it was supposed to
+do. Nobody had asked what else was in the picture. It is the same blindness that a writer has for a missing word.
+
+**Two speeds found two kinds of fault.** At one picture a second, Astra noticed stories: who was in the wrong room, and who had been let in
+too soon. At twelve, it noticed single bad drawings. Neither pass found what the other did.
+
+**One finding was not about drawing.** The first people in the film had spiky hair, pale blank eyes, and ragged hides. Each choice was
+innocent, and together they came close to an old cartoon of "primitive" people. Astra raised it in two separate passes and called it a
+matter of taste. Now they have braids, topknots, and loose hair, and they look like people who know each other.
+
+**Astra passed a test first.** It had to say when three things happen, without being told. It was right to the drawing each time. That
+made the rest of its report worth acting on.
+
+**The plumbing nearly sank it.** The plan was to upload the film and let Astra read it there. The Wi-Fi was too weak, a phone's hotspot was
+slow, and then it turned out that OpenAI sends back every picture that Astra looks at. The review would have pulled more than a gigabyte
+through that connection. The way out was to turn the arrangement around: Astra asks for a stretch of film, and a script on the Mac
+answers with exactly those drawings and that sound. It was faster and cheaper to send, and it settled a question that the plan had
+worried about, which was how to know what Astra had really seen.
+
+**The check that earns its keep.** Every drawing of version 8 was compared with version 7, and that caught a repair that had gone too far.
+The fix for the triangular shoe had put a hook on other shoes, in scenes that nobody meant to touch. The same comparison had caught the
+worst mistake in version 7. A test for what should change is good. A test for what should not is better.
+
+## The helmet that nobody saw vanish (2026-12-27)
+
+The OpenAI account ran dry with two minutes of the film unreviewed. Claude looked through those two minutes itself, every second drawing in
+order, and wrote down that nothing was broken. Then Josh added credit, Astra watched the same stretch, and it found twenty things.
+
+The best of them is a Roman helmet. It rolls out of the forest, comes to rest against a post, and at 2:14 it is gone. In the contact sheet
+that Claude had read, one picture had the helmet and the next did not. Claude looked at both and saw a man, a rope, and a woman walking
+in. A contact sheet shows what is there. It takes a question to see what is missing, and "does this look right?" is not that question.
+
+**The same helmet had a second problem, and it was worse.** It was a gold ball with a pale patch on it, tumbling out of the trees that had just
+swallowed three legions. Astra read it, for a moment, as a head. The film has a rule that nobody is shown dying, and it had been broken
+by a circle of the wrong color. The new helmet has a crest, two cheek guards, and a dark, empty opening.
+
+**A repair can be reviewed too.** Astra had not seen version 7 of this stretch, only version 8, and it named the shoe that Claude had
+repaired that afternoon. The black wedge was gone, and in its place was a toe bent like a hook. The third try has a limit that comes from
+feet and not from drawings: a toe can bend only so far.
+
+**One finding was left for Josh.** In the hooks, the singer reaches "sang" about a third of a second before the picture does. The cuts fall on
+the beat, and he had approved them. Should an eye follow the voice or the drum? He said that the drum is fine.
+
+**The joke of the day is Astra's.** The machine that stamps *-te* on the regular verbs now has a small plate that says GEPRÜFT. It means "inspected",
+and it is a regular participle.

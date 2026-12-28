@@ -162,23 +162,19 @@ The dedication follows them, on the window: "For Clifford August Schmiesing, 190
 2026-12-27: the line about the animation, after Astra drew the dinosaurs and GPT Image painted a letter; Terrence Malick
 among the inspirations; and the line for Grace Ryan:
 
-> "Langer Atem" is a song about the German verb, told by the verb: 4.6 billion years in one night at a techno club. The
-> title means "long breath", or staying power. It is dedicated to Clifford August Schmiesing (1904–1944), who grew up
-> with German in Minster, Ohio. The illuminated letter at 4:25, after the Book of Kells, is a salute to Grace Ryan, his
-> Irish-American wife.
->
-> The song and the video were made with AI.
-> Concept and direction: Josh Adams
-> Lyrics: Claude Opus 5.6 and GPT-6.3 Astra
-> Music and voice: Suno
-> Animation: Claude Opus 5.6 and GPT-6.3 Astra. Every frame is drawn in code, except the illuminated letter, which GPT
-> Image drew. Astra drew the dinosaurs and advised on the rest.
->
-> Inspired by the songwriting notes that anabology publishes at https://claudia.gallery, by Dan Kieft's "Voguin'", by
-> "After the Pop" by Degenerative Pixels, by "FABLE-OUS" by Astra Blue, and by Terrence Malick's film "The Tree of Life",
-> with love for Eisenfunk and The Prodigy. None of them took part in this video.
->
-> From Konjugieren, an app for learning German verbs.
+```
+"Langer Atem" is a song about the German verb, told by the verb: 4.6 billion years in one night at a techno club. The title means "long breath", or staying power. It is dedicated to Clifford August Schmiesing (1904–1944), who grew up with German in Minster, Ohio. The illuminated letter at 4:25, after the Book of Kells, is a salute to Grace Ryan, his Irish-American wife.
+
+The song and the video were made with AI.
+Concept and direction: Josh Adams
+Lyrics: Claude Opus 5.6 and GPT-6.3 Astra
+Music and voice: Suno
+Animation: Claude Opus 5.6 and GPT-6.3 Astra. Every frame is drawn in code, except the illuminated letter, which GPT Image drew. Astra drew the dinosaurs and advised on the rest.
+
+Inspired by the songwriting notes that anabology publishes at https://claudia.gallery, by Dan Kieft's "Voguin'", by "After the Pop" by Degenerative Pixels, by "FABLE-OUS" by Astra Blue, and by Terrence Malick's film "The Tree of Life", with love for Eisenfunk and The Prodigy. None of them took part in this video.
+
+From Konjugieren, an app for learning German verbs.
+```
 
 ## Threads for a blog post
 

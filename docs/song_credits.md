@@ -202,8 +202,8 @@ A post goes out under Josh's byline, so [`english_writing_style.md`](english_wri
 - [x] Check where GEMA's case against Suno stands, as [`song_research.md`](song_research.md) explains. **Checked on
       2026-12-26: not final.** See below.
 - [x] Josh approves the ending, the flyers, and the description. He did on 2026-12-26.
-- [x] Choose a thumbnail. Josh chose Fourteen Arms on 2026-12-26: `thumbnail_v1.jpg`, described in
-      [`thumbnail_concepts.md`](thumbnail_concepts.md).
+- [x] Choose a thumbnail. **Upload `thumbnail_v2.jpg`,** the dancer on the sign, which was Josh's idea on 2026-12-28. It replaces
+      Fourteen Arms, `thumbnail_v1.jpg`. See [`thumbnail_concepts.md`](thumbnail_concepts.md).
 - [ ] Upload the video as private first, and wait for YouTube's copyright check. That is also the best test of whether the
       song resembles a known one.
 

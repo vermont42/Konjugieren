@@ -48,7 +48,8 @@ short video again, render `full=1 label=CLIFF from=2546 to=3005` and join `2546:
 - **Tweaks.** Josh may have more, so ask. The drawings of version 9 are kept in `drawings_v9/`, beside
   `film/` (3 GB, ignored by git), and those of version 6 in `drawings/`. So a tweak needs only its own drawings:
   `python3 render.py ../drawings_v9 first:count q=.98`, and then `master.py`, which takes about four minutes.
-- **The thumbnail is chosen:** Fourteen Arms, `thumbnail/thumbnail_v1.jpg`, beside `film/`. See `docs/thumbnail_concepts.md`.
+- **The thumbnail is chosen:** On the Sign, `thumbnail/thumbnail_v2.jpg`, beside `film/`. It replaced Fourteen Arms on 2026-12-28. See
+  `docs/thumbnail_concepts.md`.
 - **Publishing,** which is Josh's to do. The credits, the description, and the settings for YouTube are in
   `docs/song_credits.md`. One item is open under § Before publishing: upload it as private first.
 

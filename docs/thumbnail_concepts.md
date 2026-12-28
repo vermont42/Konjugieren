@@ -4,22 +4,41 @@ Six concepts for the YouTube thumbnail of "Langer Atem", three by GPT-6.3 Astra 
 Josh asked for the film's themes and art style, and for no text, since YouTube prints the title beside the picture. Astra was asked
 first, with [this brief](../plans/video_thumbnail.md), and Claude wrote its own three down before reading the answer.
 
-**Status: Josh chose C3, Fourteen Arms, on 2026-12-26.** It is `thumbnail_v1.jpg`, the file to upload. All six are in `~/Desktop/workspace/Video/work/langer_atem/thumbnail/`, as
-`a1.jpg` to `c3.jpg`, each 1920 by 1080 and under a megabyte. `sheet.jpg` shows them together, large and at 168 pixels, on white
-and on black, with YouTube's clock in the corner. Josh ruled on 2026-12-26 that the neon A and U are not text.
+**Status: the file to upload is `thumbnail_v2.jpg`, [J1, On the Sign](#j1-on-the-sign), which is Josh's own idea, of 2026-12-28.** It
+replaces C3, Fourteen Arms, which he chose on 2026-12-26 and which is kept as `thumbnail_v1.jpg`.
+
+Everything is in `~/Desktop/workspace/Video/work/langer_atem/thumbnail/`. The six concepts are `a1.jpg` to `c3.jpg`, each 1920 by 1080
+and under a megabyte. `sheet.jpg` shows those six together, large and at 168 pixels, on white and on black, with YouTube's clock in
+the corner. Josh ruled on 2026-12-26 that the neon A and U are not text.
 
 ## Drawing them
 
-`thumbs.js` draws them with the film's own scripts, from `../film`, and changes none of them. All six take about two seconds. From
+`thumbs.js` draws them with the film's own scripts, from `../film`, and changes none of them. All seven take about two seconds. From
 the `thumbnail/` folder:
 
 - **All, or some:** `bun server.js .` or `bun server.js . only=a2,c3`
+- **The one to upload:** `bun server.js . only=j1` writes `j1.jpg`, and `thumbnail_v2.jpg` is a copy of it
 - **The sheet:** `python3 sheet.py . sheet.jpg`
+
+Drawing all of them writes over the JPEGs of 2026-12-26. A3 and C2 would then differ from them in a few places, because the film has
+changed since.
 
 The JPEGs are ignored by git, like the film. Bodies are brighter inside their outlines than in the film, because a dark dancer
 turns into a black shape at 168 pixels. The picture fills the whole frame, without the film's bars.
 
-## Recommendation
+## J1. On the Sign
+
+**I sits on the neon sign over the club's door, under the moon.** Josh picked the moment from the finished film, and it is the only
+one of the seven with the title in the picture.
+
+- **From:** 5:43.67 in version 9, the last drawing before the lights go out. The pose is the film's.
+- **What differs from the film:** There are no bars. The camera is closer and lower, so that the sign nearly fills the width and
+  the moon is whole. I's gold is brighter. She sits 20 centimeters further left, so that her legs go around the stem of the T
+  and "ATEM" can be read.
+- **At 168 pixels:** The title can be read, and her yellow head stands out. She is small, because a title on one line limits how
+  close the camera can come.
+
+## Recommendation, before J1
 
 **C3, now that they are drawn.** Before that it was A2. At 168 pixels C3 is one clear shape in the three colors of the film, and it
 shows all three dancers. In A2 the lips and the light are as strong as expected, but the dancer is thin and gets a little lost.

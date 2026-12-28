@@ -427,7 +427,7 @@ docs/
 ├── suno_playbook.md                           # Pointer (2026-12-27) to the Suno playbook, which moved to ~/Desktop/workspace/Music/suno_playbook.md, in the private repo vermont42/Music
 ├── telemetry_usage.md                         # Usage snapshot (2026-11-10) for Konjugieren, Conjuguer, Conjugar from TelemetryDeck and App Store Connect, the China-device reconciliation, and the recipes and gotchas for refreshing both
 ├── terminology.md                             # Conjugationgroup definitions, tense/mood/voice distinctions
-├── thumbnail_concepts.md                     # Six concepts (2026-12-26) for the YouTube thumbnail of the "Langer Atem" video, three by GPT-6.3 Astra and three by Claude, all drawn, with how to draw them again and Josh's choice, Fourteen Arms
+├── thumbnail_concepts.md                     # Six concepts (2026-12-26) for the YouTube thumbnail of the "Langer Atem" video, three by GPT-6.3 Astra and three by Claude, all drawn, with how to draw them again, and the one that Josh chose instead (2026-12-28), On the Sign
 ├── timed_workarounds.md                       # Every timed wait that works around iOS (focus, transitions, sheets, layout), what each waits for, and how to tell whether a new iOS has made it unnecessary; from the browse review's S7
 ├── tutor_recording.md                         # Playbook for recording the short Tutor walkthrough that the App Store nomination lists as supplemental material
 ├── tutor_test_queries.txt                     # Test queries for the AI tutor

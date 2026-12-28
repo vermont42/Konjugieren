@@ -15096,3 +15096,18 @@ the beat, and he had approved them. Should an eye follow the voice or the drum? 
 
 **The joke of the day is Astra's.** The machine that stamps *-te* on the regular verbs now has a small plate that says GEPRÜFT. It means "inspected",
 and it is a regular participle.
+
+## The thumbnail was already in the film (2026-12-28)
+
+Six thumbnails had been pitched, drawn, and ranked, and Josh had chosen one. Then he found a better picture in the film itself: the gold
+dancer sitting on the neon sign over the club's door, just before the lights go out. The new one is `thumbnail_v2.jpg`, and
+[`thumbnail_concepts.md`](thumbnail_concepts.md) describes it. It takes the place of Fourteen Arms.
+
+A screenshot of that moment is the wrong shape, because the film has bars for captions. Since the film is drawn by code, the scene could be
+drawn again for the whole frame, with a camera of its own. The moon had been just out of sight above the bar all along.
+
+**One change was for the sake of reading.** In the film her calves cross the T and the E. Nobody minds, because everybody
+has read the sign by then. A thumbnail has no earlier scenes, so she moved 20 centimeters to the left, and now her legs frame the T.
+
+**The old script had stopped working, and it said why.** It borrows one of the film's functions by finding exact lines in its text, and a later
+version of the film had changed one of those lines. It stopped with the name of the line, so the repair took a minute.
